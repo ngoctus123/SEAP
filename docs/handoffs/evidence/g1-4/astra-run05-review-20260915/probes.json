@@ -1,0 +1,63 @@
+{
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "hash_comparison": {
+    "exact": [
+      "deploy/requirements.lock",
+      "deploy/resolution_report.json",
+      "deploy/resolution_additions.json",
+      "src/seap/domain/enums.py",
+      "src/seap/domain/entities.py",
+      "src/seap/domain/state_machine.py",
+      "src/seap/auth/__init__.py",
+      "src/seap/auth/exceptions.py",
+      "src/seap/auth/principal.py",
+      "src/seap/auth/jwt_verifier.py",
+      "src/seap/auth/resource_authorizer.py",
+      "src/seap/auth/tenant_context.py",
+      "src/seap/auth/identity_resolver.py",
+      "src/seap/auth/authorization_service.py",
+      "migrations/001_g1_core_schema.sql",
+      "migrations/versions/001_g1_core_schema.py",
+      "migrations/002_g1_auth_identity_and_rls.sql",
+      "migrations/versions/002_g1_auth_identity_and_rls.py",
+      "migrations/env.py",
+      "pyproject.toml",
+      "tests/unit/test_g1_domain_state_machine.py",
+      "tests/unit/test_g1_migration_schema.py",
+      "tests/unit/test_g1_auth_jwt.py",
+      "tests/unit/test_g1_resource_authorization.py",
+      "tests/integration/test_g1_pg_broker_integration.py",
+      "tests/integration/test_g1_auth_rls_integration.py",
+      "docs/handoffs/evidence/g1-linux/run_g1_audit.sh"
+    ],
+    "lf_normalized": [],
+    "different": []
+  },
+  "dbapi_nested_after_commit_and_query": {
+    "database_tenant": "e165d91d-34e2-49a3-b43a-fc13410aca9d",
+    "registry_tenant": "e165d91d-34e2-49a3-b43a-fc13410aca9d"
+  },
+  "sqlalchemy_nested_after_commit": {
+    "database_tenant": "e165d91d-34e2-49a3-b43a-fc13410aca9d",
+    "registry_tenant": "e165d91d-34e2-49a3-b43a-fc13410aca9d"
+  },
+  "cleanup_secret_probe": {
+    "formatted_trace_contains_marker": false,
+    "context_retains_marker": false,
+    "cause_is_none": true
+  },
+  "sqlstate_allowlist_rejects_marker": true,
+  "migrated_users_columns": [
+    "id",
+    "tenant_id",
+    "email",
+    "role",
+    "created_at",
+    "is_active"
+  ],
+  "app_role_superuser_bypassrls": [
+    false,
+    false
+  ],
+  "remaining_test_schemas_after_probes": 0
+}

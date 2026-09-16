@@ -1,0 +1,52 @@
+{
+  "decision": "REQUEST CHANGES",
+  "anti_linux_summary_consistent": true,
+  "anti_linux_summary": {
+    "unit": {
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "flow": {
+      "passed": 21,
+      "failed": 0,
+      "not_applicable": 1
+    },
+    "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+    "scope": "Linux offline CVD only; no accuracy/cloud/DB/broker acceptance"
+  },
+  "reviewer_windows": {
+    "unit_pass": 27,
+    "previous_probes_pass": 22,
+    "extended_probes_failed": 9
+  },
+  "reviewer_linux_this_turn": "NOT RUN; version probe timeout 15s",
+  "source_hashes": {
+    "src/seap/voice/context.py": "0ad8b10b1de483ef1e26d6a1f4897e66c64d9d7f2636abd595b8fa5217bb1a98",
+    "src/seap/voice/contracts.py": "552d29c038c45a1b25c620621dd091ddd595ef45fe3956228cc17807aa213c71",
+    "src/seap/voice/groq_adapter.py": "7bc466f5330ce126e3c07118f9a274604369f286ecc22aa64c88f4bb667d7ae1",
+    "src/seap/voice/policy.py": "5e1323e1862b128fdaf96ff942d42701d6d7a6e11142aede2a071580c4234513",
+    "src/seap/voice/quality.py": "2672e5ab0646fdd75c25f11f296dc8b05c282618a4e61325685d3eeb7644137b",
+    "src/seap/voice/runner.py": "4cd815f6fb1e5a2ff33deed2b66b80d816be1c9142b2a65ab1fd45ba892e056d",
+    "src/seap/voice/uncertainty.py": "395d49bb5110c41913574282d0b9a773f89da15fa458e5651c94b25d34cb5b30",
+    "src/seap/voice/__init__.py": "bc82794880363a869cfae8a9c93fc2a8d84270437ccf66fb4bb76a42ba06aefa",
+    "tools/cvd/cli.py": "327d255f6bfe9dd4abba782c3bf21ae9dc385f26ce76af85efd1080c4ac8ce14",
+    "tools/cvd/__init__.py": "0260e20b103ba2d26fc43902eeec1d7ed6dc1ad54af1e209559c2d4c7028fea3",
+    "tests/unit/test_cvd_contracts.py": "9b58c830e1d2d8ab0ef3cf4588c6401cd09078abb5c4604eeb6a25e362312306",
+    "tests/unit/test_cvd_policy.py": "0d7a3dda25e4503663e1ef4828822cb9da0a3b5b29180e1c7754d66ce58e07a8",
+    "tests/unit/test_cvd_quality.py": "a12a27c6df8ad1aa9c31236812b7db2fe091f5cd2c479c6d087fbbb731e12e71",
+    "tests/unit/test_cvd_runner_offline.py": "9153469eebf68ae0a9da5f8d30cfe94f3c7d48f7bc325e522aff1cd9c492cc32"
+  },
+  "reviewer_artifact_hashes": {
+    "extended_probes.json": "2c704f0f4ecb29c09936583e13e2015b45a0f38acff8b43aeea89b3c7eec349a",
+    "extended_probes.py": "000ae969184ec2d5a6b6e7017aad67b432f4b4e560f6bb540328aeb7a4294ee9",
+    "flow_probes.json": "2ef2c617d1f9a9cd9bf0eb3e642e6d69fd66f3b547131e145b9da0b07c924de4",
+    "flow_probes.py": "04eba5d18508c5b3907b158492731a1f55389ffb53936487b8659cbf56394c1b",
+    "handoff_hash_check.json": "f4c9e109cb7e685e3954dedbc0a3364f4aa023b2aad0b8ca749184f92b4bd4cb",
+    "probes.json": "4b06effd20d1115f6d64e7e6c00c81769f756304ed4beda14d4591e16995a888",
+    "review.py": "ed3dbe414a55d7d392aca65678e3aba9abc0c17e4b8e7f2c2a31ca1e79197fa2",
+    "review_stdout.log": "43380f84f1b674d0b86ae38b4abe559594c94ac2acc416f83a34323a87a129e9",
+    "unit_tests.log": "aa967be4bf62189e6878a0bc12d15253ef37a8018aed4240e23cbf2d2c13bba2"
+  }
+}

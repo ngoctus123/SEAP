@@ -1,0 +1,63 @@
+{
+  "decision": "VERIFIED_RUN05",
+  "linux_artifact_summary": {
+    "unit": {
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "flow": {
+      "passed": 21,
+      "failed": 0,
+      "not_applicable": 1
+    },
+    "extended": {
+      "passed": 9,
+      "failed": 0
+    },
+    "generalization": {
+      "passed": 8,
+      "failed": 0
+    },
+    "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+    "scope": "Linux offline CVD only; no accuracy/cloud/DB/broker acceptance"
+  },
+  "runtime": "Linux Debian WSL2 (5.10.16.3-microsoft-standard-WSL2), Python 3.11.2, jsonschema 4.26.0",
+  "source_hashes": {
+    "src\\seap\\voice\\contracts.py": "525db4cf9e5f8b1daaaee1454348c8a7ffb1864a1c4f74ef416b656a56261c24",
+    "src\\seap\\voice\\quality.py": "2672e5ab0646fdd75c25f11f296dc8b05c282618a4e61325685d3eeb7644137b",
+    "src\\seap\\voice\\uncertainty.py": "0a3fa72a4384e0a4b714ac09567dc71eb045a1a8daec1e9166c9362ce4b2760a",
+    "src\\seap\\voice\\context.py": "a5dadafae8eacca646d73f1af1d9224ac6b068b64a21a220032ca77faac48859",
+    "src\\seap\\voice\\policy.py": "36ad614dea1107ad6a630f2c553492ef55fc07a0c2a5103dabd0194bdb266852",
+    "src\\seap\\voice\\groq_adapter.py": "0bbcd4143b80c250acecfbb8e017c4ddb24f4a3be709dff08afefcf3ec59ed66",
+    "src\\seap\\voice\\runner.py": "f980b5cdd14596ed5123e2f19edb7f6d0986261b8425c0f25a5f62c59d75b93d",
+    "src\\seap\\voice\\__init__.py": "bc82794880363a869cfae8a9c93fc2a8d84270437ccf66fb4bb76a42ba06aefa",
+    "tools\\cvd\\cli.py": "f50b0a0e626f5b15f4f33b1709a0ecbe505dcfb9243d16a53ddfdef78a7be52a",
+    "tools\\cvd\\__init__.py": "0260e20b103ba2d26fc43902eeec1d7ed6dc1ad54af1e209559c2d4c7028fea3",
+    "tests\\unit\\test_cvd_contracts.py": "9b58c830e1d2d8ab0ef3cf4588c6401cd09078abb5c4604eeb6a25e362312306",
+    "tests\\unit\\test_cvd_policy.py": "0d7a3dda25e4503663e1ef4828822cb9da0a3b5b29180e1c7754d66ce58e07a8",
+    "tests\\unit\\test_cvd_quality.py": "a12a27c6df8ad1aa9c31236812b7db2fe091f5cd2c479c6d087fbbb731e12e71",
+    "tests\\unit\\test_cvd_runner_offline.py": "84e16715acd23490708635d6317df92baacf7b24b9135c5fef1fd70e0b4ab1e6",
+    "docs\\cvd\\contracts_schema.json": "35de348f43a57ba86d19570574e8ca49d4e0e80cc9ef95fe1a5fce59e07134fa"
+  },
+  "artifact_hashes": {
+    "environment.json": "7b8630a0fa31bc19789d0d33ed9e1ff9a63440469f196b0a35eb162f745f50bf",
+    "extended_probes.json": "87b546bb1a5640afd436844c234b3ce2b2a34837646c3e2e3b302ceab6984c3c",
+    "extended_probes.py": "000ae969184ec2d5a6b6e7017aad67b432f4b4e560f6bb540328aeb7a4294ee9",
+    "extended_probes.py.stdout.log": "07fd97b47dc5a051cbd842d4522b75a4444aa82606b61d1ad628ef1d0b960fbb",
+    "flow_probes.json": "f8ea8bbda74c3ee55d36cc67fc386e1b8d3ebeb8ce7511bec4c26580dbf2be07",
+    "flow_probes.py": "cdff181a2c1f1898fdf6460add1b75169c6e80ba47241b02decd6acab8613d00",
+    "flow_probes.py.stdout.log": "826024ee49a0f2ed1f4966f38ddaa0a6e8f6f110004f5b7f27ab90da3799a29a",
+    "generalization_probes.json": "d31aaa9ec51b355dac401079b8cc16f0c209c4f08ba9c03534a05b4ca8ccebe4",
+    "generalization_probes.py": "45cd54df245e3a7980e0f223f7c6273877bcb9cdf375bf1302c7d1688c1ab8f3",
+    "generalization_probes.py.stdout.log": "e456a1221364f4e9446278ef35fce89faed36a13a83e98085a7b846c512edc7a",
+    "launch.py": "f6fcc31a795bb5885c86869d41582f4f37c7564ca909b5db315bfc0ca96f6d39",
+    "probes.json": "a6a87fb91151bb41ef8b1795a05d69375905ca55e019db96947b63d46ce68d42",
+    "review.py": "ed3dbe414a55d7d392aca65678e3aba9abc0c17e4b8e7f2c2a31ca1e79197fa2",
+    "review.py.stdout.log": "b96a815e9ef960f53613f3daeb88b361de86836c4e33a945d0469f09466f97a8",
+    "source_hashes.json": "c6caff2c95045ab3ece06217240d2b12d524ac1e2393644b17dbf00a66625f0d",
+    "summary.json": "0470845b5c1c7120fbc516c161a1f76d7b3402f4c61104013e9e4dabdcc49655",
+    "unit_tests.log": "a885f9e20f0b6f7099da48de9d72a30459efd9776ad99a8a6edaa65bf796ed46"
+  }
+}

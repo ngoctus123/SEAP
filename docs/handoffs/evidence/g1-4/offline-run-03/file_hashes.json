@@ -1,0 +1,110 @@
+{
+  "deploy/requirements.lock": {
+    "sha256": "da3092af2ca5cffb58c4f720f5254f601a3bed3da393df3c7383b85d73f66fa9",
+    "size_bytes": 1432
+  },
+  "deploy/resolution_report.json": {
+    "sha256": "728c2fb0712af33e195385a5251acc7655d81273eb8e5aba29f7be8789395844",
+    "size_bytes": 450530
+  },
+  "deploy/resolution_additions.json": {
+    "sha256": "9fc8dadfa00b73928f457988b192f767672673313cfe710c74d2fe4dbe12f150",
+    "size_bytes": 2398
+  },
+  "src/seap/domain/enums.py": {
+    "sha256": "f51307d2829cf684aec3e176a4b5672d1b8b0d80992c5e977eee288a480e463d",
+    "size_bytes": 1684
+  },
+  "src/seap/domain/entities.py": {
+    "sha256": "6586f21bd982990da0fba40f2e206aac5ecc2363178358ba86522039722d857c",
+    "size_bytes": 12056
+  },
+  "src/seap/domain/state_machine.py": {
+    "sha256": "767120f805012d840912c2c1766e8aed3076db92157970aaa080c7f6efbe4695",
+    "size_bytes": 8509
+  },
+  "src/seap/auth/__init__.py": {
+    "sha256": "726bf4019538388b0b1800fd18be244ae33904406cb4cfcbf5665bb3ca0513b2",
+    "size_bytes": 1716
+  },
+  "src/seap/auth/exceptions.py": {
+    "sha256": "dc7226ca66f75cde4a49b6fe179a3e2c2c48bd9d0585af34c864e02f8ee76d17",
+    "size_bytes": 3633
+  },
+  "src/seap/auth/principal.py": {
+    "sha256": "8dd7fc2ef804a70e466181d2ae431fb487696cb3c54fa429b922bfc3ffc1cf07",
+    "size_bytes": 3131
+  },
+  "src/seap/auth/jwt_verifier.py": {
+    "sha256": "7f73cd92c5ab4c2d540f5e5fbcf1545021024493f0f2e218c093d034f754ad88",
+    "size_bytes": 14806
+  },
+  "src/seap/auth/resource_authorizer.py": {
+    "sha256": "0e60aac715a90a51eae7315f2b94b06c31a50888177e8e5055b3873614c2e0ab",
+    "size_bytes": 6349
+  },
+  "src/seap/auth/tenant_context.py": {
+    "sha256": "2c2204c6339984263150474db96bf47cd72ac1ba0aff40b845c2c0240e48f440",
+    "size_bytes": 7913
+  },
+  "src/seap/auth/identity_resolver.py": {
+    "sha256": "f9fdefdfb13d77a2cc44a4a95c1e5e0cb25133e97b0c616f803bd77f5f6e8106",
+    "size_bytes": 4132
+  },
+  "src/seap/auth/authorization_service.py": {
+    "sha256": "056d964dd34efc933eab3bd20c436265ae2c4c02b291464fc2aad91147529c5f",
+    "size_bytes": 7054
+  },
+  "migrations/001_g1_core_schema.sql": {
+    "sha256": "b7b43e3df56d2a3bbb87b5bffc7c940f5c9ef53fe5b48a780f8299055fe89029",
+    "size_bytes": 8825
+  },
+  "migrations/versions/001_g1_core_schema.py": {
+    "sha256": "82a219cf5da89ad70d3d49466c82936d1a35a96c95849798c672b2df22ecdd92",
+    "size_bytes": 13206
+  },
+  "migrations/002_g1_auth_identity_and_rls.sql": {
+    "sha256": "6bc2f29bd3cc84748fa64323298bf175e65fa2bddc676d4f0210105be0021cea",
+    "size_bytes": 8214
+  },
+  "migrations/versions/002_g1_auth_identity_and_rls.py": {
+    "sha256": "9e4d77b8677a3c2d151d5ca52a1732e7a9ac6f85873a0da49cd7d315e7567fda",
+    "size_bytes": 5747
+  },
+  "migrations/env.py": {
+    "sha256": "38e721e96728757862f9b26ea2b0612d408c3c325492513c303bc34bfa24f91e",
+    "size_bytes": 2550
+  },
+  "pyproject.toml": {
+    "sha256": "7942b28d7d6f83767938535d7b0fe42017ea2d760fe5e37486b2b8b79684b39e",
+    "size_bytes": 1100
+  },
+  "tests/unit/test_g1_domain_state_machine.py": {
+    "sha256": "cae503d1b19a91e8656f9dce401eadca0710cb3b744e02fc98c6f286cc01bc6e",
+    "size_bytes": 28305
+  },
+  "tests/unit/test_g1_migration_schema.py": {
+    "sha256": "d447b93efe25aa6a383451e79d7184610f03e3b5d85d37252fec47234abc2d75",
+    "size_bytes": 31444
+  },
+  "tests/unit/test_g1_auth_jwt.py": {
+    "sha256": "e3caefa1a17a3e18c6f5084fb1627c1bc665fbe8817a8ae83e219919e497a785",
+    "size_bytes": 21079
+  },
+  "tests/unit/test_g1_resource_authorization.py": {
+    "sha256": "986bbe9fb0febf89e78d313cbba203f20384a086fd8616c753d50414b2871028",
+    "size_bytes": 28540
+  },
+  "tests/integration/test_g1_pg_broker_integration.py": {
+    "sha256": "85bfbaab1cbfd94d75910f4403517d0c3d7ae356f749b11678d01bfc17b6d3e0",
+    "size_bytes": 33503
+  },
+  "tests/integration/test_g1_auth_rls_integration.py": {
+    "sha256": "3205c938a164907fa5da18ec79da3b49d02397b9732ffb9311ba9f152ed34104",
+    "size_bytes": 35640
+  },
+  "docs/handoffs/evidence/g1-linux/run_g1_audit.sh": {
+    "sha256": "cbd5e9f0ae1dc8576bd3973e5ef672c450bd8671d1af14e67162d5b732550ad9",
+    "size_bytes": 13618
+  }
+}

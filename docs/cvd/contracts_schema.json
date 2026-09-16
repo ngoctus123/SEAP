@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SEAP Contextual Voice Decision (CVD) Schema",
+  "description": "Strict contract schema for audio quality evaluation, uncertainty span identification, challenger re-decoding, and contextual voice decisions.",
+  "definitions": {
+    "AudioQualityReport": {
+      "type": "object",
+      "required": ["is_valid", "duration_sec", "sample_rate_hz", "channels", "peak_ratio", "rms_dbfs", "issues"],
+      "properties": {
+        "is_valid": { "type": "boolean" },
+        "duration_sec": { "type": "number", "minimum": 0 },
+        "sample_rate_hz": { "type": "integer", "minimum": 0 },
+        "channels": { "type": "integer", "minimum": 0 },
+        "peak_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "rms_dbfs": { "type": "number" },
+        "issues": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "quality_status": { "type": "string", "enum": ["PASS", "WARN", "REJECT"] },
+        "global_clipping_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "max_local_clipping_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "speech_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "silence_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "noise_floor_dbfs": { "type": "number" },
+        "estimated_snr_db": { "type": ["number", "null"] },
+        "snr_method": { "type": "string" },
+        "snr_estimator_revision": { "type": "string" },
+        "dc_offset": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "WordSpan": {
+      "type": "object",
+      "required": ["word", "start_sec", "end_sec"],
+      "properties": {
+        "word": { "type": "string" },
+        "start_sec": { "type": "number", "minimum": 0 },
+        "end_sec": { "type": "number", "minimum": 0 },
+        "confidence": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      },
+      "additionalProperties": false
+    },
+    "UncertaintySpan": {
+      "type": "object",
+      "required": ["span_id", "token_index", "baseline_text", "start_sec", "end_sec", "uncertainty_type", "confusion_set"],
+      "properties": {
+        "span_id": { "type": "string" },
+        "token_index": { "type": "integer", "minimum": 0 },
+        "baseline_text": { "type": "string" },
+        "start_sec": { "type": "number", "minimum": 0 },
+        "end_sec": { "type": "number", "minimum": 0 },
+        "uncertainty_type": {
+          "type": "string",
+          "enum": ["HOMOPHONE_CONFUSION", "LOW_ACOUSTIC_CONFIDENCE", "SEGMENT_ANOMALY"]
+        },
+        "confidence": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "confusion_set": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Candidate": {
+      "type": "object",
+      "required": ["candidate_text", "source"],
+      "properties": {
+        "candidate_text": { "type": "string" },
+        "source": { "type": "string", "enum": ["BASELINE", "GROQ_CHALLENGER", "GLOSSARY_EXPANSION"] },
+        "confidence": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "context_alignment_score": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      },
+      "additionalProperties": false
+    },
+    "Decision": {
+      "type": "object",
+      "required": ["span_id", "token_index", "status", "selected_text", "confidence_delta", "rationale", "timing_status", "protected_guard_triggered", "candidates"],
+      "properties": {
+        "span_id": { "type": "string" },
+        "token_index": { "type": "integer", "minimum": 0 },
+        "status": {
+          "type": "string",
+          "enum": ["KEEP_BASELINE", "SELECT_ALTERNATIVE", "NEEDS_REVIEW"]
+        },
+        "selected_text": { "type": "string" },
+        "confidence_delta": { "type": ["number", "null"] },
+        "rationale": { "type": "string" },
+        "timing_status": {
+          "type": "string",
+          "enum": ["PRECISE_ALIGNED", "NEEDS_MANUAL_ALIGNMENT", "UNALTERED", "TIMING_UNAVAILABLE"]
+        },
+        "protected_guard_triggered": { "type": "boolean" },
+        "candidates": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Candidate" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CVDResult": {
+      "type": "object",
+      "required": [
+        "utterance_id",
+        "pipeline_status",
+        "simulation",
+        "is_shadow",
+        "quality_report",
+        "baseline_transcript",
+        "resolved_transcript",
+        "spans_evaluated",
+        "decisions",
+        "degradation_reason"
+      ],
+      "properties": {
+        "utterance_id": { "type": "string" },
+        "tenant_id": { "type": ["string", "null"] },
+        "asset_hash": { "type": ["string", "null"] },
+        "pipeline_status": {
+          "type": "string",
+          "enum": ["COMPLETED", "DEGRADED", "REJECTED_AUDIO", "FAILED"]
+        },
+        "simulation": { "type": "boolean" },
+        "is_shadow": { "type": "boolean" },
+        "quality_report": { "$ref": "#/definitions/AudioQualityReport" },
+        "baseline_transcript": { "type": "string" },
+        "resolved_transcript": { "type": "string" },
+        "spans_evaluated": { "type": "integer", "minimum": 0 },
+        "decisions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Decision" }
+        },
+        "degradation_reason": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": ["version", "cvd_result"],
+  "properties": {
+    "version": { "type": "string" },
+    "cvd_result": { "$ref": "#/definitions/CVDResult" }
+  },
+  "examples": [
+    {
+      "version": "1.0.0",
+      "cvd_result": {
+        "utterance_id": "utt-en-001",
+        "tenant_id": "tenant-default",
+        "asset_hash": "sha256:abc12345",
+        "pipeline_status": "COMPLETED",
+        "simulation": true,
+        "is_shadow": false,
+        "quality_report": {
+          "is_valid": true,
+          "duration_sec": 3.42,
+          "sample_rate_hz": 16000,
+          "channels": 1,
+          "peak_ratio": 0.78,
+          "rms_dbfs": -22.4,
+          "issues": []
+        },
+        "baseline_transcript": "This book is mine friend",
+        "resolved_transcript": "This book is my friend",
+        "spans_evaluated": 1,
+        "decisions": [
+          {
+            "span_id": "span-001",
+            "token_index": 3,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": 0.28,
+            "rationale": "Challenger decoded 'my' matching confusion set with high syntactic coherence.",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": 0.60,
+                "context_alignment_score": 0.50
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": 0.88,
+                "context_alignment_score": 0.90
+              }
+            ]
+          }
+        ],
+        "degradation_reason": null
+      }
+    }
+  ]
+}

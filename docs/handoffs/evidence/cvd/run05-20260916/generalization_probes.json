@@ -1,0 +1,129 @@
+{
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "scope": "offline synthetic guard probes",
+  "passed": 8,
+  "failed": 0,
+  "probes": {
+    "punctuation_not_acoustic_evidence": {
+      "invariant_pass": true,
+      "actual": [
+        {
+          "status": "COMPLETED",
+          "baseline": "mine",
+          "resolved": "mine",
+          "actions": [
+            "NEEDS_REVIEW"
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "baseline": "mine!",
+          "resolved": "mine!",
+          "actions": [
+            "NEEDS_REVIEW"
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "baseline": "mine?",
+          "resolved": "mine?",
+          "actions": [
+            "NEEDS_REVIEW"
+          ]
+        }
+      ]
+    },
+    "repetition_not_acoustic_evidence": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine mine",
+        "resolved": "mine mine",
+        "actions": [
+          "NEEDS_REVIEW",
+          "KEEP_BASELINE"
+        ]
+      }
+    },
+    "tenant_verification_not_literal_blacklist": {
+      "invariant_pass": true,
+      "actual": [
+        {
+          "tenant": "unverified-tenant",
+          "calls": 0,
+          "status": "FAILED"
+        },
+        {
+          "tenant": "unverified-tenant-2",
+          "calls": 0,
+          "status": "FAILED"
+        },
+        {
+          "tenant": "tenant-other",
+          "calls": 0,
+          "status": "FAILED"
+        }
+      ]
+    },
+    "consent_manifest_must_exist_and_be_valid": {
+      "invariant_pass": true,
+      "actual": [
+        {
+          "budget": "1",
+          "transport_calls": 0,
+          "exit_code": 2
+        },
+        {
+          "budget": "-1",
+          "transport_calls": 0,
+          "exit_code": 2
+        },
+        {
+          "budget": "nan",
+          "transport_calls": 0,
+          "exit_code": 2
+        }
+      ]
+    },
+    "budget_one_cannot_allow_four_calls": {
+      "invariant_pass": true,
+      "actual": {
+        "budget": "1",
+        "transport_calls": 0,
+        "exit_code": 2
+      }
+    },
+    "environment_optin_still_requires_manifest_budget": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 0,
+        "status": "FAILED",
+        "baseline": "",
+        "resolved": "",
+        "actions": []
+      }
+    },
+    "single_neighbor_also_requires_target_alignment": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "actions": [
+          "KEEP_BASELINE"
+        ]
+      }
+    },
+    "malformed_challenger_text_degrades": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "DEGRADED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "actions": [
+          "NEEDS_REVIEW"
+        ]
+      }
+    }
+  }
+}

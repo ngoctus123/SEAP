@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-09-09T06:19:40.491810+00:00",
+  "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "total_manifest_files": 27,
+  "manifest_sha256_verified": 27,
+  "unit_test_exit_code": 0,
+  "integration_test_exit_code": 0
+}

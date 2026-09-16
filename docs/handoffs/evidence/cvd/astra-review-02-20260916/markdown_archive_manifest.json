@@ -1,0 +1,50 @@
+﻿[
+    {
+        "original":  "G:\\NCKH_SEAP\\SEAP_Finetune_Data_Preparation_Guide.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\SEAP_Finetune_Data_Preparation_Guide.md",
+        "sha256":  "A4FBD37364CEC65A669439F2F80FE068E441BE1A378120427DDF7F8354783DE2",
+        "reason":  "Background research or older scripted-corpus plan outside current CVD free-speech scope"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\SEAP_Experimental_Recording_Scripts.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\SEAP_Experimental_Recording_Scripts.md",
+        "sha256":  "3AF6F8A09AF7C426404EA958865489C4025CE70367581061515E62E105A1F286",
+        "reason":  "Background research or older scripted-corpus plan outside current CVD free-speech scope"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\Whisper_Large_v3_Turbo_Review.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\Whisper_Large_v3_Turbo_Review.md",
+        "sha256":  "4216B2ECE2088446AEAB9AEC263A46C5F55ACE3E9F389F2E7FBC50E6D1932D50",
+        "reason":  "Background research or older scripted-corpus plan outside current CVD free-speech scope"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\docs\\handoffs\\ASTRA_G14_REVIEW_20260908.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\docs\\handoffs\\ASTRA_G14_REVIEW_20260908.md",
+        "sha256":  "7DC8E3DF93159B51216CBBDC561DA042266A54BC2C5AA250F7A4C6CA346473B3",
+        "reason":  "Historical G1.4 review superseded by approved Run 05; preserved for audit"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\docs\\handoffs\\ASTRA_G14_REVIEW_20260909.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\docs\\handoffs\\ASTRA_G14_REVIEW_20260909.md",
+        "sha256":  "9CC80205794C2CBC71D7AA5A2EB637B57A8E15F84B9801242E6710ABA5BD91F5",
+        "reason":  "Historical G1.4 review superseded by approved Run 05; preserved for audit"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\docs\\handoffs\\ASTRA_G14_RUN03_REVIEW_20260909.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\docs\\handoffs\\ASTRA_G14_RUN03_REVIEW_20260909.md",
+        "sha256":  "63FFD2B156A4321896C4370CBEEAB790B813DEE599E684A2BD4E40430DDD1811",
+        "reason":  "Historical G1.4 review superseded by approved Run 05; preserved for audit"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\docs\\handoffs\\ASTRA_G14_RUN04_REVIEW_20260915.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\docs\\handoffs\\ASTRA_G14_RUN04_REVIEW_20260915.md",
+        "sha256":  "5AEED5DC19C02522EED895BA1986A90243D7BFB2D016A58F105353D98DD825A7",
+        "reason":  "Historical G1.4 review superseded by approved Run 05; preserved for audit"
+    },
+    {
+        "original":  "G:\\NCKH_SEAP\\docs\\handoffs\\ASTRA_G14_NEXT_ASSIGNMENT_20260909.md",
+        "archive":  "G:\\SEAP_MD_Archive\\20260916-cvd-review\\docs\\handoffs\\ASTRA_G14_NEXT_ASSIGNMENT_20260909.md",
+        "sha256":  "44C9103D3802DD9990F963CBDC69F556DFAE9741F693C90EED9C41B54DBF9681",
+        "reason":  "Historical G1.4 review superseded by approved Run 05; preserved for audit"
+    }
+]

@@ -1,0 +1,35 @@
+# SEAP Celery Worker Service - Production Containerfile
+# Base: Python 3.11.9 slim with Audio Processing Libraries (ffmpeg, libsndfile)
+FROM python:3.11.9-slim-bookworm AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    dumb-init \
+    ffmpeg \
+    libsndfile1 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -g 1001 seap && \
+    useradd -u 1001 -g seap -m -s /bin/bash seap
+
+WORKDIR /app
+
+COPY deploy/requirements.lock /app/requirements.lock
+RUN pip install --no-cache-dir -r requirements.lock
+
+COPY pyproject.toml README.md /app/
+COPY src/ /app/src/
+
+RUN pip install --no-deps -e .
+
+RUN chown -R seap:seap /app
+
+USER seap
+
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+CMD ["celery", "-A", "seap.adapters.messaging.celery_app", "worker", "--loglevel=INFO", "-Q", "seap_pipeline", "-c", "2"]

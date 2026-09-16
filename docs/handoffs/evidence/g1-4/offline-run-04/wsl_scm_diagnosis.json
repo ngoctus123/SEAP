@@ -1,0 +1,135 @@
+{
+  "generated_at_utc": "2026-09-09T08:06:01.325266Z",
+  "host_metadata": {
+    "OS": {
+      "LastBootUpTime": "/Date(1788844074500)/",
+      "Caption": "Microsoft Windows 10 Pro",
+      "Version": "10.0.19045",
+      "BuildNumber": "19045"
+    },
+    "Service": {
+      "Name": "LxssManager",
+      "State": "Stop Pending",
+      "Status": "Degraded",
+      "ProcessId": 5108,
+      "StartMode": "Manual"
+    }
+  },
+  "confirmed_events_count": 19,
+  "timeline": [
+    {
+      "TimeCreated": "2026-09-08T15:12:48.9033285+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:16:49.7863015+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:20:50.7719562+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:24:51.7424187+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:29:00.6872331+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:34:06.7122514+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:37:02.8324014+07:00",
+      "ProviderName": "Service Control Manager",
+      "Id": 7034,
+      "Message": "The LxssManager service terminated unexpectedly.  It has done this 1 time(s)."
+    },
+    {
+      "TimeCreated": "2026-09-08T15:39:04.1105343+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10010,
+      "Message": "The server {4F476546-B412-4579-B64C-123DF331E3D6} did not register with DCOM within the required timeout."
+    },
+    {
+      "TimeCreated": "2026-09-08T16:02:50.8861581+07:00",
+      "ProviderName": "Service Control Manager",
+      "Id": 7034,
+      "Message": "The LxssManager service terminated unexpectedly.  It has done this 2 time(s)."
+    },
+    {
+      "TimeCreated": "2026-09-08T16:29:11.2445201+07:00",
+      "ProviderName": "Service Control Manager",
+      "Id": 7034,
+      "Message": "The LxssManager service terminated unexpectedly.  It has done this 3 time(s)."
+    },
+    {
+      "TimeCreated": "2026-09-08T16:47:02.4075141+07:00",
+      "ProviderName": "Service Control Manager",
+      "Id": 7034,
+      "Message": "The LxssManager service terminated unexpectedly.  It has done this 4 time(s)."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:09:25.2368797+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:13:26.2274871+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:17:27.1916564+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:21:28.2519391+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:25:29.3089809+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-08T17:29:30.4026863+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-09T12:45:11.6478705+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    },
+    {
+      "TimeCreated": "2026-09-09T12:49:12.7046524+07:00",
+      "ProviderName": "Microsoft-Windows-DistributedCOM",
+      "Id": 10029,
+      "Message": "The activation of the CLSID {4F476546-B412-4579-B64C-123DF331E3D6} timed out waiting for the service LxssManager to stop."
+    }
+  ]
+}

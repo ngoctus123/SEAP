@@ -1,0 +1,18 @@
+{
+  "docs\\cvd\\contracts_schema.json": "35de348f43a57ba86d19570574e8ca49d4e0e80cc9ef95fe1a5fce59e07134fa",
+  "src\\seap\\voice\\__init__.py": "bc82794880363a869cfae8a9c93fc2a8d84270437ccf66fb4bb76a42ba06aefa",
+  "src\\seap\\voice\\context.py": "e57675bb83bcc62415f0c32a6fc2d1f00781673a9b8217277b42c55b8a8607ba",
+  "src\\seap\\voice\\contracts.py": "552d29c038c45a1b25c620621dd091ddd595ef45fe3956228cc17807aa213c71",
+  "src\\seap\\voice\\groq_adapter.py": "7bc466f5330ce126e3c07118f9a274604369f286ecc22aa64c88f4bb667d7ae1",
+  "src\\seap\\voice\\policy.py": "2213e6e847b092be46bb131dce83d9713aefc2daab0f823224f362362d77db87",
+  "src\\seap\\voice\\quality.py": "d787c642e474725ac3993b0d98279d80d58f1dd817d07d640f07052d4972eed2",
+  "src\\seap\\voice\\runner.py": "40f6a3c1158861b705f5942ee598b42cc52734148fb9942fede02c71f87402ab",
+  "src\\seap\\voice\\uncertainty.py": "395d49bb5110c41913574282d0b9a773f89da15fa458e5651c94b25d34cb5b30",
+  "tests\\requirements-test.txt": "4cb88afbf967f7c1aa9eedabb57e22cd2c4c17ed3b767191ea26acc159789054",
+  "tests\\unit\\test_cvd_contracts.py": "9b58c830e1d2d8ab0ef3cf4588c6401cd09078abb5c4604eeb6a25e362312306",
+  "tests\\unit\\test_cvd_policy.py": "0d7a3dda25e4503663e1ef4828822cb9da0a3b5b29180e1c7754d66ce58e07a8",
+  "tests\\unit\\test_cvd_quality.py": "a12a27c6df8ad1aa9c31236812b7db2fe091f5cd2c479c6d087fbbb731e12e71",
+  "tests\\unit\\test_cvd_runner_offline.py": "82542afdca178f513635085deed6499f4ff99ce25b887a516bd83e22f610432f",
+  "tools\\cvd\\__init__.py": "0260e20b103ba2d26fc43902eeec1d7ed6dc1ad54af1e209559c2d4c7028fea3",
+  "tools\\cvd\\cli.py": "1989692b158d810deed7f70e7ee14d224d3d5bc8be77a4dbf74d570c528a81d6"
+}

@@ -1,0 +1,171 @@
+{
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "tests_run": 27,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "no_key": {
+    "status": "FAILED",
+    "text": "",
+    "simulation_field": false
+  },
+  "repeated_occurrence_flag_false": {
+    "utterance_id": "repeat",
+    "tenant_id": null,
+    "asset_hash": null,
+    "pipeline_status": "DEGRADED",
+    "simulation": false,
+    "is_shadow": true,
+    "quality_report": {
+      "is_valid": true,
+      "duration_sec": 5.0,
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "peak_ratio": 0.1831,
+      "rms_dbfs": -14.75,
+      "issues": []
+    },
+    "baseline_transcript": "mine and mine",
+    "resolved_transcript": "mine and mine",
+    "spans_evaluated": 2,
+    "decisions": [
+      {
+        "span_id": "span-homo-0-ea9a08",
+        "token_index": 0,
+        "status": "SELECT_ALTERNATIVE",
+        "selected_text": "my",
+        "confidence_delta": null,
+        "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+        "timing_status": "PRECISE_ALIGNED",
+        "protected_guard_triggered": false,
+        "candidates": [
+          {
+            "candidate_text": "mine",
+            "source": "BASELINE",
+            "confidence": null,
+            "context_alignment_score": 0.5
+          },
+          {
+            "candidate_text": "my",
+            "source": "GROQ_CHALLENGER",
+            "confidence": null,
+            "context_alignment_score": 0.9
+          }
+        ]
+      },
+      {
+        "span_id": "span-homo-2-01072c",
+        "token_index": 2,
+        "status": "NEEDS_REVIEW",
+        "selected_text": "mine",
+        "confidence_delta": 0.0,
+        "rationale": "Challenger ASR degraded: synthetic timeout",
+        "timing_status": "UNALTERED",
+        "protected_guard_triggered": false,
+        "candidates": [
+          {
+            "candidate_text": "mine",
+            "source": "BASELINE",
+            "confidence": null,
+            "context_alignment_score": null
+          }
+        ]
+      }
+    ],
+    "degradation_reason": "Provider degraded: synthetic timeout"
+  },
+  "substring_candidate": {
+    "utterance_id": "substring",
+    "tenant_id": null,
+    "asset_hash": null,
+    "pipeline_status": "COMPLETED",
+    "simulation": false,
+    "is_shadow": true,
+    "quality_report": {
+      "is_valid": true,
+      "duration_sec": 5.0,
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "peak_ratio": 0.1831,
+      "rms_dbfs": -14.75,
+      "issues": []
+    },
+    "baseline_transcript": "seat",
+    "resolved_transcript": "seat",
+    "spans_evaluated": 1,
+    "decisions": [
+      {
+        "span_id": "span-homo-0-d307a6",
+        "token_index": 0,
+        "status": "KEEP_BASELINE",
+        "selected_text": "seat",
+        "confidence_delta": 0.0,
+        "rationale": "No distinct challenger candidates found; baseline retained.",
+        "timing_status": "UNALTERED",
+        "protected_guard_triggered": false,
+        "candidates": [
+          {
+            "candidate_text": "seat",
+            "source": "BASELINE",
+            "confidence": null,
+            "context_alignment_score": 0.5
+          }
+        ]
+      }
+    ],
+    "degradation_reason": null
+  },
+  "calls_for_ten_spans": 4,
+  "segment_only_challenger": {
+    "utterance_id": "timing",
+    "tenant_id": null,
+    "asset_hash": null,
+    "pipeline_status": "COMPLETED",
+    "simulation": false,
+    "is_shadow": true,
+    "quality_report": {
+      "is_valid": true,
+      "duration_sec": 5.0,
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "peak_ratio": 0.1831,
+      "rms_dbfs": -14.75,
+      "issues": []
+    },
+    "baseline_transcript": "mine",
+    "resolved_transcript": "mine",
+    "spans_evaluated": 1,
+    "decisions": [
+      {
+        "span_id": "span-homo-0-cff501",
+        "token_index": 0,
+        "status": "SELECT_ALTERNATIVE",
+        "selected_text": "my",
+        "confidence_delta": null,
+        "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+        "timing_status": "NEEDS_MANUAL_ALIGNMENT",
+        "protected_guard_triggered": false,
+        "candidates": [
+          {
+            "candidate_text": "mine",
+            "source": "BASELINE",
+            "confidence": null,
+            "context_alignment_score": 0.5
+          },
+          {
+            "candidate_text": "my",
+            "source": "GROQ_CHALLENGER",
+            "confidence": null,
+            "context_alignment_score": 0.9
+          }
+        ]
+      }
+    ],
+    "degradation_reason": null
+  },
+  "malformed_response": "NO_ERROR",
+  "invalid_word_contract_accepted": "REJECTED_WITH_ValueError",
+  "auto_vi_span_count": 1,
+  "fixture_with_key_offline_mode": true,
+  "rejected_audio_schema_errors": []
+}

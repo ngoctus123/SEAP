@@ -1,0 +1,219 @@
+{
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "offline fake transport and synthetic audio",
+  "passed": 0,
+  "failed": 9,
+  "probes": {
+    "context_does_not_invent_confidence": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "my friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-956c6d",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "segment_only_no_unaligned_auto_edit": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "my friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-f3fda2",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "NEEDS_MANUAL_ALIGNMENT",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "near_neighbor_outside_target_not_selected": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "my friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-a48fa2",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "mine",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source_token_substring_not_replaced": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mineral friend",
+        "resolved": "myral friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-69ac1e",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "nonstring_text_is_malformed": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "None",
+        "resolved": "None",
+        "decisions": []
+      }
+    },
+    "missing_provenance_rejected_before_asr": {
+      "invariant_pass": false,
+      "actual": {
+        "calls": 1,
+        "tenant": "unverified-tenant",
+        "hash": null,
+        "status": "COMPLETED"
+      }
+    },
+    "live_flag_requires_consent_and_session_budget": {
+      "invariant_pass": false,
+      "actual": {
+        "transport_calls": 1,
+        "exit_code": 0
+      }
+    },
+    "library_default_no_live_without_authorization": {
+      "invariant_pass": false,
+      "actual": {
+        "transport_calls": 1,
+        "shadow": true,
+        "status": "COMPLETED"
+      }
+    },
+    "challenger_uses_verified_audio_snapshot": {
+      "invariant_pass": false,
+      "actual": {
+        "challenger_sample": -6000,
+        "verified_baseline_sample": 6000,
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "my friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-c527bd",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

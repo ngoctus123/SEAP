@@ -1,0 +1,482 @@
+{
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "offline synthetic probes; no real provider calls",
+  "passed": 22,
+  "failed": 0,
+  "not_applicable": 0,
+  "probes": {
+    "no_auto_select_without_evidence": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-bdaa43",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "precise_timing_requires_candidate_word": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-070c14",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reject_challenger_outside_crop": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-585359",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "neighbor_token_must_not_replace_target": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-c41cb0",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "mine",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "preserve_punctuation_and_spacing_on_edit": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "Well,  mine!\nfriend.",
+        "resolved": "Well,  my!\nfriend.",
+        "decisions": [
+          {
+            "span_id": "span-homo-1-cd1d92",
+            "token_index": 1,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine!",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "baseline_exact_preservation": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "  hello  \n",
+        "resolved": "  hello  \n",
+        "decisions": []
+      }
+    },
+    "no_crop_at_zero_for_missing_word_timing": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 1,
+        "status": "COMPLETED",
+        "baseline": "hello friend mine",
+        "resolved": "hello friend mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-2-fd10c7",
+            "token_index": 2,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "TIMING_UNAVAILABLE: Provider response lacked word-level timestamps; crop-based challenger evaluation skipped.",
+            "timing_status": "TIMING_UNAVAILABLE",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "verify_asset_before_asr": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 0,
+        "accepted_hash": "INCORRECT_HASH",
+        "status": "FAILED"
+      }
+    },
+    "structured_failure_for_nonobject_provider_json": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "FAILED"
+      }
+    },
+    "malformed_challenger_degrades_and_abstains": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "DEGRADED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-360c90",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Malformed challenger words: Malformed timestamp values in provider word response: could not convert string to float: 'bad'",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "crop_failure_not_completed": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "DEGRADED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-1e5c2c",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Audio crop failure: ValueError",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "possible_named_entity_requires_review": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "Mine",
+        "resolved": "Mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-3f22a8",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "Mine",
+            "confidence_delta": 0.0,
+            "rationale": "Protected entity guard: 'Mine' is capitalized / possible named entity; auto-replacement blocked.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": true,
+            "candidates": [
+              {
+                "candidate_text": "Mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reject_truncated_wav_four_bytes": {
+      "invariant_pass": true,
+      "actual": {
+        "is_valid": false,
+        "duration_sec": 5.0,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "peak_ratio": 0.1831,
+        "rms_dbfs": -14.75,
+        "issues": [
+          "TRUNCATED_FILE: File size is smaller than RIFF header size",
+          "TRUNCATED_FILE: File size is smaller than reported WAV data chunk",
+          "TRUNCATED_FILE: Audio stream ended before all declared frames were read"
+        ]
+      }
+    },
+    "cli_requires_live_consent_budget": {
+      "invariant_pass": true,
+      "actual": {
+        "exit_code": 1,
+        "live_transport_attempts": 0,
+        "no_live_flag": true
+      }
+    },
+    "replay_blocks_live_with_key": {
+      "invariant_pass": true,
+      "actual": {
+        "exit_code": 0,
+        "live_attempts": 0
+      }
+    },
+    "no_key_live_fails": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "FAILED",
+        "baseline": "",
+        "resolved": "",
+        "decisions": []
+      }
+    },
+    "default_shadow_keeps_baseline": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-8b9878",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "substring_rejected": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "seat",
+        "resolved": "seat",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-bf3a62",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "seat",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "seat",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "repeated_occurrence_and_timeout": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "DEGRADED",
+        "baseline": "mine and mine",
+        "resolved": "my and mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-e2060a",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' supported by spoken context (score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          },
+          {
+            "span_id": "span-homo-2-a7e681",
+            "token_index": 2,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Challenger ASR degraded: synthetic timeout",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "challenger_call_cap": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 4
+      }
+    },
+    "windows_case_alias_cannot_overwrite_audio": {
+      "invariant_pass": true,
+      "actual": {
+        "exit_code": 1,
+        "raw_preserved": true,
+        "disposable_only": true
+      },
+      "applicable": true
+    },
+    "review_source_audio_unchanged": {
+      "invariant_pass": true,
+      "actual": {}
+    }
+  }
+}

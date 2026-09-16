@@ -1,0 +1,115 @@
+# SEAP Docker Compose Configuration (Gate 1 Baseline)
+# Segregated Profiles:
+#   - Infrastructure Profile ("infra" / default): postgres, rabbitmq (Runs on official pinned images)
+#   - Application Profile ("app"): api, worker (Requires application adapters and build context - G1.4+ / G2)
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    container_name: seap_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: seap
+      POSTGRES_USER: seap_admin
+      POSTGRES_PASSWORD: seap_secure_dev_password_only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - seap_pg_data:/var/lib/postgresql/data
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seap_admin -d seap"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    container_name: seap_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: seap_broker
+      RABBITMQ_DEFAULT_PASS: seap_broker_dev_pass_only
+      RABBITMQ_DEFAULT_VHOST: /seap
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - seap_rabbit_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+
+  # =========================================================================
+  # Application Services (Profile: "app")
+  # Scoped for G1.4+ / G2 when HTTP metadata endpoints and Celery tasks exist
+  # =========================================================================
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: seap-api:0.1.0
+    container_name: seap_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://seap_app_user:seap_app_dev_password_only@postgres:5432/seap
+      CELERY_BROKER_URL: amqp://seap_broker:seap_broker_dev_pass_only@rabbitmq:5672//seap
+      APP_ENV: development
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:8001:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+
+  worker:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.worker
+    image: seap-worker:0.1.0
+    container_name: seap_worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://seap_app_user:seap_app_dev_password_only@postgres:5432/seap
+      CELERY_BROKER_URL: amqp://seap_broker:seap_broker_dev_pass_only@rabbitmq:5672//seap
+      APP_ENV: development
+      LOG_LEVEL: INFO
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+
+volumes:
+  seap_pg_data:
+    name: seap_pg_data
+  seap_rabbit_data:
+    name: seap_rabbit_data

@@ -1,0 +1,506 @@
+{
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "scope": "offline synthetic probes; no real provider calls",
+  "passed": 8,
+  "failed": 14,
+  "probes": {
+    "no_auto_select_without_evidence": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-964f0a",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "precise_timing_requires_candidate_word": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-606030",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reject_challenger_outside_crop": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-b2d333",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "neighbor_token_must_not_replace_target": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-7fd7d4",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "mine",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "preserve_punctuation_and_spacing_on_edit": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "Well,  mine!\nfriend.",
+        "resolved": "Well, my friend.",
+        "decisions": [
+          {
+            "span_id": "span-homo-1-7d13d3",
+            "token_index": 1,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine!",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "baseline_exact_preservation": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "hello",
+        "resolved": "hello",
+        "decisions": []
+      }
+    },
+    "no_crop_at_zero_for_missing_word_timing": {
+      "invariant_pass": false,
+      "actual": {
+        "calls": 2,
+        "status": "COMPLETED",
+        "baseline": "hello friend mine",
+        "resolved": "hello friend my",
+        "decisions": [
+          {
+            "span_id": "span-homo-2-31874f",
+            "token_index": 2,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "verify_asset_before_asr": {
+      "invariant_pass": false,
+      "actual": {
+        "calls": 1,
+        "accepted_hash": "INCORRECT_HASH",
+        "status": "COMPLETED"
+      }
+    },
+    "structured_failure_for_nonobject_provider_json": {
+      "invariant_pass": false,
+      "actual": {
+        "uncaught": "AttributeError"
+      }
+    },
+    "malformed_challenger_degrades_and_abstains": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-e1a5d7",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "NEEDS_MANUAL_ALIGNMENT",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "crop_failure_not_completed": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-3bc24d",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "Audio crop failure: Error",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "possible_named_entity_requires_review": {
+      "invariant_pass": false,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "Mine",
+        "resolved": "my",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-efd34e",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "Mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reject_truncated_wav_four_bytes": {
+      "invariant_pass": false,
+      "actual": {
+        "is_valid": true,
+        "duration_sec": 5.0,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "peak_ratio": 0.1831,
+        "rms_dbfs": -14.75,
+        "issues": []
+      }
+    },
+    "cli_requires_live_consent_budget": {
+      "invariant_pass": false,
+      "actual": {
+        "exit_code": 0,
+        "live_transport_attempts": 1,
+        "no_live_flag": true
+      }
+    },
+    "replay_blocks_live_with_key": {
+      "invariant_pass": true,
+      "actual": {
+        "exit_code": 0,
+        "live_attempts": 0
+      }
+    },
+    "no_key_live_fails": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "FAILED",
+        "baseline": "",
+        "resolved": "",
+        "decisions": []
+      }
+    },
+    "default_shadow_keeps_baseline": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine",
+        "resolved": "mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-8cd925",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "substring_rejected": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "seat",
+        "resolved": "seat",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-ad5dce",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "seat",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "seat",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "repeated_occurrence_and_timeout": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "DEGRADED",
+        "baseline": "mine and mine",
+        "resolved": "my and mine",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-402944",
+            "token_index": 0,
+            "status": "SELECT_ALTERNATIVE",
+            "selected_text": "my",
+            "confidence_delta": null,
+            "rationale": "Challenger 'my' superior (delta=None, context_score=0.9).",
+            "timing_status": "PRECISE_ALIGNED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": 0.5
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": 0.9
+              }
+            ]
+          },
+          {
+            "span_id": "span-homo-2-8594e5",
+            "token_index": 2,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "Challenger ASR degraded: synthetic timeout",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "challenger_call_cap": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 4
+      }
+    },
+    "windows_case_alias_cannot_overwrite_audio": {
+      "invariant_pass": true,
+      "actual": {
+        "exit_code": 0,
+        "raw_preserved": true,
+        "disposable_only": true
+      }
+    },
+    "review_source_audio_unchanged": {
+      "invariant_pass": true,
+      "actual": {}
+    }
+  }
+}

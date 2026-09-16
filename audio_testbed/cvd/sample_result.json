@@ -1,0 +1,28 @@
+{
+  "utterance_id": "sample",
+  "pipeline_status": "COMPLETED",
+  "quality_report": {
+    "is_valid": true,
+    "duration_sec": 2.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "peak_ratio": 0.5,
+    "rms_dbfs": -9.03,
+    "issues": []
+  },
+  "baseline_transcript": "This book is mine friend",
+  "resolved_transcript": "This book is my friend",
+  "spans_evaluated": 1,
+  "decisions": [
+    {
+      "span_id": "span-homo-3-90af6e",
+      "status": "SELECT_ALTERNATIVE",
+      "selected_text": "my",
+      "confidence_delta": 0.2,
+      "rationale": "Challenger 'my' superior (delta=0.200, context_score=0.90).",
+      "timing_status": "PRECISE_ALIGNED",
+      "protected_guard_triggered": false
+    }
+  ],
+  "degradation_reason": null
+}

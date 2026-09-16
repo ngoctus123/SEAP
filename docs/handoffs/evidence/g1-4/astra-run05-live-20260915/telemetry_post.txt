@@ -1,0 +1,20 @@
+Timestamp_UTC: 2026-09-15T10:30:37Z
+--- Memory ---
+               total        used        free      shared  buff/cache   available
+Mem:            1983         358        1561          43         253        1624
+Swap:           2048           0        2048
+--- VMStat ---
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 2  0      0 1599036  27324 231812    0    0     9   255   20  128  1  0 99  0  0
+ 1  0      0 1599036  27324 231812    0    0     0   256   27  202  0  1 99  0  0
+--- Kernel OOM Detection ---
+CLEAN: No kernel OOM events detected in available kernel buffer.
+--- Service Status Post ---
+Postgres_status_exit=0
+16/main (port 5432): online
+RabbitMQ_ping_exit=0
+Will ping rabbit@WINDOWS-PC. This only checks if the OS process is running and registered with epmd. Timeout: 60000 ms.
+Ping succeeded
+FINAL_PG_PID=129
+FINAL_RABBIT_PID=231

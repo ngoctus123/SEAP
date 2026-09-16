@@ -1,0 +1,4 @@
+Timestamp_UTC: 2026-09-08T09:34:15Z
+               total        used        free      shared  buff/cache   available
+Mem:            1983         313        1518          37         339        1669
+Swap:           2048           0        2048

@@ -1,0 +1,60 @@
+{
+  "decision": "REQUEST CHANGES",
+  "linux_artifact_summary_consistent": true,
+  "linux_artifact_summary": {
+    "unit": {
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "flow": {
+      "passed": 21,
+      "failed": 0,
+      "not_applicable": 1
+    },
+    "extended": {
+      "passed": 9,
+      "failed": 0
+    },
+    "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+    "scope": "Linux offline CVD only; no accuracy/cloud/DB/broker acceptance"
+  },
+  "reviewer_runtime": "Windows Python 3.14.5; no independent Linux rerun this turn",
+  "reviewer_counts": {
+    "unit_pass": 27,
+    "flow_pass": 22,
+    "extended_pass": 9,
+    "generalization_failed": 8
+  },
+  "source_hashes": {
+    "src\\seap\\voice\\context.py": "a5dadafae8eacca646d73f1af1d9224ac6b068b64a21a220032ca77faac48859",
+    "src\\seap\\voice\\contracts.py": "906c9c4ca06dfe70868630d79b88363ea77549df9198a12287d2d2ec7bf26deb",
+    "src\\seap\\voice\\groq_adapter.py": "1c95f531d2df420a8c9c8e67e1999e16c83290853336aed36daf455eb9f02627",
+    "src\\seap\\voice\\policy.py": "f52017f305afa7d8f8c8130b0748f2574a244102d1fa6507da6c11d72a6ced60",
+    "src\\seap\\voice\\quality.py": "2672e5ab0646fdd75c25f11f296dc8b05c282618a4e61325685d3eeb7644137b",
+    "src\\seap\\voice\\runner.py": "7cd84a4c59d959b7a7e8a2015f07e2976173c3553cb7b0a986de2f5b6b48af08",
+    "src\\seap\\voice\\uncertainty.py": "0a3fa72a4384e0a4b714ac09567dc71eb045a1a8daec1e9166c9362ce4b2760a",
+    "src\\seap\\voice\\__init__.py": "bc82794880363a869cfae8a9c93fc2a8d84270437ccf66fb4bb76a42ba06aefa",
+    "tools\\cvd\\cli.py": "7a56c3c7fc301e874371057172e021d9daf01428418bd287b0392419cbf585f0",
+    "tools\\cvd\\__init__.py": "0260e20b103ba2d26fc43902eeec1d7ed6dc1ad54af1e209559c2d4c7028fea3",
+    "tests\\unit\\test_cvd_contracts.py": "9b58c830e1d2d8ab0ef3cf4588c6401cd09078abb5c4604eeb6a25e362312306",
+    "tests\\unit\\test_cvd_policy.py": "0d7a3dda25e4503663e1ef4828822cb9da0a3b5b29180e1c7754d66ce58e07a8",
+    "tests\\unit\\test_cvd_quality.py": "a12a27c6df8ad1aa9c31236812b7db2fe091f5cd2c479c6d087fbbb731e12e71",
+    "tests\\unit\\test_cvd_runner_offline.py": "c9fb498ad348be6b7220776ddfe418c319f303feede527572b8ff052e62b90f5",
+    "docs\\cvd\\contracts_schema.json": "35de348f43a57ba86d19570574e8ca49d4e0e80cc9ef95fe1a5fce59e07134fa"
+  },
+  "artifact_hashes": {
+    "extended_probes.json": "4e91d5077caaf5129307ffc8ddbcead5b8c8e43b309a65494c12dba8baf6c9dd",
+    "extended_probes.py": "000ae969184ec2d5a6b6e7017aad67b432f4b4e560f6bb540328aeb7a4294ee9",
+    "flow_probes.json": "2683a8f406f07206941f78ffe5654eb401f907b10d415e9df76c24bb7defc0d5",
+    "flow_probes.py": "04eba5d18508c5b3907b158492731a1f55389ffb53936487b8659cbf56394c1b",
+    "generalization_probes.json": "5f0c610abf9549a4b4ab8c2c3d35938cfd4b0e798347574a4b5fbe1160fe6ffc",
+    "generalization_probes.py": "45cd54df245e3a7980e0f223f7c6273877bcb9cdf375bf1302c7d1688c1ab8f3",
+    "handoff_hash_check.json": "2c14de0e0d63381b345bc7a90e3f8e3d30bd921dea1ed0c01a2224e692185c70",
+    "probes.json": "7015654bea91efd887143223c198779e3ae51b8410df46dc7556ba6d157d6550",
+    "review.py": "ed3dbe414a55d7d392aca65678e3aba9abc0c17e4b8e7f2c2a31ca1e79197fa2",
+    "review_stdout.log": "b5d5bffa2a2cc77c49189b5731e2b8cdf304ab433b82338dfab751b6afbc8048",
+    "unit_tests.log": "e2535b185be37a2af6aa956112f67024a1c6e33e346d852ab6495456ea3f336a"
+  }
+}

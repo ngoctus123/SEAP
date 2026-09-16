@@ -1,0 +1,45 @@
+{
+  "description": "Target-specific additions for Linux CPython 3.11. The raw pip dry-run resolver report (resolution_report.json) was generated on Windows CPython 3.14, skipping environment markers python_version < '3.13' and sys_platform != 'win32'. These two packages are required on Debian Bookworm / Python 3.11.",
+  "target_environment": {
+    "os": "Linux (Debian 12 Bookworm)",
+    "architecture": "x86_64 (manylinux2014_x86_64)",
+    "python_version": "3.11.9",
+    "python_implementation": "CPython",
+    "glibc_version": "2.36"
+  },
+  "verification_status": "PENDING_RUNTIME_VERIFICATION (Requires clean install and pip check in clean Linux container)",
+  "packages": [
+    {
+      "name": "greenlet",
+      "version": "3.1.1",
+      "requirement": "greenlet==3.1.1",
+      "requested_by": "SQLAlchemy==2.0.36",
+      "target_marker": "python_version < '3.13' and (platform_machine == 'aarch64' or platform_machine == 'ppc64le' or platform_machine == 'x86_64' or platform_machine == 'amd64' or platform_machine == 'AMD64' or platform_machine == 'win32' or platform_machine == 'WIN32')",
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/15/85/72f77fc02d00470c86a5c982b8daafdf65d38aefbbe441cebff3bf7037fc/greenlet-3.1.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "e347b3bfcf985a05e8c0b7d462ba6f15b1ee1c909e2dcad795e49e91b152c383"
+          },
+          "hash": "sha256=e347b3bfcf985a05e8c0b7d462ba6f15b1ee1c909e2dcad795e49e91b152c383"
+        }
+      }
+    },
+    {
+      "name": "uvloop",
+      "version": "0.21.0",
+      "requirement": "uvloop==0.21.0",
+      "requested_by": "uvicorn[standard]==0.34.0",
+      "target_marker": "sys_platform != 'win32' and sys_platform != 'cygwin' and platform_python_implementation != 'PyPy'",
+      "download_info": {
+        "url": "https://files.pythonhosted.org/packages/8a/ca/0864176a649838b838f36d44bf31c451597ab363b60dc9e09c9630619d41/uvloop-0.21.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "8a375441696e2eda1c43c44ccb66e04d61ceeffcd76e4929e527b7fa401b90fb"
+          },
+          "hash": "sha256=8a375441696e2eda1c43c44ccb66e04d61ceeffcd76e4929e527b7fa401b90fb"
+        }
+      }
+    }
+  ]
+}

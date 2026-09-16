@@ -1,0 +1,17 @@
+{
+  "status": "ready",
+  "engine_mode": "simulation_fixture_only",
+  "groq_configured": false,
+  "groq_verified": false,
+  "groq_status": "unconfigured",
+  "has_fixture_audio": true,
+  "fixture_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "provider_label": "SEAP Benchmark Fixture (Server-side Verified)",
+  "hardware": {
+    "platform": "Windows-10",
+    "processor": "Intel64 Family 6 Model 78 Stepping 3",
+    "runtime_device": "cpu",
+    "gpu_acceleration": "unverified"
+  },
+  "compliance_notice": "Chế độ thử nghiệm NCKH nội bộ — Không áp dụng cam kết tuân thủ chính thức khi chưa kiểm chứng bảo mật G5"
+}

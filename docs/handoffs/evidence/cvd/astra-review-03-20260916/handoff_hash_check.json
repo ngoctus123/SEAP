@@ -1,0 +1,67 @@
+[
+  {
+    "path": "src/seap/voice/contracts.py",
+    "match": true,
+    "actual": "552D29C038C45A1B25C620621DD091DDD595EF45FE3956228CC17807AA213C71"
+  },
+  {
+    "path": "src/seap/voice/quality.py",
+    "match": true,
+    "actual": "2672E5AB0646FDD75C25F11F296DC8B05C282618A4E61325685D3EEB7644137B"
+  },
+  {
+    "path": "src/seap/voice/uncertainty.py",
+    "match": true,
+    "actual": "395D49BB5110C41913574282D0B9A773F89DA15FA458E5651C94B25D34CB5B30"
+  },
+  {
+    "path": "src/seap/voice/context.py",
+    "match": true,
+    "actual": "0AD8B10B1DE483EF1E26D6A1F4897E66C64D9D7F2636ABD595B8FA5217BB1A98"
+  },
+  {
+    "path": "src/seap/voice/policy.py",
+    "match": true,
+    "actual": "5E1323E1862B128FDAF96FF942D42701D6D7A6E11142AEDE2A071580C4234513"
+  },
+  {
+    "path": "src/seap/voice/groq_adapter.py",
+    "match": true,
+    "actual": "7BC466F5330CE126E3C07118F9A274604369F286ECC22AA64C88F4BB667D7AE1"
+  },
+  {
+    "path": "src/seap/voice/runner.py",
+    "match": true,
+    "actual": "4CD815F6FB1E5A2FF33DEED2B66B80D816BE1C9142B2A65AB1FD45BA892E056D"
+  },
+  {
+    "path": "tools/cvd/cli.py",
+    "match": true,
+    "actual": "327D255F6BFE9DD4ABBA782C3BF21AE9DC385F26CE76AF85EFD1080C4AC8CE14"
+  },
+  {
+    "path": "tests/unit/test_cvd_runner_offline.py",
+    "match": true,
+    "actual": "9153469EEBF68AE0A9DA5F8D30CFE94F3C7D48F7BC325E522AFF1CD9C492CC32"
+  },
+  {
+    "path": "docs/handoffs/evidence/cvd/run03-20260916/summary.json",
+    "match": true,
+    "actual": "3F307A685A1E14F52906F794C58AAB4207D276B658E33109AA1D4B7C689B3487"
+  },
+  {
+    "path": "docs/handoffs/evidence/cvd/run03-20260916/flow_probes.json",
+    "match": true,
+    "actual": "33193B345E061DE7B431D04EAF78BBA94538D51D7CD17759E977DB83EE6B4E9B"
+  },
+  {
+    "path": "docs/handoffs/evidence/cvd/run03-20260916/unit_tests.log",
+    "match": true,
+    "actual": "06769B3EB6197F183963D840E23DFEEA3AFF863C2FA28125597724E71E79BC52"
+  },
+  {
+    "path": "docs/handoffs/evidence/cvd/run03-20260916/environment.json",
+    "match": true,
+    "actual": "7B8630A0FA31BC19789D0D33ED9E1FF9A63440469F196B0A35EB162F745F50BF"
+  }
+]

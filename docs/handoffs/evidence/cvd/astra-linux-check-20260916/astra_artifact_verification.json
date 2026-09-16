@@ -1,0 +1,31 @@
+{
+  "review_type": "artifact review; no independent Linux rerun in this turn",
+  "runtime": "Linux Python 3.11.2",
+  "source_hashes_matched": 16,
+  "summary_and_logs_consistent": true,
+  "unit": {
+    "tests_run": 27,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "flow": {
+    "passed": 7,
+    "failed": 14,
+    "not_applicable": 1
+  },
+  "decision": "REQUEST CHANGES",
+  "artifacts_sha256": {
+    "environment.json": "7b8630a0fa31bc19789d0d33ed9e1ff9a63440469f196b0a35eb162f745f50bf",
+    "summary.json": "646aca1bb64b3e2e9d95e2225d936f7588945bc05dd9570421aa3bb03e894532",
+    "unit_tests.log": "4974d7a67c7b9100ca7735e0c205ff15c8dcbe02150ad162f4c8c50fafcb56bb",
+    "probes.json": "2971e327fbb7e15a0f918a85c133a9b0bdc5342fa0806d3320f61175c1e1375f",
+    "flow_probes.json": "716e6026346f36735d79a58b2d5234df93edb652891825b977b0d7f7a62f8e98",
+    "launch.py": "0cc7cb61c29398ce3e5f52aa850dd58672d79663fc67b5d7d801910bf7b18145",
+    "review.py": "ed3dbe414a55d7d392aca65678e3aba9abc0c17e4b8e7f2c2a31ca1e79197fa2",
+    "flow_probes.py": "04eba5d18508c5b3907b158492731a1f55389ffb53936487b8659cbf56394c1b",
+    "source_hashes.json": "0d1f217e7bc1894eba64d047ce65e05fbb6729cbf137dfa37f444b6e3d12a9b2",
+    "review.py.stdout.log": "8fcfeca40fccea100bddc99723d1f2953fb5c5a09a14db47092d93e2c5e9c2d7",
+    "flow_probes.py.stdout.log": "dc4ff2752db8ee8795c240ccfb0024eec6900cee0424d37beb949be3b1b10295"
+  }
+}

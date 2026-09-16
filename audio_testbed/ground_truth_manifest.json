@@ -1,0 +1,72 @@
+{
+  "S01": {
+    "scenario": "Baseline Standard Presentation",
+    "expected_file": "S01.wav",
+    "word_count": 88,
+    "expected_fillers": [],
+    "expected_pauses_sec": [],
+    "ground_truth_text": "Kính chào thầy cô và các bạn sinh viên. Hôm nay, nhóm nghiên cứu chúng em xin trình bày đề tài Speech Evidence Assessment Platform. Đề tài tập trung vào việc giải quyết bài toán đánh giá kỹ năng thuyết trình theo chuẩn Rubric, bằng cách ứng dụng công nghệ nhận dạng tiếng nói tự động. Mục tiêu cốt lõi của chúng em là tạo ra một nền tảng bóc tách minh chứng minh bạch, giúp giảng viên tiết kiệm thời gian chấm bài và nâng cao tính khách quan trong giáo dục đại học. Xin cảm ơn sự chú ý lắng nghe của quý thầy cô."
+  },
+  "S02": {
+    "scenario": "Filler-Heavy Disfluent Presentation",
+    "expected_file": "S02.wav",
+    "word_count": 85,
+    "expected_fillers": [
+      "ừm",
+      "à",
+      "ơ",
+      "thì",
+      "là",
+      "kiểu như",
+      "mà",
+      "ý là",
+      "ừm",
+      "à",
+      "như kiểu"
+    ],
+    "expected_pauses_sec": [],
+    "ground_truth_text": "Dạ ừm kính chào thầy cô à hôm nay nhóm em xin trình bày về ơ đề tài nghiên cứu của nhóm. thì cái hệ thống này là nó giúp giáo viên chấm điểm thuyết trình nhanh hơn. kiểu như bình thường thầy cô phải nghe đi nghe lại bài nói rất là mất thời gian mà ý là sinh viên thì không biết mình bị trừ điểm ở chỗ nào. ừm vì vậy nhóm em phát triển nền tảng này à để tự động tìm ra các lỗi ngập ngừng và như kiểu giúp việc đánh giá trở nên rõ ràng hơn."
+  },
+  "S03": {
+    "scenario": "Pacing Outlier with Long Silences",
+    "expected_file": "S03.wav",
+    "word_count": 72,
+    "expected_fillers": [],
+    "expected_pauses_sec": [
+      3.5,
+      4.0,
+      3.0
+    ],
+    "ground_truth_text": "Hệ thống của chúng em được xây dựng trên nền tảng kiến trúc năm tầng phân tách rành mạch đảm bảo khả năng mở rộng và chịu tải cao phục vụ hàng nghìn bài nộp cùng lúc. Tiếp theo, em xin giải thích về thuật toán phân tích đặc trưng âm học và ngữ nghĩa. Cuối cùng, cơ chế lưu vết kiểm toán sẽ ghi lại toàn bộ lịch sử thao tác của hội đồng. Em xin kết thúc phần trình bày."
+  },
+  "S04": {
+    "scenario": "IT/Business Code-Switching Terms",
+    "expected_file": "S04.wav",
+    "word_count": 92,
+    "expected_terms": [
+      "API Gateway",
+      "Frontend",
+      "Backend",
+      "PostgreSQL",
+      "Object Storage",
+      "Whisper Large v3 Turbo",
+      "faster-whisper",
+      "Latency",
+      "Docker",
+      "B2B SaaS",
+      "TCO",
+      "ROI"
+    ],
+    "expected_fillers": [],
+    "expected_pauses_sec": [],
+    "ground_truth_text": "Về mặt kiến trúc kỹ thuật, hệ thống sử dụng API Gateway để điều phối các luồng dữ liệu giữa Frontend và Backend. Cơ sở dữ liệu chính được vận hành trên PostgreSQL, kết hợp với Object Storage để lưu trữ các tệp âm thanh. Lõi xử lý AI tích hợp mô hình Whisper Large v3 Turbo chạy qua thư viện faster-whisper nhằm tối ưu hóa Latency. Toàn bộ dịch vụ được đóng gói bằng Docker và triển khai theo mô hình B2B SaaS, giúp tối ưu hóa tổng chi phí sở hữu TCO và đảm bảo ROI cho khách hàng."
+  },
+  "S05": {
+    "scenario": "Noisy Acoustic Environment",
+    "expected_file": "S05.wav",
+    "word_count": 78,
+    "expected_fillers": [],
+    "expected_pauses_sec": [],
+    "ground_truth_text": "Trong môi trường lớp học thực tế, chất lượng thu âm thường bị ảnh hưởng bởi tiếng quạt gió hoặc tiếng ồn xung quanh. Do đó, mô hình của chúng em đã thiết lập cổng kiểm định chất lượng âm thanh Audio QA Gate. Cổng này sẽ tự động đo lường tỷ số tín hiệu trên nhiễu SNR trước khi gửi dữ liệu sang bộ giải mã ASR, đảm bảo rằng kết quả đánh giá kỹ năng thuyết trình luôn đạt độ chính xác cao nhất."
+  }
+}

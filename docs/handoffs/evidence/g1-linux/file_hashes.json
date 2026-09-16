@@ -1,0 +1,42 @@
+{
+  "deploy/requirements.lock": {
+    "sha256": "da3092af2ca5cffb58c4f720f5254f601a3bed3da393df3c7383b85d73f66fa9",
+    "size_bytes": 1432
+  },
+  "deploy/resolution_report.json": {
+    "sha256": "728c2fb0712af33e195385a5251acc7655d81273eb8e5aba29f7be8789395844",
+    "size_bytes": 450530
+  },
+  "deploy/resolution_additions.json": {
+    "sha256": "9fc8dadfa00b73928f457988b192f767672673313cfe710c74d2fe4dbe12f150",
+    "size_bytes": 2398
+  },
+  "migrations/001_g1_core_schema.sql": {
+    "sha256": "b7b43e3df56d2a3bbb87b5bffc7c940f5c9ef53fe5b48a780f8299055fe89029",
+    "size_bytes": 8825
+  },
+  "migrations/versions/001_g1_core_schema.py": {
+    "sha256": "82a219cf5da89ad70d3d49466c82936d1a35a96c95849798c672b2df22ecdd92",
+    "size_bytes": 13206
+  },
+  "migrations/env.py": {
+    "sha256": "38e721e96728757862f9b26ea2b0612d408c3c325492513c303bc34bfa24f91e",
+    "size_bytes": 2550
+  },
+  "pyproject.toml": {
+    "sha256": "7942b28d7d6f83767938535d7b0fe42017ea2d760fe5e37486b2b8b79684b39e",
+    "size_bytes": 1100
+  },
+  "tests/unit/test_g1_domain_state_machine.py": {
+    "sha256": "cae503d1b19a91e8656f9dce401eadca0710cb3b744e02fc98c6f286cc01bc6e",
+    "size_bytes": 28305
+  },
+  "tests/unit/test_g1_migration_schema.py": {
+    "sha256": "d447b93efe25aa6a383451e79d7184610f03e3b5d85d37252fec47234abc2d75",
+    "size_bytes": 31444
+  },
+  "tests/integration/test_g1_pg_broker_integration.py": {
+    "sha256": "e30c6439aa45d3fec0c6bb03a37d0a3f25ff9d7fc5caa731512af9eb409d1eff",
+    "size_bytes": 33398
+  }
+}

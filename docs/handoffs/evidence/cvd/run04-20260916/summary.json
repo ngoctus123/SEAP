@@ -1,0 +1,19 @@
+{
+  "unit": {
+    "tests_run": 27,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "flow": {
+    "passed": 21,
+    "failed": 0,
+    "not_applicable": 1
+  },
+  "extended": {
+    "passed": 9,
+    "failed": 0
+  },
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "scope": "Linux offline CVD only; no accuracy/cloud/DB/broker acceptance"
+}

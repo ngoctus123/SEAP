@@ -1,0 +1,213 @@
+{
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "offline fake transport and synthetic audio",
+  "passed": 9,
+  "failed": 0,
+  "probes": {
+    "context_does_not_invent_confidence": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-113c4c",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "segment_only_no_unaligned_auto_edit": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-b79d63",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "near_neighbor_outside_target_not_selected": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-844bba",
+            "token_index": 0,
+            "status": "KEEP_BASELINE",
+            "selected_text": "mine",
+            "confidence_delta": 0.0,
+            "rationale": "No distinct challenger candidates found; baseline retained.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "mine",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source_token_substring_not_replaced": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "COMPLETED",
+        "baseline": "mineral friend",
+        "resolved": "mineral friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-7ab26c",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "nonstring_text_is_malformed": {
+      "invariant_pass": true,
+      "actual": {
+        "status": "FAILED",
+        "baseline": "",
+        "resolved": "",
+        "decisions": []
+      }
+    },
+    "missing_provenance_rejected_before_asr": {
+      "invariant_pass": true,
+      "actual": {
+        "calls": 0,
+        "tenant": "unverified-tenant",
+        "hash": null,
+        "status": "FAILED"
+      }
+    },
+    "live_flag_requires_consent_and_session_budget": {
+      "invariant_pass": true,
+      "actual": {
+        "transport_calls": 0,
+        "exit_code": 2
+      }
+    },
+    "library_default_no_live_without_authorization": {
+      "invariant_pass": true,
+      "actual": {
+        "transport_calls": 0,
+        "shadow": true,
+        "status": "FAILED"
+      }
+    },
+    "challenger_uses_verified_audio_snapshot": {
+      "invariant_pass": true,
+      "actual": {
+        "challenger_sample": 6000,
+        "verified_baseline_sample": 6000,
+        "status": "COMPLETED",
+        "baseline": "mine friend",
+        "resolved": "mine friend",
+        "decisions": [
+          {
+            "span_id": "span-homo-0-149eee",
+            "token_index": 0,
+            "status": "NEEDS_REVIEW",
+            "selected_text": "mine",
+            "confidence_delta": null,
+            "rationale": "Insufficient acoustic evidence: confidence delta is unavailable for candidate 'my'.",
+            "timing_status": "UNALTERED",
+            "protected_guard_triggered": false,
+            "candidates": [
+              {
+                "candidate_text": "mine",
+                "source": "BASELINE",
+                "confidence": null,
+                "context_alignment_score": null
+              },
+              {
+                "candidate_text": "my",
+                "source": "GROQ_CHALLENGER",
+                "confidence": null,
+                "context_alignment_score": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

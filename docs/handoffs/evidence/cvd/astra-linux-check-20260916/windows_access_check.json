@@ -1,0 +1,29 @@
+{
+  "date": "2026-09-16",
+  "service_state": {
+    "LxssManager": "RUNNING",
+    "vmcompute": "RUNNING",
+    "hns": "RUNNING"
+  },
+  "distribution_registry": "Debian WSL2",
+  "attempts": [
+    {
+      "command": "wsl --list --quiet",
+      "result": "no output; owned launcher stopped"
+    },
+    {
+      "command": "wsl -d Debian --exec /usr/bin/python3 --version",
+      "result": "TIMEOUT",
+      "timeout_s": 20
+    },
+    {
+      "command": "wsl -d Debian -u seap --exec /home/seap/.venvs/seap-g1-audit/bin/python --version",
+      "result": "TIMEOUT",
+      "timeout_s": 30
+    }
+  ],
+  "linux_cvd_tests": "NOT RUN",
+  "source_hashes_unchanged": 16,
+  "service_or_vm_restarted": false,
+  "own_timed_out_launchers_terminated": true
+}

@@ -1,0 +1,10 @@
+{
+  "system": "Linux",
+  "release": "5.10.16.3-microsoft-standard-WSL2",
+  "python": "3.11.2 (main, May 12 2026, 05:17:27) [GCC 12.2.0]",
+  "executable": "/home/seap/.venvs/seap-g1-audit/bin/python",
+  "jsonschema": "4.26.0",
+  "source_hashes_match": true,
+  "cloud_calls": "prohibited by mocks",
+  "temp_directory": "/tmp"
+}
