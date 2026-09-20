@@ -1,0 +1,181 @@
+{
+  "gate": "SEAP-AUDIO-VERIFY00-UI",
+  "timestamp_utc": "2026-09-20T15:31:46.713593+00:00",
+  "completed_utc": "2026-09-20T15:32:27.864432+00:00",
+  "total_duration_seconds": 41.150839,
+  "tested_git_head": "18a188c5e8dbe178afc6455aaae3235a1c9fe1a4",
+  "tested_git_branch": "master",
+  "tested_git_dirty": false,
+  "git_status_at_test": "",
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]",
+    "node": "v24.15.0",
+    "postgresql": "error: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused (0x0000274D/10061)\n\tIs the server running on that host and accepting TCP/IP connections?\n",
+    "ffmpeg": {
+      "version": "ffmpeg version 7.1-essentials_build-www.gyan.dev Copyright (c) 2000-2024 the FFmpeg developers",
+      "path": "G:\\NCKH_SEAP\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe"
+    }
+  },
+  "commands": [
+    "G:\\NCKH_SEAP\\.venv\\Scripts\\python.exe -m unittest -v tests/unit/test_audio_verify00_ui.py",
+    "G:\\NCKH_SEAP\\.venv\\Scripts\\python.exe -m unittest -v tests/unit/test_audio_verify00_evidence.py",
+    "G:\\NCKH_SEAP\\.venv\\Scripts\\python.exe -m unittest -v tests/unit/test_cvd_provider_hardening.py tests/unit/test_cvd_contracts.py tests/unit/test_cvd_policy.py",
+    "G:\\NCKH_SEAP\\.venv\\Scripts\\python.exe -c import sys, unittest; sys.path.insert(0, 'src'); sys.path.insert(0, '.'); sys.path.insert(0, 'demo_app'); unittest.main(module=None, argv=['', 'discover', '-v', '-s', 'tests', '-t', '.'])"
+  ],
+  "exit_code": 0,
+  "test_counts": {
+    "full_suite": {
+      "total_tests": 421,
+      "passed": 353,
+      "skipped": 68,
+      "failed": 0,
+      "errors": 0,
+      "parse_status": "success_clean"
+    },
+    "targeted_verify00_ui": {
+      "total_tests": 9,
+      "passed": 9,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "parse_status": "success_clean"
+    },
+    "targeted_verify00_evidence": {
+      "total_tests": 31,
+      "passed": 31,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "parse_status": "success_clean"
+    },
+    "cvd_regression": {
+      "total_tests": 63,
+      "passed": 63,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "parse_status": "success_clean"
+    }
+  },
+  "skip_reasons": [
+    "proposed_value = NULL (abstained) and 0 evidence links -> review path accepts abstention. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Review fails closed when AI proposal score is out of bounds, preventing invalid acceptance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Valid evidence E1 exists, proposal JSON claims [E1], but NO score_proposal_evidence row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Same-tenant unassigned instructor submits review for a FAILED submission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Concurrency Invariant: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Attempting to insert a child row with a foreign key from another tenant fails with SQLSTATE 23503. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Setting tenant context permits viewing own tenant data and isolates cross-tenant data. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Database CHECK constraint chk_evidence_status rejects invalid status values with SQLSTATE 23514. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Database CHECK constraints enforce anchor requirements on SPAN_DIRECT and ABSENCE_OBSERVED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Database CHECK constraints prevent invalid review action payloads at row level. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "score_proposal_evidence guarantees that proposals only link to evidence ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "An OVERRIDE decision never modifies the original score_proposals row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Proposal linking to evidence with status = INVALIDATED must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "JSON column says [E1], but score_proposal_evidence links [E2]. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify that seap_app_user has strictly SELECT and INSERT permissions. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify migration 003 creates all 6 FLR tables with RLS enabled and pipeline_runs column. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "proposed_value = 7.0 and 0 authoritative evidence links -> rejected with UngroundedProposalError. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "pipeline_runs.rubric_revision_id is nullable for legacy schema compatibility, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify instructor assignment authorization, decision persistence, audit and outbox emission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "A proposal cannot link to a criterion that belongs to a different rubric revision than the proposal. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "A proposal cannot link to a pipeline run that was evaluated against a different rubric revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Proposal linking to evidence with status = STALE must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "ReviewProposalUseCase only permits reviewing submissions in READY_FOR_REVIEW or IN_REVIEW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Two concurrent annotations on expected_revision=0 result in exactly 1 winner and 1 stale conflict. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P0-01 Workstream A: Database CHECK constraint chk_feedback_annotations_status rejects RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Enforces student denied, unassigned instructor denied, assigned REVIEWED allowed, admin ADJUDICATED/EXCLUDED allowed. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "If FeedbackEvent insertion fails, all 4 effects roll back completely. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Successful review commits ReviewDecision + AuditEvent + OutboxEvent + FeedbackEvent atomically. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Effective feedback query returns latest decision, raw snapshot, latest annotation, and effective status. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P0-01 Workstream A: Proposal feedback without annotation returns effective_status RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Proposals with multiple review decisions are counted ONCE using latest decision in default metrics. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-01 Workstream B: EXCLUDED proposals do not affect action rates. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-01 Workstream B: EXCLUDED records do not enter high-confidence metric calculations. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-01 Workstream B: Taxonomy breakdown excludes stages and error types from EXCLUDED records. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-01 Workstream B: EXCLUDED proposals are excluded from total_proposals denominator. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-02 Workstream C: FeedbackEvent stores actual pipeline_runs.input_revision integer. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Attempting to insert a duplicate FeedbackEvent for the same ReviewDecision violates UNIQUE constraint. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-02 Workstream C: SubmitReviewCommand cannot tamper with input_revision provenance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision < 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision = 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-02 Workstream C: Feedback lineage across multiple revisions preserves non-default input_revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify ai_value and human_value semantics across ACCEPT, OVERRIDE, REJECT for scored and abstained. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-01 Workstream B: Raw event history retains all records including EXCLUDED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Runtime seap_app_user is strictly denied UPDATE and DELETE on feedback tables (SQLSTATE 42501). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "FeedbackEvent composite FKs reject cross-tenant and corrupt relational lineage. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify migration 004 creates feedback_events and feedback_annotations with RLS enabled and forced. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P1-03 Workstream D: Database CHECK constraint chk_feedback_annotations_other_comment enforces note. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "High-confidence correction rate shifts dynamically when threshold changes (0.70 vs 0.90). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Without tenant context 0 rows are visible. Tenant A cannot see Tenant B's feedback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Database check constraints reject invalid stages, error types, statuses, and EXCLUDED without comment. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "P0-01 Workstream A: Unassigned instructor cannot record RAW annotation revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify audit_events table: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify that tenant_transaction_scope automatically resets context on both commit and rollback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify SubmissionAuthorizationService and IdentityResolver on real PostgreSQL: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify migration 002 creates user_identities and reviewer_assignments, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Attempting cross-tenant INSERT, UPDATE, or DELETE is blocked by RLS policies: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Setting tenant context permits viewing own tenant data and isolates cross-tenant data ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'",
+    "Verify deleting a source asset referenced by a derived asset is blocked by ON DELETE RESTRICT (23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify source_asset_id allows same-tenant derivation but rejects cross-tenant references. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify audit_events ON DELETE RESTRICT prevents silent cascading deletion (SQLSTATE 23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify cross-tenant linkage is rejected with SQLSTATE 23503 (foreign_key_violation). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify UNIQUE (tenant_id, consumer_name, event_id) prevents double processing with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify seap_app_user permissions: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify Alembic migration reaches head (001_g1_core_schema) and creates all core tables in isolated schema. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432 or required drivers/tools (psycopg2, alembic, sqlalchemy) are not installed.'",
+    "Verify UNIQUE (tenant_id, run_id, stage_name, input_revision) is enforced with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'",
+    "Verify real AMQP broker connection and transient test queue declaration with py-amqp 5.2.0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real RabbitMQ service is not reachable on localhost:5672 or amqp library is not installed.'"
+  ],
+  "execution_details": {
+    "verify00_ui": {
+      "duration_seconds": 4.113586,
+      "exit_code": 0,
+      "summary": {
+        "total_tests": 9,
+        "passed": 9,
+        "skipped": 0,
+        "failed": 0,
+        "errors": 0,
+        "parse_status": "success_clean"
+      }
+    },
+    "verify00_evidence": {
+      "duration_seconds": 3.943198,
+      "exit_code": 0,
+      "summary": {
+        "total_tests": 31,
+        "passed": 31,
+        "skipped": 0,
+        "failed": 0,
+        "errors": 0,
+        "parse_status": "success_clean"
+      }
+    },
+    "cvd_regression": {
+      "duration_seconds": 1.396708,
+      "exit_code": 0,
+      "summary": {
+        "total_tests": 63,
+        "passed": 63,
+        "skipped": 0,
+        "failed": 0,
+        "errors": 0,
+        "parse_status": "success_clean"
+      }
+    },
+    "full_suite": {
+      "duration_seconds": 31.697347,
+      "exit_code": 0,
+      "summary": {
+        "total_tests": 421,
+        "passed": 353,
+        "skipped": 68,
+        "failed": 0,
+        "errors": 0,
+        "parse_status": "success_clean"
+      }
+    }
+  }
+}
