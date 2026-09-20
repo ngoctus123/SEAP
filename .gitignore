@@ -25,6 +25,8 @@ ENV/
 # User uploaded audio files & testbed recordings (exclude from git tracking)
 audio_testbed/audios/*
 !audio_testbed/audios/.gitkeep
+demo_app/evidence_store/*
+!demo_app/evidence_store/.gitkeep
 *.wav
 *.mp3
 *.m4a

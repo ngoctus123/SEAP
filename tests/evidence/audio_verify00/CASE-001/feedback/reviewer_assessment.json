@@ -1,0 +1,24 @@
+{
+  "case_id": "CASE-001",
+  "reviewer_id_or_alias": "Human Lead",
+  "reviewed_at_utc": "2026-09-20T10:25:00Z",
+  "overall_classification": "SPEAKER_ERROR",
+  "feedback_to_speaker": "Please pronounce the article 'a' clearly in 'I am a student'. In the transition after 'technology', speak clearly and pause briefly before 'I am'.",
+  "disputed_spans": [
+    {
+      "target_span": "I am a student",
+      "heard": "I am student",
+      "asr": "I am student",
+      "label": "SPEAKER_ERROR",
+      "notes": "Human playback confirms speaker omitted 'a'. ASR faithfully transcribed what was spoken."
+    },
+    {
+      "target_span": "technology ... I am",
+      "heard": "technology [unclear vocalization] I am",
+      "asr": "technology I am",
+      "label": "UNCERTAIN",
+      "notes": "Intermediate vocalization is indistinct and cannot be assigned to an English word."
+    }
+  ],
+  "notes": "Assessment on TAKE-01 audio before executing TAKE-02 correction."
+}

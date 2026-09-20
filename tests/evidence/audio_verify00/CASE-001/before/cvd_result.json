@@ -1,0 +1,34 @@
+{
+  "utterance_id": "RUN-CASE-001-BEFORE-HISTORICAL",
+  "pipeline_status": "COMPLETED",
+  "is_shadow": true,
+  "baseline_transcript": "Hello everyone. I am student. Today I would like to talk about speech technology I am exploring voice models.",
+  "resolved_transcript": "Hello everyone. I am student. Today I would like to talk about speech technology I am exploring voice models.",
+  "spans_evaluated": 2,
+  "decisions": [
+    {
+      "span_id": "SPAN-001",
+      "token_index": 4,
+      "status": "NEEDS_REVIEW",
+      "selected_text": "student",
+      "confidence_delta": null,
+      "rationale": "Advisory flag: Potential missing determiner 'a' detected relative to common phrasing, but CVD shadow policy strictly forbids automated text replacement or insertion.",
+      "timing_status": "UNALTERED",
+      "protected_guard_triggered": true,
+      "candidates": []
+    },
+    {
+      "span_id": "SPAN-002",
+      "token_index": 14,
+      "status": "NEEDS_REVIEW",
+      "selected_text": "technology",
+      "confidence_delta": null,
+      "rationale": "Advisory flag: Acoustic boundary discontinuity detected around 'technology ... I am'. Marked for human audio review.",
+      "timing_status": "UNALTERED",
+      "protected_guard_triggered": true,
+      "candidates": []
+    }
+  ],
+  "advisory_only": true,
+  "automatic_replacement_blocked": true
+}

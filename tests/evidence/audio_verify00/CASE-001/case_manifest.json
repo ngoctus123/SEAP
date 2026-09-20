@@ -1,0 +1,14 @@
+{
+  "case_id": "CASE-001",
+  "status": "PARTIAL_HISTORICAL",
+  "intended_script": "Hello everyone. I am a student. Today I would like to talk about speech technology... I am exploring voice models.",
+  "target_spans": [
+    "I am a student",
+    "technology",
+    "I am"
+  ],
+  "speaker_group_id": "PILOT-LEAD",
+  "consent_classification": "RESEARCH_INTERNAL",
+  "created_at_utc": "2026-09-20T10:00:00Z",
+  "notes": "Preserved historical record of the first real live audio execution (Audio 1). Raw audio preserved in evidence store. Provider raw response was not machine-persisted during session; observations are documented under source=HUMAN_OBSERVATION per Astra Section 12."
+}

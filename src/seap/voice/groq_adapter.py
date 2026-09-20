@@ -19,6 +19,7 @@ from seap.voice.provider_budget import ProviderCallBudget
 GROQ_DEFAULT_MODEL = "whisper-large-v3-turbo"
 GROQ_API_ENDPOINT = "https://api.groq.com/openai/v1/audio/transcriptions"
 REQUEST_TIMEOUT_SEC = 15.0
+DEFAULT_SEAP_USER_AGENT = "SEAP-Voice-Client/1.0"
 
 
 class GroqASRError(Exception):
@@ -40,13 +41,15 @@ class GroqAdapter:
         fixture_responses: Optional[Dict[str, Any]] = None,
         live_authorized: Union[bool, LiveASRAuthorization] = False,
         authorization: Optional[LiveASRAuthorization] = None,
-        budget: Optional[ProviderCallBudget] = None
+        budget: Optional[ProviderCallBudget] = None,
+        user_agent: str = DEFAULT_SEAP_USER_AGENT
     ):
         raw_key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
         self.api_key = raw_key.strip()
         self.model = model
         self.fixture_responses = fixture_responses
         self.budget = budget
+        self.user_agent = user_agent
 
         if authorization is not None:
             if not isinstance(authorization, LiveASRAuthorization):
@@ -196,6 +199,7 @@ class GroqAdapter:
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": f"multipart/form-data; boundary={boundary}",
                 "Content-Length": str(len(full_body)),
+                "User-Agent": self.user_agent,
             },
             method="POST"
         )

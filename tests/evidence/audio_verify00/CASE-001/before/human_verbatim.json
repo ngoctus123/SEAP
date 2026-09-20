@@ -1,0 +1,17 @@
+{
+  "case_id": "CASE-001",
+  "phase": "BEFORE",
+  "transcript": "Hello everyone. I am student. Today I would like to talk about speech technology [unclear sound] I am exploring voice models.",
+  "reviewer_id_or_alias": "Human Lead",
+  "reviewed_at_utc": "2026-09-20T10:20:00Z",
+  "uncertain_spans": [
+    {
+      "start_sec": 14.5,
+      "end_sec": 16.0,
+      "status": "UNCERTAIN",
+      "human_note": "Speech between 'technology' and 'I am' contains an unclear intermediate sound/word not confidently identifiable.",
+      "source": "HUMAN_OBSERVATION"
+    }
+  ],
+  "notes": "Human verbatim transcription of Audio 1 playback. Omission of 'a' and ambiguous transition span confirmed by Human Lead acoustic review."
+}

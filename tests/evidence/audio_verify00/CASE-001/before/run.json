@@ -1,0 +1,53 @@
+{
+  "run_id": "RUN-CASE-001-BEFORE-HISTORICAL",
+  "case_id": "CASE-001",
+  "phase": "BEFORE",
+  "status": "PARTIAL_HISTORICAL",
+  "timestamp_utc": "2026-09-20T10:15:00Z",
+  "git_head": "855ad87083060a5e88bb3e9ad1b444b008d51624",
+  "git_dirty": true,
+  "audio_sha256": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
+  "canonical_audio_sha256": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
+  "duration_sec": 27.16,
+  "audio_qa_status": "PASS",
+  "audio_qa_issues": [],
+  "model": "openai/whisper-large-v3-turbo",
+  "provider": "Groq Cloud LPU (Whisper Large-v3-Turbo)",
+  "provider_round_trip_ms": null,
+  "response_format": "verbose_json",
+  "timestamp_granularities_requested": [
+    "segment"
+  ],
+  "language": "en",
+  "prompt_present": false,
+  "segment_count": 3,
+  "word_count": 22,
+  "word_probability_present": false,
+  "segment_avg_logprob_present": true,
+  "no_speech_prob_present": true,
+  "adapter_calls": 1,
+  "success": true,
+  "evidence_store_ref": "demo_app/evidence_store/c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9.raw",
+  "historical_observations": [
+    {
+      "source": "HUMAN_OBSERVATION",
+      "fact": "Initial provider request failed with HTTP 403 (Cloudflare Error 1010) when User-Agent was Python-urllib/3.11."
+    },
+    {
+      "source": "HUMAN_OBSERVATION",
+      "fact": "After adding custom User-Agent, Groq returned HTTP 200 transcript."
+    },
+    {
+      "source": "HUMAN_OBSERVATION",
+      "fact": "ASR transcript omitted 'a' in 'I am a student', producing 'I am student'."
+    },
+    {
+      "source": "HUMAN_OBSERVATION",
+      "fact": "Speech around 'technology ... I am' contained an unclear intermediate vocal sound."
+    },
+    {
+      "source": "HUMAN_OBSERVATION",
+      "fact": "Raw provider JSON was displayed in browser inspector but not machine-persisted to disk; hence raw provider response is marked UNPERSISTED_HISTORICAL."
+    }
+  ]
+}
