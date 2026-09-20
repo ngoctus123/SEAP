@@ -17,6 +17,16 @@ from seap.domain.exceptions import (
     InvariantViolationError,
     StaleFencingTokenError,
     TenantIsolationError,
+    RubricBoundsError,
+    InvalidProposalError,
+    InvalidEvidenceIntervalError,
+    StaleReviewRevisionError,
+    CorruptProposalLineageError,
+    InvalidSubmissionStateError,
+    UngroundedProposalError,
+    StaleFeedbackAnnotationRevisionError,
+    InvalidFeedbackAnnotationError,
+    InvalidFeedbackEventError,
 )
 from seap.domain.state_machine import (
     SubmissionStateMachine,
@@ -30,6 +40,30 @@ from seap.domain.entities import (
     StageClaim,
     EventEnvelope,
 )
+from seap.domain.rubric import (
+    RubricRevisionStatus,
+    RubricRevision,
+    RubricCriterion,
+)
+from seap.domain.evidence import (
+    EvidenceStatus,
+    EvidenceType,
+    Evidence,
+)
+from seap.domain.proposal import (
+    ProposalStatus,
+    ScoreProposal,
+)
+from seap.domain.review import (
+    ReviewDecision,
+)
+from seap.domain.feedback import (
+    FeedbackStage,
+    FeedbackErrorType,
+    FeedbackVerificationStatus,
+    FeedbackEvent,
+    FeedbackAnnotation,
+)
 
 __all__ = [
     "SubmissionStatus",
@@ -42,6 +76,16 @@ __all__ = [
     "InvariantViolationError",
     "StaleFencingTokenError",
     "TenantIsolationError",
+    "RubricBoundsError",
+    "InvalidProposalError",
+    "InvalidEvidenceIntervalError",
+    "StaleReviewRevisionError",
+    "CorruptProposalLineageError",
+    "InvalidSubmissionStateError",
+    "UngroundedProposalError",
+    "StaleFeedbackAnnotationRevisionError",
+    "InvalidFeedbackAnnotationError",
+    "InvalidFeedbackEventError",
     "SubmissionStateMachine",
     "StageExecutionStateMachine",
     "can_transition_submission",
@@ -50,4 +94,20 @@ __all__ = [
     "AudioMetadata",
     "StageClaim",
     "EventEnvelope",
+    "RubricRevisionStatus",
+    "RubricRevision",
+    "RubricCriterion",
+    "EvidenceStatus",
+    "EvidenceType",
+    "Evidence",
+    "ProposalStatus",
+    "ScoreProposal",
+    "ReviewDecision",
+    "FeedbackStage",
+    "FeedbackErrorType",
+    "FeedbackVerificationStatus",
+    "FeedbackEvent",
+    "FeedbackAnnotation",
 ]
+
+

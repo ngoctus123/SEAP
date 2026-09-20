@@ -58,3 +58,105 @@ class TenantIsolationError(DomainError):
             f"Tenant isolation breach: resource belongs to tenant '{actual_tenant_id}', "
             f"cannot access from tenant '{expected_tenant_id}'"
         )
+
+
+class RubricBoundsError(DomainError):
+    """Raised when rubric criterion bounds or assigned scores are out of bounds."""
+    def __init__(self, criterion_id: Any, score: Any, min_val: Any, max_val: Any, details: Optional[str] = None):
+        self.criterion_id = criterion_id
+        self.score = score
+        self.min_val = min_val
+        self.max_val = max_val
+        msg = f"Score {score} is out of bounds [{min_val}, {max_val}] for criterion '{criterion_id}'"
+        if details:
+            msg += f": {details}"
+        super().__init__(msg)
+
+
+class InvalidProposalError(DomainError):
+    """Raised when a score proposal violates structural or domain rules."""
+    def __init__(self, proposal_id: Any, details: str):
+        self.proposal_id = proposal_id
+        self.details = details
+        super().__init__(f"Score proposal '{proposal_id}' invalid: {details}")
+
+
+class InvalidEvidenceIntervalError(DomainError):
+    """Raised when an evidence timestamp interval or span is invalid."""
+    def __init__(self, evidence_id: Any, start_ms: Any, end_ms: Any, details: Optional[str] = None):
+        self.evidence_id = evidence_id
+        self.start_ms = start_ms
+        self.end_ms = end_ms
+        msg = f"Invalid evidence interval [{start_ms}, {end_ms}] for evidence '{evidence_id}'"
+        if details:
+            msg += f": {details}"
+        super().__init__(msg)
+
+
+class StaleReviewRevisionError(DomainError):
+    """Raised when an optimistic concurrency conflict occurs during review decision submission."""
+    def __init__(self, proposal_id: Any, expected_revision: int, current_revision: int):
+        self.proposal_id = proposal_id
+        self.expected_revision = expected_revision
+        self.current_revision = current_revision
+        super().__init__(
+            f"Stale review revision for proposal '{proposal_id}': expected revision {expected_revision}, "
+            f"but current revision is {current_revision}. Concurrency conflict rejected."
+        )
+
+
+class CorruptProposalLineageError(DomainError):
+    """Raised when proposal, run, criterion, or evidence have mismatched or inconsistent rubric lineage."""
+    def __init__(self, proposal_id: Any, details: str):
+        self.proposal_id = proposal_id
+        self.details = details
+        super().__init__(f"Corrupt lineage for score proposal '{proposal_id}': {details}")
+
+
+class InvalidSubmissionStateError(DomainError):
+    """Raised when an operation is attempted on a submission in an unpermitted lifecycle state."""
+    def __init__(self, submission_id: Any, current_state: str, allowed_states: Any):
+        self.submission_id = submission_id
+        self.current_state = current_state
+        self.allowed_states = allowed_states
+        super().__init__(
+            f"Submission '{submission_id}' is in status '{current_state}', "
+            f"which is not permitted for review (allowed: {allowed_states})"
+        )
+
+
+class UngroundedProposalError(DomainError):
+    """Raised when a non-abstained score proposal has zero authoritative evidence dependencies."""
+    def __init__(self, proposal_id: Any, details: Optional[str] = None):
+        self.proposal_id = proposal_id
+        self.details = details
+        msg = f"Score proposal '{proposal_id}' is ungrounded: scored proposal requires at least one authoritative evidence dependency"
+        if details:
+            msg += f": {details}"
+        super().__init__(msg)
+
+
+class StaleFeedbackAnnotationRevisionError(DomainError):
+    """Raised when an annotation write fails optimistic concurrency revision check."""
+    def __init__(self, feedback_event_id: Any, expected_revision: int, current_revision: int):
+        self.feedback_event_id = feedback_event_id
+        self.expected_revision = expected_revision
+        self.current_revision = current_revision
+        super().__init__(
+            f"Stale feedback annotation revision for event '{feedback_event_id}': "
+            f"expected revision {expected_revision}, but current latest revision is {current_revision}"
+        )
+
+
+class InvalidFeedbackAnnotationError(DomainError):
+    """Raised when feedback annotation payload or transition violates domain invariants."""
+    pass
+
+
+class InvalidFeedbackEventError(DomainError):
+    """Raised when feedback event creation or value semantics violate domain invariants."""
+    pass
+
+
+
+

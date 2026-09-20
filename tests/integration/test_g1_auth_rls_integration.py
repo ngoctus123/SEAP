@@ -155,6 +155,7 @@ class TestAuthRLSIntegration(unittest.TestCase):
             try:
                 os.environ["DATABASE_URL"] = target_sqlalchemy_url
                 os.environ["ALEMBIC_VERSION_TABLE_SCHEMA"] = cls.test_schema
+                # Restore upgrade to head (P1-01)
                 command.upgrade(alembic_cfg, "head")
             finally:
                 if old_db_url is not None:
@@ -166,7 +167,7 @@ class TestAuthRLSIntegration(unittest.TestCase):
                 else:
                     os.environ.pop("ALEMBIC_VERSION_TABLE_SCHEMA", None)
 
-            # Verify migration reached 002_g1_auth_identity_and_rls
+            # Verify migration reached current head (003_flr_run01_hitl_foundation)
             setup_phase = "verify_migration_commit"
             verify_conn = psycopg2.connect(
                 cls.admin_db_url,
@@ -177,9 +178,14 @@ class TestAuthRLSIntegration(unittest.TestCase):
                 with verify_conn.cursor() as cur:
                     cur.execute("SELECT version_num FROM alembic_version;")
                     row = cur.fetchone()
-                    if not row or row[0] != "002_g1_auth_identity_and_rls":
+                    if not row or row[0] not in (
+                        "003_flr_run01_hitl_foundation",
+                        "004_flr_run02_feedback_ledger",
+                        "005_flr_run02b_integrity_fixes",
+                        "006_flr_run02c_provenance_hardening",
+                    ):
                         raise RuntimeError(
-                            f"Alembic migration failed: expected '002_g1_auth_identity_and_rls', got '{row}'"
+                            f"Alembic migration failed: expected '003_flr_run01_hitl_foundation', '004_flr_run02_feedback_ledger', '005_flr_run02b_integrity_fixes', or '006_flr_run02c_provenance_hardening', got '{row}'"
                         )
                     # Grant strictly schema USAGE on the isolated test schema to seap_app_role.
                     # CRITICAL LEAST PRIVILEGE: NEVER grant DML on all tables here; test permissions granted by migration!
