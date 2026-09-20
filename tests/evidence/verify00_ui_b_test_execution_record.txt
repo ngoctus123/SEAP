@@ -1,0 +1,910 @@
+================================================================================
+SEAP TEST EXECUTION RECORD - SEAP-AUDIO-VERIFY00-UI-B
+================================================================================
+Gate: SEAP-AUDIO-VERIFY00-UI-B
+Started UTC: 2026-09-20T15:56:14.642295+00:00
+Completed UTC: 2026-09-20T15:57:03.474998+00:00
+Total Duration: 48.83 seconds
+Tested Git HEAD: a15f75a40260eef7b963272f08ef89d07764e9a7
+Tested Git Branch: master
+Tested Git Dirty: False
+Git Status at Test: ''
+Overall Exit Code: 0
+--------------------------------------------------------------------------------
+TEST SUMMARIES:
+  Targeted VERIFY00-UI-B (19 tests): {'total_tests': 19, 'passed': 19, 'skipped': 0, 'failed': 0, 'errors': 0, 'parse_status': 'success_clean'}
+  Targeted VERIFY00 Evidence (31 tests): {'total_tests': 31, 'passed': 31, 'skipped': 0, 'failed': 0, 'errors': 0, 'parse_status': 'success_clean'}
+  CVD Regression (63 tests): {'total_tests': 63, 'passed': 63, 'skipped': 0, 'failed': 0, 'errors': 0, 'parse_status': 'success_clean'}
+  Full Test Discovery Suite (431 tests): {'total_tests': 431, 'passed': 363, 'skipped': 68, 'failed': 0, 'errors': 0, 'parse_status': 'success_clean'}
+--------------------------------------------------------------------------------
+SKIP REASONS (68 SKIPS - PostgreSQL/RabbitMQ Runtime Blocked):
+  - proposed_value = NULL (abstained) and 0 evidence links -> review path accepts abstention. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Review fails closed when AI proposal score is out of bounds, preventing invalid acceptance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Valid evidence E1 exists, proposal JSON claims [E1], but NO score_proposal_evidence row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Same-tenant unassigned instructor submits review for a FAILED submission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Concurrency Invariant: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Attempting to insert a child row with a foreign key from another tenant fails with SQLSTATE 23503. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Setting tenant context permits viewing own tenant data and isolates cross-tenant data. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Database CHECK constraint chk_evidence_status rejects invalid status values with SQLSTATE 23514. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Database CHECK constraints enforce anchor requirements on SPAN_DIRECT and ABSENCE_OBSERVED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Database CHECK constraints prevent invalid review action payloads at row level. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - score_proposal_evidence guarantees that proposals only link to evidence ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - An OVERRIDE decision never modifies the original score_proposals row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Proposal linking to evidence with status = INVALIDATED must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - JSON column says [E1], but score_proposal_evidence links [E2]. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify that seap_app_user has strictly SELECT and INSERT permissions. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify migration 003 creates all 6 FLR tables with RLS enabled and pipeline_runs column. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - proposed_value = 7.0 and 0 authoritative evidence links -> rejected with UngroundedProposalError. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - pipeline_runs.rubric_revision_id is nullable for legacy schema compatibility, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify instructor assignment authorization, decision persistence, audit and outbox emission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - A proposal cannot link to a criterion that belongs to a different rubric revision than the proposal. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - A proposal cannot link to a pipeline run that was evaluated against a different rubric revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Proposal linking to evidence with status = STALE must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - ReviewProposalUseCase only permits reviewing submissions in READY_FOR_REVIEW or IN_REVIEW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Two concurrent annotations on expected_revision=0 result in exactly 1 winner and 1 stale conflict. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P0-01 Workstream A: Database CHECK constraint chk_feedback_annotations_status rejects RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Enforces student denied, unassigned instructor denied, assigned REVIEWED allowed, admin ADJUDICATED/EXCLUDED allowed. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - If FeedbackEvent insertion fails, all 4 effects roll back completely. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Successful review commits ReviewDecision + AuditEvent + OutboxEvent + FeedbackEvent atomically. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Effective feedback query returns latest decision, raw snapshot, latest annotation, and effective status. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P0-01 Workstream A: Proposal feedback without annotation returns effective_status RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Proposals with multiple review decisions are counted ONCE using latest decision in default metrics. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-01 Workstream B: EXCLUDED proposals do not affect action rates. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-01 Workstream B: EXCLUDED records do not enter high-confidence metric calculations. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-01 Workstream B: Taxonomy breakdown excludes stages and error types from EXCLUDED records. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-01 Workstream B: EXCLUDED proposals are excluded from total_proposals denominator. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-02 Workstream C: FeedbackEvent stores actual pipeline_runs.input_revision integer. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Attempting to insert a duplicate FeedbackEvent for the same ReviewDecision violates UNIQUE constraint. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-02 Workstream C: SubmitReviewCommand cannot tamper with input_revision provenance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision < 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision = 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-02 Workstream C: Feedback lineage across multiple revisions preserves non-default input_revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify ai_value and human_value semantics across ACCEPT, OVERRIDE, REJECT for scored and abstained. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-01 Workstream B: Raw event history retains all records including EXCLUDED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Runtime seap_app_user is strictly denied UPDATE and DELETE on feedback tables (SQLSTATE 42501). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - FeedbackEvent composite FKs reject cross-tenant and corrupt relational lineage. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify migration 004 creates feedback_events and feedback_annotations with RLS enabled and forced. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P1-03 Workstream D: Database CHECK constraint chk_feedback_annotations_other_comment enforces note. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - High-confidence correction rate shifts dynamically when threshold changes (0.70 vs 0.90). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Without tenant context 0 rows are visible. Tenant A cannot see Tenant B's feedback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Database check constraints reject invalid stages, error types, statuses, and EXCLUDED without comment. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - P0-01 Workstream A: Unassigned instructor cannot record RAW annotation revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify audit_events table: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify that tenant_transaction_scope automatically resets context on both commit and rollback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify SubmissionAuthorizationService and IdentityResolver on real PostgreSQL: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify migration 002 creates user_identities and reviewer_assignments, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Attempting cross-tenant INSERT, UPDATE, or DELETE is blocked by RLS policies: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Setting tenant context permits viewing own tenant data and isolates cross-tenant data ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+  - Verify deleting a source asset referenced by a derived asset is blocked by ON DELETE RESTRICT (23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify source_asset_id allows same-tenant derivation but rejects cross-tenant references. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify audit_events ON DELETE RESTRICT prevents silent cascading deletion (SQLSTATE 23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify cross-tenant linkage is rejected with SQLSTATE 23503 (foreign_key_violation). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify UNIQUE (tenant_id, consumer_name, event_id) prevents double processing with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify seap_app_user permissions: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify Alembic migration reaches head (001_g1_core_schema) and creates all core tables in isolated schema. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432 or required drivers/tools (psycopg2, alembic, sqlalchemy) are not installed.'
+  - Verify UNIQUE (tenant_id, run_id, stage_name, input_revision) is enforced with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+  - Verify real AMQP broker connection and transient test queue declaration with py-amqp 5.2.0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real RabbitMQ service is not reachable on localhost:5672 or amqp library is not installed.'
+--------------------------------------------------------------------------------
+TARGETED VERIFY00-UI-B STDERR/LOGS:
+test_01_create_case_and_list_cases (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_01_create_case_and_list_cases)
+Verify POST /api/verify00/cases creates case and GET lists it. ... 127.0.0.1 - - [20/Sep/2026 22:56:15] "POST /api/verify00/cases HTTP/1.1" 201 -
+127.0.0.1 - - [20/Sep/2026 22:56:15] "GET /api/verify00/cases HTTP/1.1" 200 -
+ok
+test_02_get_case_data_bundle (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_02_get_case_data_bundle)
+Verify GET /api/verify00/cases/<case_id> returns complete case data. ... 127.0.0.1 - - [20/Sep/2026 22:56:15] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+ok
+test_03_run_phase_simulated_before_and_after (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_03_run_phase_simulated_before_and_after)
+Verify phase run execution in simulated/fixture mode. ... 127.0.0.1 - - [20/Sep/2026 22:56:16] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:16] "GET /api/verify00/cases/CASE-UI-001/phases/BEFORE/audio HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:16] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER HTTP/1.1" 200 -
+ok
+test_04_human_verbatim_revisions_and_immutability (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_04_human_verbatim_revisions_and_immutability)
+Verify human verbatim revisions, rejection of mismatch, and zero overwrite. ... 127.0.0.1 - - [20/Sep/2026 22:56:16] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:16] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 409 -
+127.0.0.1 - - [20/Sep/2026 22:56:16] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+ok
+test_05_reviewer_feedback_revisions_and_classifications (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_05_reviewer_feedback_revisions_and_classifications)
+Verify Reviewer Feedback validates classification and increments revisions immutably. ... 127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 400 -
+127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+ok
+test_06_generate_paired_comparison_and_completed_status (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_06_generate_paired_comparison_and_completed_status)
+Verify comparison generation and progression to COMPLETED workflow status. ... 127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/comparison HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:17] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+ok
+test_07_safe_rendering_and_cvd_shadow_mode_invariants (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_07_safe_rendering_and_cvd_shadow_mode_invariants)
+Verify frontend code adheres to safe text rendering and CVD shadow mode invariants. ... ok
+test_08_phase_retake_immutability (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_08_phase_retake_immutability)
+Verify retakes create new phase identities without overwriting previous runs. ... 127.0.0.1 - - [20/Sep/2026 22:56:17] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R2 HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:18] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER-R2 HTTP/1.1" 200 -
+ok
+test_09_unauthorized_live_transport_zero_calls (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_09_unauthorized_live_transport_zero_calls)
+Verify live cloud transport without explicit user consent fails closed with zero adapter calls. ... 127.0.0.1 - - [20/Sep/2026 22:56:18] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R3 HTTP/1.1" 403 -
+ok
+test_10_shared_asr_orchestration_is_used_by_both_http_paths (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_10_shared_asr_orchestration_is_used_by_both_http_paths)
+UI-P0-01: Verify both /api/transcribe and /api/verify00/.../phases/... delegate to shared orchestrate_asr_pipeline. ... 127.0.0.1 - - [20/Sep/2026 22:56:18] "POST /api/transcribe HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:18] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R4 HTTP/1.1" 200 -
+ok
+test_11_non_wav_source_canonical_playback_truthful (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_11_non_wav_source_canonical_playback_truthful)
+UI-P1-01: Verify non-WAV source recording is saved truthfully and canonical_audio.wav is valid WAV. ... 127.0.0.1 - - [20/Sep/2026 22:56:19] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R5 HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:19] "GET /api/verify00/cases/CASE-UI-001/phases/before-r5/audio HTTP/1.1" 200 -
+ok
+test_12_simulated_phase_adapter_calls_zero_persisted (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_12_simulated_phase_adapter_calls_zero_persisted)
+UI-P1-02: Verify simulated phase persists adapter_calls = 0 in run.json. ... 127.0.0.1 - - [20/Sep/2026 22:56:20] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R6 HTTP/1.1" 200 -
+ok
+test_13_simulated_phase_is_simulated_true_persisted (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_13_simulated_phase_is_simulated_true_persisted)
+UI-P1-03: Verify simulated phase persists is_simulated = True and execution_mode = SIMULATION_FIXTURE in run.json. ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R7 HTTP/1.1" 200 -
+ok
+test_14_live_metadata_contract_is_simulated_false (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_14_live_metadata_contract_is_simulated_false)
+UI-P1-03: Verify live phase persistence records is_simulated = False and execution_mode = LIVE_PROVIDER. ... ok
+test_15_human_verbatim_latest_revision_r10_outranks_r2 (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_15_human_verbatim_latest_revision_r10_outranks_r2)
+UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Human Verbatim. ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+ok
+test_16_reviewer_feedback_latest_revision_r10_outranks_r2 (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_16_reviewer_feedback_latest_revision_r10_outranks_r2)
+UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Reviewer Feedback. ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+ok
+test_17_comparison_uses_latest_revisions_and_records_provenance (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_17_comparison_uses_latest_revisions_and_records_provenance)
+UI-P1-05: Verify comparison uses latest revisions (R10) and records exact revision provenance. ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+ok
+test_18_duplicate_case_id_fails_closed_409_metadata_unchanged (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_18_duplicate_case_id_fails_closed_409_metadata_unchanged)
+UI-P1-06: Verify duplicate case creation fails closed with 409 and does not mutate existing manifest or script. ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "POST /api/verify00/cases HTTP/1.1" 409 -
+ok
+test_19_repeated_comparison_option_b_revisioned (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_19_repeated_comparison_option_b_revisioned)
+UI-P2-01: Verify repeated comparison generation creates append-only revisions (Option B). ... 127.0.0.1 - - [20/Sep/2026 22:56:21] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 7.390s
+
+OK
+
+--------------------------------------------------------------------------------
+FULL SUITE STDERR/LOGS:
+test_abstention_accepted_without_evidence (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_abstention_accepted_without_evidence)
+proposed_value = NULL (abstained) and 0 evidence links -> review path accepts abstention. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_ai_proposed_score_bounds_validation_during_review (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_ai_proposed_score_bounds_validation_during_review)
+Review fails closed when AI proposal score is out of bounds, preventing invalid acceptance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_authoritative_association_bypass_rejected (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_authoritative_association_bypass_rejected)
+Valid evidence E1 exists, proposal JSON claims [E1], but NO score_proposal_evidence row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_authorization_ordering_unassigned_instructor_fails_before_lifecycle_check (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_authorization_ordering_unassigned_instructor_fails_before_lifecycle_check)
+Same-tenant unassigned instructor submits review for a FAILED submission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_concurrent_review_submission_race_condition (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_concurrent_review_submission_race_condition)
+Concurrency Invariant: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_cross_tenant_fk_rejection (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_cross_tenant_fk_rejection)
+Attempting to insert a child row with a foreign key from another tenant fails with SQLSTATE 23503. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_cross_tenant_isolation_on_flr_tables (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_cross_tenant_isolation_on_flr_tables)
+Setting tenant context permits viewing own tenant data and isolates cross-tenant data. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_db_check_constraint_evidence_status (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_db_check_constraint_evidence_status)
+Database CHECK constraint chk_evidence_status rejects invalid status values with SQLSTATE 23514. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_db_check_constraints_on_evidence_types (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_db_check_constraints_on_evidence_types)
+Database CHECK constraints enforce anchor requirements on SPAN_DIRECT and ABSENCE_OBSERVED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_db_check_constraints_on_review_actions (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_db_check_constraints_on_review_actions)
+Database CHECK constraints prevent invalid review action payloads at row level. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_evidence_provenance_relational_integrity (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_evidence_provenance_relational_integrity)
+score_proposal_evidence guarantees that proposals only link to evidence ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_historical_proposal_unchanged_after_human_override (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_historical_proposal_unchanged_after_human_override)
+An OVERRIDE decision never modifies the original score_proposals row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_invalidated_evidence_blocks_review (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_invalidated_evidence_blocks_review)
+Proposal linking to evidence with status = INVALIDATED must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_json_disagreement_uses_authoritative_relation (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_json_disagreement_uses_authoritative_relation)
+JSON column says [E1], but score_proposal_evidence links [E2]. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_kernel_immutability_app_user_cannot_mutate_published_tables (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_kernel_immutability_app_user_cannot_mutate_published_tables)
+Verify that seap_app_user has strictly SELECT and INSERT permissions. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_migration_003_tables_and_rls_enabled (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_migration_003_tables_and_rls_enabled)
+Verify migration 003 creates all 6 FLR tables with RLS enabled and pipeline_runs column. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_no_evidence_scored_proposal_rejected (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_no_evidence_scored_proposal_rejected)
+proposed_value = 7.0 and 0 authoritative evidence links -> rejected with UngroundedProposalError. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_null_rubric_legacy_run_rejected (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_null_rubric_legacy_run_rejected)
+pipeline_runs.rubric_revision_id is nullable for legacy schema compatibility, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_review_proposal_use_case_and_authorization (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_review_proposal_use_case_and_authorization)
+Verify instructor assignment authorization, decision persistence, audit and outbox emission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rls_fail_closed_when_tenant_context_unset (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_rls_fail_closed_when_tenant_context_unset)
+When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rubric_lineage_wrong_criterion_rubric_revision_rejected (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_rubric_lineage_wrong_criterion_rubric_revision_rejected)
+A proposal cannot link to a criterion that belongs to a different rubric revision than the proposal. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rubric_lineage_wrong_rubric_revision_for_run_rejected (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_rubric_lineage_wrong_rubric_revision_for_run_rejected)
+A proposal cannot link to a pipeline run that was evaluated against a different rubric revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_stale_evidence_blocks_review (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_stale_evidence_blocks_review)
+Proposal linking to evidence with status = STALE must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_submission_lifecycle_enforcement_in_use_case (tests.integration.test_flr_run01_integration.TestFLRRun01Integration.test_submission_lifecycle_enforcement_in_use_case)
+ReviewProposalUseCase only permits reviewing submissions in READY_FOR_REVIEW or IN_REVIEW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_annotation_concurrency_race_condition (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_annotation_concurrency_race_condition)
+Two concurrent annotations on expected_revision=0 result in exactly 1 winner and 1 stale conflict. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_annotation_raw_status_rejected_by_db_constraint (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_annotation_raw_status_rejected_by_db_constraint)
+P0-01 Workstream A: Database CHECK constraint chk_feedback_annotations_status rejects RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_annotation_role_permissions_matrix (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_annotation_role_permissions_matrix)
+Enforces student denied, unassigned instructor denied, assigned REVIEWED allowed, admin ADJUDICATED/EXCLUDED allowed. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_atomic_feedback_creation_rollback_on_failure (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_atomic_feedback_creation_rollback_on_failure)
+If FeedbackEvent insertion fails, all 4 effects roll back completely. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_atomic_feedback_creation_success (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_atomic_feedback_creation_success)
+Successful review commits ReviewDecision + AuditEvent + OutboxEvent + FeedbackEvent atomically. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_effective_feedback_service_query (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_effective_feedback_service_query)
+Effective feedback query returns latest decision, raw snapshot, latest annotation, and effective status. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_effective_feedback_without_annotation_is_raw (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_effective_feedback_without_annotation_is_raw)
+P0-01 Workstream A: Proposal feedback without annotation returns effective_status RAW. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_effective_metrics_deduplication (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_effective_metrics_deduplication)
+Proposals with multiple review decisions are counted ONCE using latest decision in default metrics. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_excluded_feedback_not_counted_in_action_rates (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_excluded_feedback_not_counted_in_action_rates)
+P1-01 Workstream B: EXCLUDED proposals do not affect action rates. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_excluded_feedback_not_counted_in_high_confidence_metrics (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_excluded_feedback_not_counted_in_high_confidence_metrics)
+P1-01 Workstream B: EXCLUDED records do not enter high-confidence metric calculations. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_excluded_feedback_not_counted_in_taxonomy_breakdowns (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_excluded_feedback_not_counted_in_taxonomy_breakdowns)
+P1-01 Workstream B: Taxonomy breakdown excludes stages and error types from EXCLUDED records. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_excluded_feedback_removed_from_default_metric_denominators (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_excluded_feedback_removed_from_default_metric_denominators)
+P1-01 Workstream B: EXCLUDED proposals are excluded from total_proposals denominator. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_event_captures_actual_pipeline_input_revision (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_event_captures_actual_pipeline_input_revision)
+P1-02 Workstream C: FeedbackEvent stores actual pipeline_runs.input_revision integer. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_event_idempotency_unique_constraint (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_event_idempotency_unique_constraint)
+Attempting to insert a duplicate FeedbackEvent for the same ReviewDecision violates UNIQUE constraint. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_event_input_revision_not_request_controlled (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_event_input_revision_not_request_controlled)
+P1-02 Workstream C: SubmitReviewCommand cannot tamper with input_revision provenance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_events_db_rejects_negative_input_revision (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_events_db_rejects_negative_input_revision)
+Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision < 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_events_db_rejects_zero_input_revision (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_events_db_rejects_zero_input_revision)
+Workstream D / P1-02: Database CHECK constraint chk_feedback_events_input_revision rejects input_revision = 0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_lineage_survives_non_default_input_revision (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_lineage_survives_non_default_input_revision)
+P1-02 Workstream C: Feedback lineage across multiple revisions preserves non-default input_revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_feedback_value_semantics_all_variants (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_feedback_value_semantics_all_variants)
+Verify ai_value and human_value semantics across ACCEPT, OVERRIDE, REJECT for scored and abstained. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_historical_raw_counts_remain_explicitly_raw (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_historical_raw_counts_remain_explicitly_raw)
+P1-01 Workstream B: Raw event history retains all records including EXCLUDED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_kernel_immutability_app_user_denied_update_delete (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_kernel_immutability_app_user_denied_update_delete)
+Runtime seap_app_user is strictly denied UPDATE and DELETE on feedback tables (SQLSTATE 42501). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_lineage_integrity_and_cross_tenant_fk_rejection (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_lineage_integrity_and_cross_tenant_fk_rejection)
+FeedbackEvent composite FKs reject cross-tenant and corrupt relational lineage. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_migration_004_tables_and_rls_enabled (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_migration_004_tables_and_rls_enabled)
+Verify migration 004 creates feedback_events and feedback_annotations with RLS enabled and forced. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_other_error_type_requires_comment_db (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_other_error_type_requires_comment_db)
+P1-03 Workstream D: Database CHECK constraint chk_feedback_annotations_other_comment enforces note. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_parametric_high_confidence_metric_sensitivity (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_parametric_high_confidence_metric_sensitivity)
+High-confidence correction rate shifts dynamically when threshold changes (0.70 vs 0.90). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rls_fail_closed_and_cross_tenant_isolation (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_rls_fail_closed_and_cross_tenant_isolation)
+Without tenant context 0 rows are visible. Tenant A cannot see Tenant B's feedback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_taxonomy_db_check_constraints (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_taxonomy_db_check_constraints)
+Database check constraints reject invalid stages, error types, statuses, and EXCLUDED without comment. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_unassigned_instructor_cannot_bypass_assignment_with_raw (tests.integration.test_flr_run02_integration.TestFLRRun02Integration.test_unassigned_instructor_cannot_bypass_assignment_with_raw)
+P0-01 Workstream A: Unassigned instructor cannot record RAW annotation revision. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_audit_events_immutability_and_read_isolation (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_audit_events_immutability_and_read_isolation)
+Verify audit_events table: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_connection_pool_reuse_no_context_leak (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_connection_pool_reuse_no_context_leak)
+Verify that tenant_transaction_scope automatically resets context on both commit and rollback. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_identity_mapping_and_submission_authorization_service (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_identity_mapping_and_submission_authorization_service)
+Verify SubmissionAuthorizationService and IdentityResolver on real PostgreSQL: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_migration_002_tables_and_all_twelve_rls_enabled (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_migration_002_tables_and_all_twelve_rls_enabled)
+Verify migration 002 creates user_identities and reviewer_assignments, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rls_blocks_cross_tenant_crud (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_rls_blocks_cross_tenant_crud)
+Attempting cross-tenant INSERT, UPDATE, or DELETE is blocked by RLS policies: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rls_fail_closed_when_tenant_context_unset (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_rls_fail_closed_when_tenant_context_unset)
+When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_rls_isolates_tenant_queries_across_sensitive_tables (tests.integration.test_g1_auth_rls_integration.TestAuthRLSIntegration.test_rls_isolates_tenant_queries_across_sensitive_tables)
+Setting tenant context permits viewing own tenant data and isolates cross-tenant data ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+test_audio_asset_source_fk_delete_restrict (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_audio_asset_source_fk_delete_restrict)
+Verify deleting a source asset referenced by a derived asset is blocked by ON DELETE RESTRICT (23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_audio_asset_source_fk_same_tenant_and_cross_tenant_rejection (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_audio_asset_source_fk_same_tenant_and_cross_tenant_rejection)
+Verify source_asset_id allows same-tenant derivation but rejects cross-tenant references. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_audit_event_delete_restrict_on_tenant (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_audit_event_delete_restrict_on_tenant)
+Verify audit_events ON DELETE RESTRICT prevents silent cascading deletion (SQLSTATE 23503). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_cross_tenant_foreign_key_rejection (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_cross_tenant_foreign_key_rejection)
+Verify cross-tenant linkage is rejected with SQLSTATE 23503 (foreign_key_violation). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_inbox_deduplication_constraint (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_inbox_deduplication_constraint)
+Verify UNIQUE (tenant_id, consumer_name, event_id) prevents double processing with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_least_privilege_seap_app_user_permissions (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_least_privilege_seap_app_user_permissions)
+Verify seap_app_user permissions: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_schema_migrations_and_table_existence (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_schema_migrations_and_table_existence)
+Verify Alembic migration reaches head (001_g1_core_schema) and creates all core tables in isolated schema. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432 or required drivers/tools (psycopg2, alembic, sqlalchemy) are not installed.'
+test_stage_execution_duplicate_revision_rejection (tests.integration.test_g1_pg_broker_integration.TestPostgresIntegration.test_stage_execution_duplicate_revision_rejection)
+Verify UNIQUE (tenant_id, run_id, stage_name, input_revision) is enforced with SQLSTATE 23505. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real PostgreSQL service is not reachable on localhost:5432.'
+test_live_rabbitmq_broker_connection_and_transient_queue (tests.integration.test_g1_pg_broker_integration.TestRabbitMQIntegration.test_live_rabbitmq_broker_connection_and_transient_queue)
+Verify real AMQP broker connection and transient test queue declaration with py-amqp 5.2.0. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Real RabbitMQ service is not reachable on localhost:5672 or amqp library is not installed.'
+test_benchmark_script_dynamic_path (tests.test_g0_integrity.TestG0Integrity.test_benchmark_script_dynamic_path)
+Invariant: Benchmark script uses dynamic path and excludes unavailable engine from metrics ... ok
+test_dependency_lock_or_build_contract_test (tests.test_g0_integrity.TestG0Integrity.test_dependency_lock_or_build_contract_test)
+Run 05 test 16: dependency_lock_or_build_contract_test: ... ok
+test_frontend_consent_false_serialization (tests.test_g0_integrity.TestG0Integrity.test_frontend_consent_false_serialization)
+Run 04 test 1: frontend_consent_false_serialization via Node.js invocation of app.js ... ok
+test_frontend_consent_true_serialization (tests.test_g0_integrity.TestG0Integrity.test_frontend_consent_true_serialization)
+Run 04 test 2: frontend_consent_true_serialization via Node.js invocation of app.js ... ok
+test_g02_gitignore_protection_via_check_ignore (tests.test_g0_integrity.TestG0Integrity.test_g02_gitignore_protection_via_check_ignore)
+Invariant: Verify gitignore protection via git check-ignore without modifying workspace files ... ok
+test_g03_accept_genuine_fixture_bytes_by_checksum_without_fake_latency (tests.test_g0_integrity.TestG0Integrity.test_g03_accept_genuine_fixture_bytes_by_checksum_without_fake_latency)
+Invariant: Genuine fixture audio bytes accepted strictly by SHA-256; provider latency is null ... 127.0.0.1 - - [20/Sep/2026 22:56:42] "POST /api/transcribe HTTP/1.1" 200 -
+ok
+test_g03_backend_status_configured_vs_verified (tests.test_g0_integrity.TestG0Integrity.test_g03_backend_status_configured_vs_verified)
+Invariant: /api/status distinguishes configured vs verified, dynamic hardware, zero secrets ... 127.0.0.1 - - [20/Sep/2026 22:56:42] "GET /api/status HTTP/1.1" 200 -
+ok
+test_g03_no_fake_mock_on_arbitrary_upload (tests.test_g0_integrity.TestG0Integrity.test_g03_no_fake_mock_on_arbitrary_upload)
+Invariant: Arbitrary user upload WITHOUT backend key must NOT return fake mock transcript ... 127.0.0.1 - - [20/Sep/2026 22:56:42] "POST /api/transcribe HTTP/1.1" 422 -
+ok
+test_g03_refuse_fake_bytes_even_with_fixture_flag (tests.test_g0_integrity.TestG0Integrity.test_g03_refuse_fake_bytes_even_with_fixture_flag)
+Invariant: Server must reject fake/tampered bytes even if client sets is_fixture=true or fixture filename ... 127.0.0.1 - - [20/Sep/2026 22:56:42] "POST /api/transcribe HTTP/1.1" 422 -
+ok
+test_g03_server_side_fixture_endpoint (tests.test_g0_integrity.TestG0Integrity.test_g03_server_side_fixture_endpoint)
+Invariant: Server-side fixture endpoint loads canonical fixture without client file trust ... 127.0.0.1 - - [20/Sep/2026 22:56:42] "POST /api/fixture/load HTTP/1.1" 200 -
+ok
+test_g04_file_snapshot_logic (tests.test_g0_integrity.TestG0Integrity.test_g04_file_snapshot_logic)
+Invariant: File must be snapshotted at submit time and passed to renderResults ... ok
+test_g04_frontend_null_mime_safety (tests.test_g0_integrity.TestG0Integrity.test_g04_frontend_null_mime_safety)
+P0-02: Verify frontend recording stop logic handles actualMime = null without crashing. ... ok
+test_g05_safe_rendering_in_frontend (tests.test_g0_integrity.TestG0Integrity.test_g05_safe_rendering_in_frontend)
+Invariant: Frontend renders segment text with textContent, not unescaped innerHTML ... ok
+test_g06_media_recorder_mime_detection (tests.test_g0_integrity.TestG0Integrity.test_g06_media_recorder_mime_detection)
+Invariant: MediaRecorder uses genuine supported MIME type instead of fake WAV encapsulation ... ok
+test_g07_browser_credentials_removed_and_migrated (tests.test_g0_integrity.TestG0Integrity.test_g07_browser_credentials_removed_and_migrated)
+Invariant: API key input removed from HTML, seap_groq_api_key migrated without clearing storage ... ok
+test_g07_engine_status_ui_three_states_behavior (tests.test_g0_integrity.TestG0Integrity.test_g07_engine_status_ui_three_states_behavior)
+Invariant: updateEngineStatusUI distinguishes 3 states using response fixtures. ... ok
+test_no_api_key_in_logs_source (tests.test_g0_integrity.TestG0Integrity.test_no_api_key_in_logs_source)
+Invariant: Code must not print API key or key prefixes in stdout/logs ... ok
+test_production_form_builder_consent_false (tests.test_g0_integrity.TestG0Integrity.test_production_form_builder_consent_false)
+Run 05 test 13: production_form_builder_consent_false: ... ok
+test_production_form_builder_consent_true (tests.test_g0_integrity.TestG0Integrity.test_production_form_builder_consent_true)
+Run 05 test 14: production_form_builder_consent_true: ... ok
+test_production_form_builder_has_no_live_authorized (tests.test_g0_integrity.TestG0Integrity.test_production_form_builder_has_no_live_authorized)
+Run 05 test 15: production_form_builder_has_no_live_authorized: ... ok
+test_canonicalize_clean_16k_mono (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_clean_16k_mono) ... ok
+test_canonicalize_invalid_corrupt_bytes (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_invalid_corrupt_bytes) ... ok
+test_canonicalize_real_webm_opus_fixture_end_to_end (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_real_webm_opus_fixture_end_to_end)
+P0-01: Verify real binary WebM/Opus fixture decodes with real FFmpeg process. ... ok
+test_canonicalize_resample_48k_to_16k (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_resample_48k_to_16k) ... ok
+test_canonicalize_source_format_truth_ignores_spoofed_filename_extension (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_source_format_truth_ignores_spoofed_filename_extension)
+P1-04: Magic-byte truth takes precedence over client declared filename extension. ... ok
+test_canonicalize_stereo_downmix (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_stereo_downmix) ... ok
+test_canonicalize_webm_with_mocked_ffmpeg_transcode (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_webm_with_mocked_ffmpeg_transcode) ... ok
+test_canonicalize_webm_without_ffmpeg_fails_cleanly (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_canonicalize_webm_without_ffmpeg_fails_cleanly) ... ok
+test_native_48k_resampling_engine_semantics (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_native_48k_resampling_engine_semantics)
+Run 04 test 12: native_48k_resampling_engine_semantics: prefers FFmpeg swresample with anti-aliasing and falls back to python linear interpolation. ... ok
+test_probe_audio_decoder_capabilities (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_probe_audio_decoder_capabilities) ... ok
+test_real_webm_opus_supported_runtime (tests.unit.test_audio_canonicalize.TestAudioCanonicalize.test_real_webm_opus_supported_runtime)
+Run 04 test 11: real_webm_opus_supported_runtime: verifies execution on supported Python 3.11 with FFmpeg WebM/Opus. ... ok
+test_audio1_historical_field_level_attribution (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_audio1_historical_field_level_attribution)
+19. Verify Audio 1 (CASE-001) historical evidence contains required field-level attribution (P1-04). ... ok
+test_authorization_fail_closed_budget_exhausted (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_authorization_fail_closed_budget_exhausted)
+13. Verify authorization fail-closed: exhausted budget blocks provider call (P0-01). ... ok
+test_authorization_fail_closed_missing_consent (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_authorization_fail_closed_missing_consent)
+11. Verify authorization fail-closed: missing user consent blocks provider transport (P0-01). ... ok
+test_authorization_fail_closed_provider_policy_disabled (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_authorization_fail_closed_provider_policy_disabled)
+12. Verify authorization fail-closed: provider_allowed=False blocks transport (P0-01). ... ok
+test_authorization_order_valid_state_allows_call (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_authorization_order_valid_state_allows_call)
+14. Verify authorization order: valid consent, policy, and reserved budget allows transport (P0-01). ... ok
+test_before_after_phases_are_not_overwritten (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_before_after_phases_are_not_overwritten)
+5. Verify writing an AFTER run does not overwrite BEFORE, and duplicate phase writes fail closed. ... ok
+test_cmd_run_phase_budget_exhausted_fails_closed (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cmd_run_phase_budget_exhausted_fails_closed)
+28. Verify cmd_run_phase rejects live transport when budget has 0 remaining (D-01, D-02). ... [ERROR] BUDGET_EXHAUSTED: Zero remaining provider transport calls in authoritative budget. Fail closed.
+ok
+test_cmd_run_phase_budget_unavailable_fails_closed (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cmd_run_phase_budget_unavailable_fails_closed)
+27. Verify cmd_run_phase rejects live transport when no external budget is supplied (D-01, D-02). ... [ERROR] UNAUTHORIZED: No authoritative provider budget supplied (--budget-file or SEAP_LIVE_ASR_BUDGET_FILE). Self-issued budget is disallowed. Fail closed.
+ok
+test_cmd_run_phase_no_consent_fails_closed (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cmd_run_phase_no_consent_fails_closed)
+25. Verify cmd_run_phase rejects live transport when consent is False (D-02). ... [ERROR] UNAUTHORIZED: Live cloud ASR requires explicit user consent (--consent-live-cloud). Fail closed.
+ok
+test_cmd_run_phase_policy_disabled_fails_closed (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cmd_run_phase_policy_disabled_fails_closed)
+26. Verify cmd_run_phase rejects live transport when SEAP_ENABLE_LIVE_ASR is false (D-02). ... [ERROR] UNAUTHORIZED: Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false). Fail closed.
+ok
+test_cmd_run_phase_valid_external_budget_invokes_provider_once (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cmd_run_phase_valid_external_budget_invokes_provider_once)
+29. Verify cmd_run_phase with valid consent, policy, and budget invokes provider exactly once (D-01, D-02). ... ok
+test_comparison_references_exact_run_ids (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_comparison_references_exact_run_ids)
+7. Verify before_after_comparison.json references exact before_run_id and after_run_id. ... ok
+test_cvd_cannot_auto_replace_during_verify00 (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cvd_cannot_auto_replace_during_verify00)
+8. Verify CVD safety invariant: during VERIFY00, resolved_transcript must equal baseline_transcript. ... ok
+test_cvd_no_confidence_behavior (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_cvd_no_confidence_behavior)
+20. Verify CVD safety invariant: missing word confidence forces advisory/shadow mode without auto-replacement. ... ok
+test_groq_request_does_not_claim_fake_windows_platform (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_groq_request_does_not_claim_fake_windows_platform)
+10. Verify GroqAdapter requests do not claim fake Windows/Linux platforms. ... ok
+test_groq_request_uses_seap_user_agent (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_groq_request_uses_seap_user_agent)
+9. Verify GroqAdapter requests strictly send User-Agent: SEAP-Voice-Client/1.0. ... ok
+test_human_uncertain_span_is_preserved (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_human_uncertain_span_is_preserved)
+4. Verify human verbatim uncertain spans are recorded verbatim and not replaced with fabricated words. ... ok
+test_human_verbatim_immutability_and_revisions (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_human_verbatim_immutability_and_revisions)
+23. Verify human verbatim evidence is immutable; overwrites are rejected and revisions succeed (D-06). ... ok
+test_immutable_evidence_retake_does_not_overwrite (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_immutable_evidence_retake_does_not_overwrite)
+18. Verify duplicate phase run is rejected and retake creates new immutable identity (P1-03). ... ok
+test_missing_word_probability_is_recorded_not_synthesized (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_missing_word_probability_is_recorded_not_synthesized)
+3. Verify missing word probability from provider is audited as False and NEVER synthesized. ... ok
+test_persistent_provider_budget_lifecycle (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_persistent_provider_budget_lifecycle)
+21. Verify PersistentProviderBudget atomically decrements quota and fails closed at 0 (D-01). ... ok
+test_persistent_provider_budget_missing_file_fails_closed (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_persistent_provider_budget_missing_file_fails_closed)
+22. Verify PersistentProviderBudget with missing or corrupt file fails closed with 0 budget (D-01). ... ok
+test_persistent_provider_budget_multiprocess_contention_n_units (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_persistent_provider_budget_multiprocess_contention_n_units)
+31. Verify PersistentProviderBudget enforces N-capacity across M concurrent OS processes (M > N) (E-01, E-02). ... ok
+test_persistent_provider_budget_multiprocess_contention_single_unit (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_persistent_provider_budget_multiprocess_contention_single_unit)
+30. Verify PersistentProviderBudget eliminates double-reservation across concurrent OS processes (E-01, E-02). ... ok
+test_provider_raw_response_is_sanitized (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_provider_raw_response_is_sanitized)
+2. Verify secrets are stripped while verbatim structural keys are preserved without alteration. ... ok
+test_reviewer_assessment_immutability_and_revisions (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_reviewer_assessment_immutability_and_revisions)
+24. Verify reviewer assessment evidence is immutable; overwrites are rejected and revisions succeed (D-06). ... ok
+test_same_case_can_store_before_and_after_runs (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_same_case_can_store_before_and_after_runs)
+6. Verify a single case directory stores both BEFORE and AFTER artifacts concurrently. ... ok
+test_source_and_canonical_provenance_separation (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_source_and_canonical_provenance_separation)
+15. Verify source audio and canonical audio have separate hashes, refs, and bytes (P1-01). ... ok
+test_uncertain_span_validation_rejections (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_uncertain_span_validation_rejections)
+16. Verify strict UNCERTAIN span timestamp validation rejects invalid types and bounds (P1-02). ... ok
+test_unresolved_notes_stored_separately_from_spans (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_unresolved_notes_stored_separately_from_spans)
+17. Verify unresolved notes without timestamps are stored separately from resolved spans (P1-02). ... ok
+test_verify00_run_artifact_contains_git_and_audio_hashes (tests.unit.test_audio_verify00_evidence.TestAudioVerify00Evidence.test_verify00_run_artifact_contains_git_and_audio_hashes)
+1. Verify run.json captures git HEAD SHA, dirty flag, audio hash, and canonical hash. ... ok
+test_01_create_case_and_list_cases (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_01_create_case_and_list_cases)
+Verify POST /api/verify00/cases creates case and GET lists it. ... 127.0.0.1 - - [20/Sep/2026 22:56:48] "POST /api/verify00/cases HTTP/1.1" 201 -
+127.0.0.1 - - [20/Sep/2026 22:56:48] "GET /api/verify00/cases HTTP/1.1" 200 -
+ok
+test_02_get_case_data_bundle (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_02_get_case_data_bundle)
+Verify GET /api/verify00/cases/<case_id> returns complete case data. ... 127.0.0.1 - - [20/Sep/2026 22:56:48] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+ok
+test_03_run_phase_simulated_before_and_after (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_03_run_phase_simulated_before_and_after)
+Verify phase run execution in simulated/fixture mode. ... 127.0.0.1 - - [20/Sep/2026 22:56:48] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:48] "GET /api/verify00/cases/CASE-UI-001/phases/BEFORE/audio HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER HTTP/1.1" 200 -
+ok
+test_04_human_verbatim_revisions_and_immutability (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_04_human_verbatim_revisions_and_immutability)
+Verify human verbatim revisions, rejection of mismatch, and zero overwrite. ... 127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 409 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+ok
+test_05_reviewer_feedback_revisions_and_classifications (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_05_reviewer_feedback_revisions_and_classifications)
+Verify Reviewer Feedback validates classification and increments revisions immutably. ... 127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 400 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+ok
+test_06_generate_paired_comparison_and_completed_status (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_06_generate_paired_comparison_and_completed_status)
+Verify comparison generation and progression to COMPLETED workflow status. ... 127.0.0.1 - - [20/Sep/2026 22:56:49] "POST /api/verify00/cases/CASE-UI-001/comparison HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:49] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+ok
+test_07_safe_rendering_and_cvd_shadow_mode_invariants (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_07_safe_rendering_and_cvd_shadow_mode_invariants)
+Verify frontend code adheres to safe text rendering and CVD shadow mode invariants. ... ok
+test_08_phase_retake_immutability (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_08_phase_retake_immutability)
+Verify retakes create new phase identities without overwriting previous runs. ... 127.0.0.1 - - [20/Sep/2026 22:56:50] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R2 HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:51] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER-R2 HTTP/1.1" 200 -
+ok
+test_09_unauthorized_live_transport_zero_calls (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_09_unauthorized_live_transport_zero_calls)
+Verify live cloud transport without explicit user consent fails closed with zero adapter calls. ... 127.0.0.1 - - [20/Sep/2026 22:56:51] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R3 HTTP/1.1" 403 -
+ok
+test_10_shared_asr_orchestration_is_used_by_both_http_paths (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_10_shared_asr_orchestration_is_used_by_both_http_paths)
+UI-P0-01: Verify both /api/transcribe and /api/verify00/.../phases/... delegate to shared orchestrate_asr_pipeline. ... 127.0.0.1 - - [20/Sep/2026 22:56:51] "POST /api/transcribe HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:51] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R4 HTTP/1.1" 200 -
+ok
+test_11_non_wav_source_canonical_playback_truthful (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_11_non_wav_source_canonical_playback_truthful)
+UI-P1-01: Verify non-WAV source recording is saved truthfully and canonical_audio.wav is valid WAV. ... 127.0.0.1 - - [20/Sep/2026 22:56:51] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R5 HTTP/1.1" 200 -
+127.0.0.1 - - [20/Sep/2026 22:56:52] "GET /api/verify00/cases/CASE-UI-001/phases/before-r5/audio HTTP/1.1" 200 -
+ok
+test_12_simulated_phase_adapter_calls_zero_persisted (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_12_simulated_phase_adapter_calls_zero_persisted)
+UI-P1-02: Verify simulated phase persists adapter_calls = 0 in run.json. ... 127.0.0.1 - - [20/Sep/2026 22:56:52] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R6 HTTP/1.1" 200 -
+ok
+test_13_simulated_phase_is_simulated_true_persisted (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_13_simulated_phase_is_simulated_true_persisted)
+UI-P1-03: Verify simulated phase persists is_simulated = True and execution_mode = SIMULATION_FIXTURE in run.json. ... 127.0.0.1 - - [20/Sep/2026 22:56:53] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R7 HTTP/1.1" 200 -
+ok
+test_14_live_metadata_contract_is_simulated_false (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_14_live_metadata_contract_is_simulated_false)
+UI-P1-03: Verify live phase persistence records is_simulated = False and execution_mode = LIVE_PROVIDER. ... ok
+test_15_human_verbatim_latest_revision_r10_outranks_r2 (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_15_human_verbatim_latest_revision_r10_outranks_r2)
+UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Human Verbatim. ... 127.0.0.1 - - [20/Sep/2026 22:56:53] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+ok
+test_16_reviewer_feedback_latest_revision_r10_outranks_r2 (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_16_reviewer_feedback_latest_revision_r10_outranks_r2)
+UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Reviewer Feedback. ... 127.0.0.1 - - [20/Sep/2026 22:56:53] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+ok
+test_17_comparison_uses_latest_revisions_and_records_provenance (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_17_comparison_uses_latest_revisions_and_records_provenance)
+UI-P1-05: Verify comparison uses latest revisions (R10) and records exact revision provenance. ... 127.0.0.1 - - [20/Sep/2026 22:56:53] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+ok
+test_18_duplicate_case_id_fails_closed_409_metadata_unchanged (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_18_duplicate_case_id_fails_closed_409_metadata_unchanged)
+UI-P1-06: Verify duplicate case creation fails closed with 409 and does not mutate existing manifest or script. ... 127.0.0.1 - - [20/Sep/2026 22:56:53] "POST /api/verify00/cases HTTP/1.1" 409 -
+ok
+test_19_repeated_comparison_option_b_revisioned (tests.unit.test_audio_verify00_ui.TestAudioVerify00UI.test_19_repeated_comparison_option_b_revisioned)
+UI-P2-01: Verify repeated comparison generation creates append-only revisions (Option B). ... 127.0.0.1 - - [20/Sep/2026 22:56:54] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+ok
+test_asr_segment_evidence_runtime_validation (tests.unit.test_cvd_contracts.TestCVDContracts.test_asr_segment_evidence_runtime_validation) ... ok
+test_audio_quality_report_serialization (tests.unit.test_cvd_contracts.TestCVDContracts.test_audio_quality_report_serialization) ... ok
+test_cvd_result_schema_compliance (tests.unit.test_cvd_contracts.TestCVDContracts.test_cvd_result_schema_compliance) ... ok
+test_cvd_word_span_runtime_validation (tests.unit.test_cvd_contracts.TestCVDContracts.test_cvd_word_span_runtime_validation) ... ok
+test_parsed_asr_words_structure (tests.unit.test_cvd_contracts.TestCVDContracts.test_parsed_asr_words_structure) ... ok
+test_rejected_audio_schema_compliance (tests.unit.test_cvd_contracts.TestCVDContracts.test_rejected_audio_schema_compliance) ... ok
+test_keep_baseline_when_no_challenger (tests.unit.test_cvd_policy.TestCVDPolicy.test_keep_baseline_when_no_challenger) ... ok
+test_needs_review_on_borderline_delta (tests.unit.test_cvd_policy.TestCVDPolicy.test_needs_review_on_borderline_delta) ... ok
+test_protected_negation_guard_baseline (tests.unit.test_cvd_policy.TestCVDPolicy.test_protected_negation_guard_baseline) ... ok
+test_protected_negation_guard_challenger (tests.unit.test_cvd_policy.TestCVDPolicy.test_protected_negation_guard_challenger) ... ok
+test_protected_token_detection (tests.unit.test_cvd_policy.TestCVDPolicy.test_protected_token_detection) ... ok
+test_select_alternative_high_confidence (tests.unit.test_cvd_policy.TestCVDPolicy.test_select_alternative_high_confidence) ... ok
+test_QA_reject_does_not_consume_budget (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_QA_reject_does_not_consume_budget)
+Run 05 test 4: QA_reject_does_not_consume_budget: ... ok
+test_boolean_live_authorized_true_cannot_bypass_typed_contract (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_boolean_live_authorized_true_cannot_bypass_typed_contract)
+Run 05 test 8: boolean_live_authorized_true_cannot_bypass_typed_contract: ... ok
+test_cli_arbitrary_json_consent_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_arbitrary_json_consent_rejected)
+Run 06 test 11: cli_arbitrary_json_consent_rejected: arbitrary JSON is rejected. ... ok
+test_cli_budget_N_caps_total_provider_attempts_at_N (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_budget_N_caps_total_provider_attempts_at_N)
+Run 06 test 15: cli_budget_N_caps_total_provider_attempts_at_N: ... ok
+test_cli_empty_consent_manifest_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_empty_consent_manifest_rejected)
+Run 06 test 10: cli_empty_consent_manifest_rejected: {} is rejected. ... ok
+test_cli_explicit_boolean_true_live_asr_consent_accepted (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_explicit_boolean_true_live_asr_consent_accepted)
+Run 06 test 14: cli_explicit_boolean_true_live_asr_consent_accepted: strictly accepted. ... ok
+test_cli_failed_provider_attempt_consumes_one_budget_unit (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_failed_provider_attempt_consumes_one_budget_unit)
+Run 06 test 16: cli_failed_provider_attempt_consumes_one_budget_unit: ... ok
+test_cli_string_true_consent_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_string_true_consent_rejected)
+Run 06 test 12: cli_string_true_consent_rejected: string 'true' and int 1 are rejected. ... ok
+test_cli_wrong_scope_consent_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cli_wrong_scope_consent_rejected)
+Run 06 test 13: cli_wrong_scope_consent_rejected: non-live_asr scope is rejected. ... ok
+test_client_metadata_cannot_self_authorize (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_client_metadata_cannot_self_authorize)
+Run 04 test 6: client_metadata_cannot_self_authorize: metadata {live_authorized: true} without form consent is rejected. ... ok
+test_concurrent_budget_one_allows_exactly_one_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_concurrent_budget_one_allows_exactly_one_transport)
+Run 05 test 1: concurrent_budget_one_allows_exactly_one_transport: ... ok
+test_consent_false_does_not_consume_budget (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_consent_false_does_not_consume_budget)
+Run 05 test 5: consent_false_does_not_consume_budget: ... ok
+test_cross_port_origin_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cross_port_origin_rejected)
+Run 06 test 9: cross_port_origin_rejected: ... ok
+test_cvd_runner_reject_zero_adapter_calls (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_cvd_runner_reject_zero_adapter_calls) ... ok
+test_demo_app_handler_live_unauthorized_returns_403_and_zero_transport_calls (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_app_handler_live_unauthorized_returns_403_and_zero_transport_calls)
+P1-01: SEAPHandler with API key present but live_authorized=False rejects with 403 and 0 transport calls. ... ok
+test_demo_app_handler_reject_zero_transport_calls (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_app_handler_reject_zero_transport_calls) ... ok
+test_demo_bind_host_0_0_0_0_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_bind_host_0_0_0_0_rejected)
+Run 06 test 3: demo_bind_host_0_0_0_0_rejected: 0.0.0.0 and :: raise ValueError. ... ok
+test_demo_bind_host_lan_ip_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_bind_host_lan_ip_rejected)
+Run 06 test 4: demo_bind_host_lan_ip_rejected: LAN and public IPs raise ValueError. ... ok
+test_demo_bind_host_localhost_allowed (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_bind_host_localhost_allowed)
+Run 06 test 2: demo_bind_host_localhost_allowed: localhost and ::1 are accepted. ... ok
+test_demo_bind_host_loopback_127_allowed (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_demo_bind_host_loopback_127_allowed)
+Run 06 test 1: demo_bind_host_loopback_127_allowed: 127.0.0.1 is accepted. ... ok
+test_evidence_parser_failure_counts_are_truthful (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_evidence_parser_failure_counts_are_truthful)
+Run 06 test 22: evidence_parser_failure_counts_are_truthful: ... ok
+test_failed_provider_attempt_consumes_reserved_budget (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_failed_provider_attempt_consumes_reserved_budget)
+Run 05 test 2: failed_provider_attempt_consumes_reserved_budget: ... ok
+test_foreign_origin_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_foreign_origin_rejected)
+Run 05 test 10: foreign_origin_rejected: ... ok
+test_forged_authorization_authorized_true_consent_false_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_forged_authorization_authorized_true_consent_false_rejected)
+Run 05 test 6: forged_authorization_authorized_true_consent_false_rejected: ... ok
+test_forged_authorization_provider_false_rejected (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_forged_authorization_provider_false_rejected)
+Run 05 test 7: forged_authorization_provider_false_rejected: ... ok
+test_groq_adapter_unauthorized_zero_transport_calls (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_groq_adapter_unauthorized_zero_transport_calls)
+P1-01: GroqAdapter with API key present but live_authorized=False raises 403 with 0 transport calls. ... ok
+test_handler_authorized_exactly_one_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_handler_authorized_exactly_one_transport)
+Run 04 test 4: handler_authorized_exactly_one_transport: clean audio + API key + consent -> exactly 1 transport call. ... ok
+test_handler_budget_zero_zero_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_handler_budget_zero_zero_transport)
+Run 04 test 5: handler_budget_zero_zero_transport: clean audio + API key + consent + budget=0 -> 429 and 0 transport calls. ... ok
+test_handler_no_consent_zero_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_handler_no_consent_zero_transport)
+Run 04 test 3: handler_no_consent_zero_transport: clean audio + API key + no consent -> 403 and 0 transport calls. ... ok
+test_legacy_live_authorized_form_field_does_not_grant_consent (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_legacy_live_authorized_form_field_does_not_grant_consent)
+Run 05 test 9: legacy_live_authorized_form_field_does_not_grant_consent: ... ok
+test_live_asr_policy_true_reaches_next_gate (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_live_asr_policy_true_reaches_next_gate)
+Run 06 test 7: live_asr_policy_true_reaches_next_gate: ... ok
+test_live_asr_policy_unset_zero_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_live_asr_policy_unset_zero_transport)
+Run 06 test 5: live_asr_policy_unset_zero_transport: ... ok
+test_no_api_key_still_returns_QA_evidence (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_no_api_key_still_returns_QA_evidence)
+Run 04 test 13: no_api_key_still_returns_QA_evidence: missing API key executes Audio QA before rejecting. ... ok
+test_server_live_asr_disabled_zero_transport (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_server_live_asr_disabled_zero_transport)
+Run 05 test 11: server_live_asr_disabled_zero_transport: ... ok
+test_severely_clipped_audio_rejection (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_severely_clipped_audio_rejection) ... ok
+test_unauthorized_request_does_not_consume_budget (tests.unit.test_cvd_provider_hardening.TestAppAudioQARejectionZeroCalls.test_unauthorized_request_does_not_consume_budget)
+Run 05 test 3: unauthorized_request_does_not_consume_budget: ... ok
+test_parse_segments_from_groq (tests.unit.test_cvd_provider_hardening.TestCVDProviderContracts.test_parse_segments_from_groq) ... ok
+test_parse_segments_missing_optional_fields (tests.unit.test_cvd_provider_hardening.TestCVDProviderContracts.test_parse_segments_missing_optional_fields) ... ok
+test_parse_words_missing_probability (tests.unit.test_cvd_provider_hardening.TestCVDProviderContracts.test_parse_words_missing_probability) ... ok
+test_empty_challenger_text_abstains (tests.unit.test_cvd_provider_hardening.TestChallengerConsistencyGuards.test_empty_challenger_text_abstains) ... ok
+test_inconsistent_challenger_words_and_text_abstains (tests.unit.test_cvd_provider_hardening.TestChallengerConsistencyGuards.test_inconsistent_challenger_words_and_text_abstains) ... ok
+test_target_aware_challenger_inconsistency_abstains (tests.unit.test_cvd_provider_hardening.TestChallengerConsistencyGuards.test_target_aware_challenger_inconsistency_abstains) ... ok
+test_normal_segment_no_anomaly (tests.unit.test_cvd_provider_hardening.TestSegmentAnomalyUncertainty.test_normal_segment_no_anomaly) ... ok
+test_segment_high_compression_ratio_anomaly (tests.unit.test_cvd_provider_hardening.TestSegmentAnomalyUncertainty.test_segment_high_compression_ratio_anomaly) ... ok
+test_segment_high_no_speech_prob_anomaly (tests.unit.test_cvd_provider_hardening.TestSegmentAnomalyUncertainty.test_segment_high_no_speech_prob_anomaly) ... ok
+test_segment_low_logprob_anomaly (tests.unit.test_cvd_provider_hardening.TestSegmentAnomalyUncertainty.test_segment_low_logprob_anomaly) ... ok
+test_global_to_local_conversion (tests.unit.test_cvd_provider_hardening.TestTimestampCoordinateConversion.test_global_to_local_conversion) ... ok
+test_local_to_global_conversion (tests.unit.test_cvd_provider_hardening.TestTimestampCoordinateConversion.test_local_to_global_conversion) ... ok
+test_out_of_bounds_coordinate_fails_closed (tests.unit.test_cvd_provider_hardening.TestTimestampCoordinateConversion.test_out_of_bounds_coordinate_fails_closed) ... ok
+test_round_trip_drift_free (tests.unit.test_cvd_provider_hardening.TestTimestampCoordinateConversion.test_round_trip_drift_free) ... ok
+test_shift_word_coordinates (tests.unit.test_cvd_provider_hardening.TestTimestampCoordinateConversion.test_shift_word_coordinates) ... ok
+test_clipping_detection (tests.unit.test_cvd_quality.TestCVDQuality.test_clipping_detection) ... ok
+test_corrupt_header (tests.unit.test_cvd_quality.TestCVDQuality.test_corrupt_header) ... ok
+test_dc_offset_warning (tests.unit.test_cvd_quality.TestCVDQuality.test_dc_offset_warning) ... ok
+test_file_not_found (tests.unit.test_cvd_quality.TestCVDQuality.test_file_not_found) ... ok
+test_flac_unsupported (tests.unit.test_cvd_quality.TestCVDQuality.test_flac_unsupported) ... ok
+test_max_local_clipping_ratio_moderate_warning (tests.unit.test_cvd_quality.TestCVDQuality.test_max_local_clipping_ratio_moderate_warning) ... ok
+test_max_local_clipping_ratio_severe_rejection (tests.unit.test_cvd_quality.TestCVDQuality.test_max_local_clipping_ratio_severe_rejection) ... ok
+test_near_silence (tests.unit.test_cvd_quality.TestCVDQuality.test_near_silence) ... ok
+test_sample_rate_canonicalization (tests.unit.test_cvd_quality.TestCVDQuality.test_sample_rate_canonicalization) ... ok
+test_stereo_wav_canonicalization_and_qa (tests.unit.test_cvd_quality.TestCVDQuality.test_stereo_wav_canonicalization_and_qa) ... ok
+test_too_short_audio (tests.unit.test_cvd_quality.TestCVDQuality.test_too_short_audio) ... ok
+test_valid_audio (tests.unit.test_cvd_quality.TestCVDQuality.test_valid_audio) ... ok
+test_budget_call_cap (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_budget_call_cap) ... ok
+test_corrupt_audio_rejection (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_corrupt_audio_rejection) ... ok
+test_english_homophone_resolution_live (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_english_homophone_resolution_live) ... ok
+test_malformed_challenger_timestamp_degrades_pipeline_and_sets_needs_review (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_malformed_challenger_timestamp_degrades_pipeline_and_sets_needs_review)
+P1-02: Negative/out-of-bounds challenger timestamp triggers DEGRADED pipeline and NEEDS_REVIEW. ... ok
+test_malformed_provider_response (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_malformed_provider_response) ... ok
+test_malformed_timestamp_after_crop_degrades (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_malformed_timestamp_after_crop_degrades)
+Run 04 test 8: malformed_timestamp_after_crop_degrades: start timestamp past crop duration degrades pipeline. ... ok
+test_malformed_timestamp_before_crop_degrades (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_malformed_timestamp_before_crop_degrades)
+Run 04 test 7: malformed_timestamp_before_crop_degrades: global timestamp preceding crop start degrades pipeline. ... ok
+test_malformed_timestamp_end_after_crop_degrades (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_malformed_timestamp_end_after_crop_degrades)
+Run 04 test 9: malformed_timestamp_end_after_crop_degrades: end timestamp exceeding crop duration degrades pipeline without tolerance. ... ok
+test_prompt_injection_sanitization (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_prompt_injection_sanitization) ... ok
+test_rate_limit_graceful_degradation (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_rate_limit_graceful_degradation) ... ok
+test_repeated_occurrence_token_level_replacement (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_repeated_occurrence_token_level_replacement) ... ok
+test_risk_ranked_top_k_challenger_selection (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_risk_ranked_top_k_challenger_selection)
+P1-03: Regression test verifying top-K challenger selection orders by descending risk score. ... ok
+test_segment_only_challenger_timing_status (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_segment_only_challenger_timing_status) ... ok
+test_shadow_mode_preserves_baseline (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_shadow_mode_preserves_baseline) ... ok
+test_substring_candidate_rejection (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_substring_candidate_rejection) ... ok
+test_unknown_coordinate_degrades (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_unknown_coordinate_degrades)
+Run 04 test 10: unknown_coordinate_degrades: unknown coordinate label fails closed without defaulting. ... ok
+test_zero_duration_challenger_timestamp_degrades (tests.unit.test_cvd_runner_offline.TestCVDRunnerOffline.test_zero_duration_challenger_timestamp_degrades)
+Run 05 test 12: zero_duration_challenger_timestamp_degrades: ... ok
+test_annotation_excluded_without_comment_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_annotation_excluded_without_comment_rejected) ... ok
+test_annotation_invalid_revision_increment_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_annotation_invalid_revision_increment_rejected) ... ok
+test_annotation_raw_status_rejected_domain (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_annotation_raw_status_rejected_domain)
+P0-01 Workstream A: FeedbackAnnotation domain entity rejects RAW status. ... ok
+test_annotation_raw_status_rejected_use_case (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_annotation_raw_status_rejected_use_case)
+P0-01 Workstream A: CreateFeedbackAnnotationCommand & UseCase reject RAW status. ... ok
+test_confidence_threshold_above_one_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_confidence_threshold_above_one_rejected) ... ok
+test_confidence_threshold_below_zero_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_confidence_threshold_below_zero_rejected) ... ok
+test_confidence_threshold_nan_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_confidence_threshold_nan_rejected) ... ok
+test_feedback_event_accept_abstention_valid (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_accept_abstention_valid) ... ok
+test_feedback_event_accept_mismatch_raises_error (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_accept_mismatch_raises_error) ... ok
+test_feedback_event_accept_scored_valid (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_accept_scored_valid) ... ok
+test_feedback_event_input_revision_bool_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_input_revision_bool_rejected)
+Workstream D / P1-01: input_revision as bool (True/False) must be rejected. ... ok
+test_feedback_event_input_revision_negative_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_input_revision_negative_rejected)
+Workstream D / P1-01: input_revision < 0 must be rejected. ... ok
+test_feedback_event_input_revision_string_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_input_revision_string_rejected)
+Workstream D / P1-01: input_revision as string must NOT be coerced and must be rejected. ... ok
+test_feedback_event_input_revision_zero_rejected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_input_revision_zero_rejected)
+Workstream D / P1-01: input_revision = 0 must be rejected. ... ok
+test_feedback_event_override_without_score_raises_error (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_override_without_score_raises_error) ... ok
+test_feedback_event_positive_input_revision_accepted (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_positive_input_revision_accepted)
+Workstream D / P1-01: input_revision >= 1 integer must be accepted. ... ok
+test_feedback_event_reject_with_score_raises_error (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_feedback_event_reject_with_score_raises_error) ... ok
+test_other_error_type_requires_comment_domain (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_other_error_type_requires_comment_domain)
+P1-03 Workstream D: error_type == OTHER requires non-empty comment in domain. ... ok
+test_other_error_type_with_comment_succeeds (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_other_error_type_with_comment_succeeds)
+P1-03 Workstream D: error_type == OTHER succeeds with non-empty comment. ... ok
+test_use_case_admin_adjudicated_success (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_use_case_admin_adjudicated_success) ... ok
+test_use_case_instructor_adjudicated_denied (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_use_case_instructor_adjudicated_denied) ... ok
+test_use_case_stale_revision_detected (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_use_case_stale_revision_detected) ... ok
+test_use_case_student_role_denied (tests.unit.test_flr_feedback_ledger.TestFLRFeedbackLedgerUnit.test_use_case_student_role_denied) ... ok
+test_abstained_proposal_with_zero_evidence_accepted (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_abstained_proposal_with_zero_evidence_accepted)
+P0-02 / Workstream B: Abstained proposal (proposed_value=None) allows ... ok
+test_corrupt_lineage_criterion_rubric_mismatch_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_corrupt_lineage_criterion_rubric_mismatch_rejected) ... ok
+test_corrupt_lineage_run_rubric_mismatch_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_corrupt_lineage_run_rubric_mismatch_rejected) ... ok
+test_cross_tenant_command_rejected_immediately (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_cross_tenant_command_rejected_immediately) ... ok
+test_instructor_assigned_review_accept_success (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_instructor_assigned_review_accept_success) ... ok
+test_instructor_override_with_valid_score_and_reason (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_instructor_override_with_valid_score_and_reason) ... ok
+test_invalidated_evidence_blocks_review (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_invalidated_evidence_blocks_review)
+P0-03 / Workstream C: Evidence with status INVALIDATED fails closed. ... ok
+test_out_of_bounds_proposed_score_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_out_of_bounds_proposed_score_rejected) ... ok
+test_proposal_not_found_raises_404 (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_proposal_not_found_raises_404) ... ok
+test_review_preserves_authoritative_positive_input_revision (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_review_preserves_authoritative_positive_input_revision)
+Workstream D / P1-03: Authoritative positive integer input_revision is strictly preserved. ... ok
+test_review_rejects_missing_pipeline_input_revision (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_review_rejects_missing_pipeline_input_revision)
+Workstream D / P1-03: Missing pipeline_runs.input_revision fails closed. ... ok
+test_review_rejects_non_positive_pipeline_input_revision (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_review_rejects_non_positive_pipeline_input_revision)
+Workstream D / P1-03: input_revision <= 0 or bool fails closed. ... ok
+test_scored_proposal_with_zero_evidence_raises_ungrounded_error (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_scored_proposal_with_zero_evidence_raises_ungrounded_error)
+P0-02 / Workstream B: Scored proposal with zero authoritative evidence ... ok
+test_stale_evidence_blocks_review (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_stale_evidence_blocks_review)
+P0-03 / Workstream C: Evidence with status STALE fails closed. ... ok
+test_stale_expected_revision_triggers_concurrency_conflict (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_stale_expected_revision_triggers_concurrency_conflict) ... ok
+test_submission_lifecycle_failed_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_submission_lifecycle_failed_rejected) ... ok
+test_submission_lifecycle_processing_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_submission_lifecycle_processing_rejected) ... ok
+test_unassigned_instructor_denied_before_input_revision_lineage_check (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_unassigned_instructor_denied_before_input_revision_lineage_check)
+RUN02D / Workstream B: Authorization failure triggers BEFORE validating ... ok
+test_unassigned_instructor_denied_before_lifecycle_check (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_unassigned_instructor_denied_before_lifecycle_check)
+P1-01 / Workstream D: Authorization check occurs before revealing ... ok
+test_unauthorized_caller_cannot_observe_missing_input_revision (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_unauthorized_caller_cannot_observe_missing_input_revision)
+RUN02D / Workstream B: Unauthorized caller cannot observe missing input_revision. ... ok
+test_unauthorized_caller_cannot_observe_non_positive_input_revision (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_unauthorized_caller_cannot_observe_non_positive_input_revision)
+RUN02D / Workstream B: Unauthorized caller cannot observe negative or boolean ... ok
+test_unauthorized_student_role_rejected (tests.unit.test_flr_review_use_case.TestFLRReviewUseCase.test_unauthorized_student_role_rejected) ... ok
+test_accept_decision_preserves_proposed_value (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_accept_decision_preserves_proposed_value) ... ok
+test_evidence_type_anchor_invariants (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_evidence_type_anchor_invariants) ... ok
+test_evidence_typed_absence_accepted_without_fabricated_span (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_evidence_typed_absence_accepted_without_fabricated_span) ... ok
+test_invalid_evidence_interval_rejected (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_invalid_evidence_interval_rejected) ... ok
+test_override_decision_requires_reason_and_bounded_value (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_override_decision_requires_reason_and_bounded_value) ... ok
+test_proposal_references_fixed_rubric_revision (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_proposal_references_fixed_rubric_revision) ... ok
+test_reject_decision_requires_reason_and_null_value (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_reject_decision_requires_reason_and_null_value) ... ok
+test_rubric_criterion_bounds_validation (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_rubric_criterion_bounds_validation) ... ok
+test_rubric_criterion_invalid_min_max_or_weight (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_rubric_criterion_invalid_min_max_or_weight) ... ok
+test_rubric_revision_invalid_hash_or_revision (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_rubric_revision_invalid_hash_or_revision) ... ok
+test_rubric_revision_valid (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_rubric_revision_valid) ... ok
+test_score_proposal_abstention_with_null_value (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_score_proposal_abstention_with_null_value) ... ok
+test_score_proposal_with_value_and_confidence (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_score_proposal_with_value_and_confidence) ... ok
+test_stale_review_revision_rejected (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_stale_review_revision_rejected) ... ok
+test_valid_evidence_with_audio_span (tests.unit.test_flr_rubric_domain.TestFLRRubricDomain.test_valid_evidence_with_audio_span) ... ok
+test_algorithm_mismatch_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_algorithm_mismatch_rejected) ... ok
+test_algorithm_none_strictly_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_algorithm_none_strictly_rejected) ... ok
+test_astra_probe_alg_header_as_list_raises_authentication_error (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_astra_probe_alg_header_as_list_raises_authentication_error)
+Probe Astra: alg header provided as a list e.g. ["RS256"]. ... ok
+test_astra_probe_iss_claim_as_list_raises_authentication_error (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_astra_probe_iss_claim_as_list_raises_authentication_error)
+Probe Astra: iss claim provided as a list e.g. ["https://auth.seap.edu"]. ... ok
+test_audience_mismatch_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_audience_mismatch_rejected) ... ok
+test_bearer_prefix_stripped_cleanly (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_bearer_prefix_stripped_cleanly) ... ok
+test_conflicting_tenant_id_and_tid_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_conflicting_tenant_id_and_tid_rejected)
+When both tenant_id and tid are provided but conflict, must reject. ... ok
+test_deterministic_current_time_clock_injection_and_boundary (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_deterministic_current_time_clock_injection_and_boundary)
+Verify that passing current_time enforces deterministic clock verification ... ok
+test_deterministic_current_time_with_clock_leeway (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_deterministic_current_time_with_clock_leeway)
+Verify clock leeway deterministic boundary with injected clock. ... ok
+test_expired_token_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_expired_token_rejected) ... ok
+test_future_nbf_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_future_nbf_rejected) ... ok
+test_invalid_role_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_invalid_role_rejected) ... ok
+test_invalid_signature_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_invalid_signature_rejected) ... ok
+test_invalid_sub_claim_types_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_invalid_sub_claim_types_rejected)
+Reject non-string, list, dict, number, and blank sub claims. ... ok
+test_malformed_scopes_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_malformed_scopes_rejected)
+Reject non-string, integer, or invalid lists in scopes. ... ok
+test_malformed_tenant_uuid_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_malformed_tenant_uuid_rejected) ... ok
+test_malformed_user_id_claim_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_malformed_user_id_claim_rejected)
+If user_id / uid is present, it must be a valid UUID string (cannot be silently ignored). ... ok
+test_matching_tenant_id_and_tid_accepted (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_matching_tenant_id_and_tid_accepted)
+When both tenant_id and tid are provided and match, accept cleanly. ... ok
+test_missing_mandatory_claims (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_missing_mandatory_claims) ... ok
+test_numeric_date_boolean_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_numeric_date_boolean_rejected)
+RFC 7519 NumericDate: Python bool (subclass of int) must be strictly rejected ... ok
+test_numeric_date_nan_and_inf_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_numeric_date_nan_and_inf_rejected)
+RFC 7519 NumericDate: NaN and Infinity floats must be strictly rejected ... ok
+test_numeric_date_string_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_numeric_date_string_rejected)
+RFC 7519 NumericDate: String representations of timestamps must be rejected. ... ok
+test_untrusted_issuer_rejected (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_untrusted_issuer_rejected) ... ok
+test_valid_hs256_token_decodes_principal (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_valid_hs256_token_decodes_principal) ... ok
+test_valid_rs256_token_decodes_principal (tests.unit.test_g1_auth_jwt.TestJWTVerifier.test_valid_rs256_token_decodes_principal) ... ok
+test_invalid_audio_metadata_hash_length (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_audio_metadata_hash_length) ... ok
+test_invalid_audio_metadata_negative_size (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_audio_metadata_negative_size) ... ok
+test_invalid_event_envelope_uuid (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_event_envelope_uuid) ... ok
+test_invalid_stage_claim_fencing_token (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_stage_claim_fencing_token) ... ok
+test_invalid_word_span_confidence_range (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_word_span_confidence_range) ... ok
+test_invalid_word_span_empty_text (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_word_span_empty_text) ... ok
+test_invalid_word_span_exceeds_audio_bounds (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_word_span_exceeds_audio_bounds) ... ok
+test_invalid_word_span_inverted_timing (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_word_span_inverted_timing) ... ok
+test_invalid_word_span_negative_start (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_invalid_word_span_negative_start) ... ok
+test_stage_claim_boundary_duration_limits (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_boundary_duration_limits) ... ok
+test_stage_claim_exact_deadline_expiry (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_exact_deadline_expiry)
+Completion and renewal at exact deadline (now == lease_until) must be rejected. ... ok
+test_stage_claim_multiple_renewals_and_attempt_limit_1800s (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_multiple_renewals_and_attempt_limit_1800s)
+Attempt deadline is strictly enforced at 1800s total from attempt_started_at. ... ok
+test_stage_claim_naive_datetime_rejection_all_operations (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_naive_datetime_rejection_all_operations)
+Reject naive datetimes with InvariantViolationError across all inputs. ... ok
+test_stage_claim_renewal_cannot_shorten (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_renewal_cannot_shorten)
+Renewal cannot shorten or fail to extend the current lease_until. ... ok
+test_stage_claim_renewal_rules (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_renewal_rules) ... ok
+test_stage_claim_repro_renew_600s_initial_with_30s_at_590s (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_stage_claim_repro_renew_600s_initial_with_30s_at_590s)
+Bug repro: Initial lease 600s, renew 30s at t=590s. ... ok
+test_valid_audio_metadata (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_valid_audio_metadata) ... ok
+test_valid_event_envelope (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_valid_event_envelope) ... ok
+test_valid_stage_claim_and_expiry (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_valid_stage_claim_and_expiry) ... ok
+test_valid_word_span (tests.unit.test_g1_domain_state_machine.TestDomainEntitiesAndInvariants.test_valid_word_span) ... ok
+test_happy_stage_execution (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_happy_stage_execution) ... ok
+test_negative_stage_transition_pending_to_succeeded (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_negative_stage_transition_pending_to_succeeded) ... ok
+test_negative_stage_transition_succeeded_is_terminal (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_negative_stage_transition_succeeded_is_terminal) ... ok
+test_operator_replay_from_dead_lettered (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_operator_replay_from_dead_lettered) ... ok
+test_retry_wait_loop (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_retry_wait_loop) ... ok
+test_stage_execution_completion_expired_lease_rejected (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_stage_execution_completion_expired_lease_rejected) ... ok
+test_stage_execution_completion_missing_claim_fails_closed (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_stage_execution_completion_missing_claim_fails_closed) ... ok
+test_stage_execution_completion_missing_fencing_token_fails_closed (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_stage_execution_completion_missing_fencing_token_fails_closed) ... ok
+test_stage_execution_completion_stale_token_rejected (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_stage_execution_completion_stale_token_rejected) ... ok
+test_stage_execution_completion_with_claim_validation (tests.unit.test_g1_domain_state_machine.TestStageExecutionStateMachine.test_stage_execution_completion_with_claim_validation) ... ok
+test_correction_reopens_review (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_correction_reopens_review)
+FINALIZED -> IN_REVIEW ... ok
+test_happy_path_lifecycle (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_happy_path_lifecycle)
+UPLOADING -> VERIFYING -> VERIFIED -> PROCESSING -> READY_FOR_REVIEW -> IN_REVIEW -> FINALIZED -> ARCHIVED -> PURGE_PENDING -> PURGING -> PURGED ... ok
+test_initial_state_defaults_to_uploading (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_initial_state_defaults_to_uploading) ... ok
+test_legal_hold_from_purge_pending (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_legal_hold_from_purge_pending)
+PURGE_PENDING -> HOLD_ACTIVE -> PURGE_PENDING ... ok
+test_legal_hold_transitions (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_legal_hold_transitions)
+ARCHIVED -> HOLD_ACTIVE -> ARCHIVED ... ok
+test_manual_alignment_branch (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_manual_alignment_branch)
+PROCESSING -> NEEDS_MANUAL_ALIGNMENT -> READY_FOR_REVIEW ... ok
+test_negative_transition_processing_to_finalized (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_negative_transition_processing_to_finalized) ... ok
+test_negative_transition_purged_cannot_resurrect (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_negative_transition_purged_cannot_resurrect) ... ok
+test_negative_transition_uploading_to_finalized (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_negative_transition_uploading_to_finalized) ... ok
+test_negative_transition_uploading_to_processing (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_negative_transition_uploading_to_processing) ... ok
+test_negative_transition_verifying_to_in_review (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_negative_transition_verifying_to_in_review) ... ok
+test_pipeline_failure_and_retry (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_pipeline_failure_and_retry)
+PROCESSING -> FAILED -> PROCESSING ... ok
+test_purging_failure_returns_to_purge_pending_never_failed (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_purging_failure_returns_to_purge_pending_never_failed)
+PURGING -> PURGE_PENDING is allowed; PURGING -> FAILED or PROCESSING is strictly prohibited. ... ok
+test_upload_invalid_and_retry (tests.unit.test_g1_domain_state_machine.TestSubmissionStateMachine.test_upload_invalid_and_retry)
+VERIFYING -> UPLOAD_INVALID -> UPLOADING ... ok
+test_alembic_env_clean_transaction_boundary_and_verification (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_alembic_env_clean_transaction_boundary_and_verification)
+Behavioral test: ... ok
+test_all_ten_core_tables_defined (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_all_ten_core_tables_defined) ... ok
+test_amqp_connection_parameters_parsing (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_amqp_connection_parameters_parsing)
+Verify parse_amqp_connection_params generates discrete py-amqp 5.2.0 constructor arguments. ... ok
+test_audio_asset_source_composite_foreign_key (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_audio_asset_source_composite_foreign_key)
+Invariant: audio_assets.source_asset_id must enforce composite tenant FK with ON DELETE RESTRICT. ... ok
+test_audit_events_immutability_and_delete_restrict (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_audit_events_immutability_and_delete_restrict)
+Invariant: audit_events must use ON DELETE RESTRICT and never CASCADE. ... ok
+test_child_tables_unique_tenant_id_constraints (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_child_tables_unique_tenant_id_constraints)
+Invariant: All child tables must define UNIQUE (tenant_id, id). ... ok
+test_composite_foreign_keys_for_tenant_isolation (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_composite_foreign_keys_for_tenant_isolation)
+Invariant: Cross-table FKs MUST include tenant_id to prevent cross-tenant linkage. ... ok
+test_configparser_url_interpolation_safety (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_configparser_url_interpolation_safety)
+Behavioral test: ... ok
+test_database_role_permissions_defined (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_database_role_permissions_defined)
+Invariant: DB roles, seap_app_user, and audit immutability grants must be defined. ... ok
+test_dependency_lock_and_additions_documentation (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_dependency_lock_and_additions_documentation)
+Verify requirements.lock and resolution_additions.json document greenlet and uvloop ... ok
+test_harness_cleanup_failure_traceback_hygiene_and_zero_credential_leak (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_harness_cleanup_failure_traceback_hygiene_and_zero_credential_leak)
+Behavioral test (Finding P1): ... ok
+test_harness_cleanup_schema_pattern_safety (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_harness_cleanup_schema_pattern_safety)
+Safety test: ... ok
+test_harness_setup_and_cleanup_double_failure_reporting (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_harness_setup_and_cleanup_double_failure_reporting)
+Behavioral test (Finding P1 & P2): ... ok
+test_harness_setup_failure_triggers_cleanup_with_correct_schema (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_harness_setup_failure_triggers_cleanup_with_correct_schema)
+Behavioral test (Finding P2): ... ok
+test_harness_teardown_cleanup_failure_reports_runner_error (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_harness_teardown_cleanup_failure_reports_runner_error)
+Behavioral test (Finding P1 & P2): ... ok
+test_inbox_deduplication_unique_invariant (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_inbox_deduplication_unique_invariant)
+Invariant: inbox_events must enforce UNIQUE (tenant_id, consumer_name, event_id). ... ok
+test_integration_harness_isolated_schema_and_no_public_grant (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_integration_harness_isolated_schema_and_no_public_grant)
+Invariant: Integration test harness must NEVER drop public schema and NEVER grant ALL to public. ... ok
+test_performance_indexes_defined (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_performance_indexes_defined)
+Invariant: Indexes for stage claims and outbox dispatch must be defined. ... ok
+test_sql_and_alembic_files_exist (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_sql_and_alembic_files_exist) ... ok
+test_stage_execution_fencing_and_lease_columns (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_stage_execution_fencing_and_lease_columns)
+Invariant: stage_executions must contain fencing_token and lease_until. ... ok
+test_stage_execution_unique_invariant (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_stage_execution_unique_invariant)
+Invariant: Exactly one stage record per (tenant_id, run_id, stage_name, input_revision). ... ok
+test_student_identity_contract_and_index (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_student_identity_contract_and_index)
+Invariant: submissions must have student_identity_issuer and composite index. ... ok
+test_test_database_safety_guard_and_zero_credential_leak (tests.unit.test_g1_migration_schema.TestMigrationSchemaInvariants.test_test_database_safety_guard_and_zero_credential_leak)
+Verify assert_test_database_safe: ... ok
+test_identity_resolver_inactive_user_fails_closed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_inactive_user_fails_closed) ... ok
+test_identity_resolver_instructor_success (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_instructor_success) ... ok
+test_identity_resolver_missing_mapping_fails_closed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_missing_mapping_fails_closed) ... ok
+test_identity_resolver_role_mismatch_fails_closed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_role_mismatch_fails_closed) ... ok
+test_identity_resolver_student_passthrough (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_student_passthrough) ... ok
+test_identity_resolver_uid_claim_in_token_cannot_escalate_privilege (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_uid_claim_in_token_cannot_escalate_privilege)
+Token presenting a forged uid claim is overridden by trusted DB mapping. ... ok
+test_identity_resolver_wrong_tenant_fails_closed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_identity_resolver_wrong_tenant_fails_closed)
+When user mapping belongs to a different tenant, query returns None and fails closed. ... ok
+test_instructor_assigned_can_read_and_review (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_instructor_assigned_can_read_and_review) ... ok
+test_instructor_denied_cross_tenant_concealed_as_404 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_instructor_denied_cross_tenant_concealed_as_404) ... ok
+test_instructor_denied_upload_delete_manage_actions (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_instructor_denied_upload_delete_manage_actions) ... ok
+test_instructor_tenant_wide_scope_can_review_any_in_tenant (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_instructor_tenant_wide_scope_can_review_any_in_tenant) ... ok
+test_instructor_unassigned_denied_403 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_instructor_unassigned_denied_403) ... ok
+test_invalid_action_rejected (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_invalid_action_rejected) ... ok
+test_nested_same_tenant_reissues_set_local_if_transaction_reset (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_nested_same_tenant_reissues_set_local_if_transaction_reset)
+If a nested same-tenant scope detects that the prior transaction committed ... ok
+test_nested_same_tenant_replays_context_when_sqlalchemy_transaction_ended (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_nested_same_tenant_replays_context_when_sqlalchemy_transaction_ended)
+Astra P2 Finding: In SQLAlchemy, if transaction was committed inside outer scope, ... ok
+test_safe_error_summary_sqlstate_allowlist_and_injection_rejection (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_safe_error_summary_sqlstate_allowlist_and_injection_rejection)
+Astra P2 Finding: Verify _safe_error_summary validates SQLSTATE with strict allowlist ... ok
+test_student_denied_cross_tenant_submission_concealed_as_404 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_student_denied_cross_tenant_submission_concealed_as_404) ... ok
+test_student_denied_other_student_same_tenant_403 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_student_denied_other_student_same_tenant_403) ... ok
+test_student_denied_review_delete_manage_actions_403 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_student_denied_review_delete_manage_actions_403) ... ok
+test_student_owner_can_read_and_upload_own_submission (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_student_owner_can_read_and_upload_own_submission) ... ok
+test_submission_authorization_service_instructor_assigned_allowed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_submission_authorization_service_instructor_assigned_allowed)
+Instructor mapped via DB and explicitly assigned to submission is granted REVIEW access. ... ok
+test_submission_authorization_service_instructor_forged_uid_cannot_escalate (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_submission_authorization_service_instructor_forged_uid_cannot_escalate)
+Forged token uid claim cannot bypass reviewer assignment check. ... ok
+test_submission_authorization_service_instructor_unassigned_denied_403 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_submission_authorization_service_instructor_unassigned_denied_403)
+Instructor mapped via DB but NOT assigned to submission is denied with 403. ... ok
+test_submission_authorization_service_sets_tenant_context_before_identity_lookup (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_submission_authorization_service_sets_tenant_context_before_identity_lookup)
+Astra P1 Finding: Verify that SubmissionAuthorizationService establishes the database ... ok
+test_submission_authorization_service_tampered_untrusted_body (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_submission_authorization_service_tampered_untrusted_body)
+Untrusted body attempting to pass different tenant_id is rejected. ... ok
+test_tenant_admin_allowlist_read_review_manage_permitted (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_admin_allowlist_read_review_manage_permitted) ... ok
+test_tenant_admin_denied_cross_tenant_concealed_as_404 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_admin_denied_cross_tenant_concealed_as_404) ... ok
+test_tenant_admin_prohibited_actions_upload_delete_403 (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_admin_prohibited_actions_upload_delete_403)
+Astra finding P2: Admin must NOT have unconditional grant; UPLOAD and DELETE must be rejected with 403. ... ok
+test_tenant_context_aborted_transaction_does_not_mask_error (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_aborted_transaction_does_not_mask_error)
+Inner SQL exception is propagated cleanly and not masked by cleanup. ... ok
+test_tenant_context_autocommit_rejected (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_autocommit_rejected)
+Autocommit connections cannot use tenant_transaction_scope. ... ok
+test_tenant_context_cleanup_failure_invalidates_dbapi_and_zero_secret_leakage (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_cleanup_failure_invalidates_dbapi_and_zero_secret_leakage)
+Astra P2 Finding: If cleanup fails on DBAPI connection: ... ok
+test_tenant_context_cleanup_failure_invalidates_sqlalchemy_connection (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_cleanup_failure_invalidates_sqlalchemy_connection)
+Astra P2 Finding: When SQLAlchemy connection cleanup fails, connection.invalidate() must be invoked. ... ok
+test_tenant_context_cleanup_preserves_body_exception_when_cleanup_fails (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_cleanup_preserves_body_exception_when_cleanup_fails)
+If the body raises an exception, that original exception MUST be propagated cleanly, ... ok
+test_tenant_context_cleanup_purges_context_and_cause_for_zero_leak (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_cleanup_purges_context_and_cause_for_zero_leak)
+Astra P2 Finding: Verify that when cleanup fails, __context__ and __cause__ are completely ... ok
+test_tenant_context_connection_reuse_lifecycle (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_connection_reuse_lifecycle)
+Verify tenant_transaction_scope lifecycle across multiple sequential uses ... ok
+test_tenant_context_cross_tenant_nested_scope_rejected (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_cross_tenant_nested_scope_rejected)
+Nesting different tenant scopes is strictly prohibited. ... ok
+test_tenant_context_reentrant_same_tenant_allowed (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_tenant_context_reentrant_same_tenant_allowed)
+Re-entering scope with the exact same tenant ID is allowed. ... ok
+test_type_annotations_resolution_across_all_seap_modules (tests.unit.test_g1_resource_authorization.TestResourceAuthorization.test_type_annotations_resolution_across_all_seap_modules)
+Astra P1 Regression Test: Verify that typing.get_type_hints succeeds ... ok
+
+----------------------------------------------------------------------
+Ran 431 tests in 28.338s
+
+OK (skipped=68)
+
+================================================================================
