@@ -602,6 +602,98 @@ class TestFLRReviewUseCase(unittest.TestCase):
         # index 14 in insert_feedback_sql is input_revision
         self.assertEqual(feedback_insert_call[14], 42)
 
+    # -------------------------------------------------------------------------
+    # RUN02D Mandatory Tests - Authorization-First Security Invariant
+    # -------------------------------------------------------------------------
+    @patch("seap.application.use_cases.review_proposal.tenant_transaction_scope")
+    def test_unassigned_instructor_denied_before_input_revision_lineage_check(self, mock_scope):
+        """
+        RUN02D / Workstream B: Authorization failure triggers BEFORE validating
+        input_revision lineage. Unassigned instructor receives PermissionDeniedError,
+        not CorruptProposalLineageError, even when input_revision is invalid (0).
+        """
+        mock_scope.return_value.__enter__.return_value = None
+        mock_auth = MagicMock()
+        mock_auth._identity_resolver.resolve.return_value = self.instructor_principal
+        mock_auth.authorize_submission_access.side_effect = PermissionDeniedError(
+            "Instructor is not assigned to submission", action="REVIEW"
+        )
+
+        use_case = ReviewProposalUseCase(auth_service=mock_auth)
+        # Invalid input_revision = 0 in pipeline_runs
+        conn = self._create_mock_conn(input_revision=0)
+
+        cmd = SubmitReviewCommand(
+            tenant_id=self.tenant_a,
+            proposal_id=self.proposal_id,
+            principal=self.instructor_principal,
+            expected_revision=0,
+            action=ReviewAction.ACCEPT,
+        )
+
+        with self.assertRaises(PermissionDeniedError):
+            use_case.execute(conn, cmd)
+
+    @patch("seap.application.use_cases.review_proposal.tenant_transaction_scope")
+    def test_unauthorized_caller_cannot_observe_missing_input_revision(self, mock_scope):
+        """
+        RUN02D / Workstream B: Unauthorized caller cannot observe missing input_revision.
+        Receives PermissionDeniedError, not CorruptProposalLineageError.
+        """
+        mock_scope.return_value.__enter__.return_value = None
+        mock_auth = MagicMock()
+        mock_auth._identity_resolver.resolve.return_value = self.student_principal
+        mock_auth.authorize_submission_access.side_effect = PermissionDeniedError(
+            "Students are not permitted to perform action 'REVIEW'", action="REVIEW"
+        )
+
+        use_case = ReviewProposalUseCase(auth_service=mock_auth)
+        # Authoritative pipeline_runs.input_revision is None
+        conn = self._create_mock_conn(input_revision=None)
+
+        cmd = SubmitReviewCommand(
+            tenant_id=self.tenant_a,
+            proposal_id=self.proposal_id,
+            principal=self.student_principal,
+            expected_revision=0,
+            action=ReviewAction.ACCEPT,
+        )
+
+        with self.assertRaises(PermissionDeniedError):
+            use_case.execute(conn, cmd)
+
+    @patch("seap.application.use_cases.review_proposal.tenant_transaction_scope")
+    def test_unauthorized_caller_cannot_observe_non_positive_input_revision(self, mock_scope):
+        """
+        RUN02D / Workstream B: Unauthorized caller cannot observe negative or boolean
+        input_revision corruption. Receives PermissionDeniedError.
+        """
+        mock_scope.return_value.__enter__.return_value = None
+        mock_auth = MagicMock()
+        mock_auth._identity_resolver.resolve.return_value = self.instructor_principal
+        mock_auth.authorize_submission_access.side_effect = PermissionDeniedError(
+            "Instructor is not assigned to submission", action="REVIEW"
+        )
+
+        use_case = ReviewProposalUseCase(auth_service=mock_auth)
+
+        # Test negative integer
+        conn_neg = self._create_mock_conn(input_revision=-1)
+        cmd = SubmitReviewCommand(
+            tenant_id=self.tenant_a,
+            proposal_id=self.proposal_id,
+            principal=self.instructor_principal,
+            expected_revision=0,
+            action=ReviewAction.ACCEPT,
+        )
+        with self.assertRaises(PermissionDeniedError):
+            use_case.execute(conn_neg, cmd)
+
+        # Test boolean
+        conn_bool = self._create_mock_conn(input_revision=False)
+        with self.assertRaises(PermissionDeniedError):
+            use_case.execute(conn_bool, cmd)
+
 
 if __name__ == "__main__":
     unittest.main()

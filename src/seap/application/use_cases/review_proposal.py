@@ -127,6 +127,17 @@ class ReviewProposalUseCase:
             submission_status_str = str(proposal_row[15])
             proposal_rubric_id = str(proposal_row[4])
             run_config_hash = str(proposal_row[16])
+
+            # 3. AUTHORIZATION GATE FIRST (Workstream D, P1-01 / RUN02D Ordering Hardening)
+            # Authorize caller for REVIEW on submission BEFORE revealing lifecycle or lineage details
+            self._auth_service.authorize_submission_access(
+                connection=connection,
+                principal=resolved_principal,
+                submission_id=submission_id,
+                action=ResourceAction.REVIEW
+            )
+
+            # 4. Authoritative pipeline input revision validation (RUN02C / RUN02D - executed AFTER authorization)
             raw_input_revision = proposal_row[17] if len(proposal_row) > 17 else None
             if (
                 raw_input_revision is None
@@ -143,16 +154,7 @@ class ReviewProposalUseCase:
                 )
             run_input_revision = raw_input_revision
 
-            # 3. AUTHORIZATION GATE FIRST (Workstream D, P1-01)
-            # Authorize caller for REVIEW on submission BEFORE revealing lifecycle or lineage details
-            self._auth_service.authorize_submission_access(
-                connection=connection,
-                principal=resolved_principal,
-                submission_id=submission_id,
-                action=ResourceAction.REVIEW
-            )
-
-            # 4. Submission lifecycle validation (P1-04 - executed AFTER authorization)
+            # 5. Submission lifecycle validation (P1-04 - executed AFTER authorization)
             allowed_review_states = {"READY_FOR_REVIEW", "IN_REVIEW"}
             if submission_status_str not in allowed_review_states:
                 raise InvalidSubmissionStateError(
@@ -161,7 +163,7 @@ class ReviewProposalUseCase:
                     allowed_states=sorted(list(allowed_review_states))
                 )
 
-            # 5. Pipeline run to proposal rubric revision alignment (P0-01, P0-02)
+            # 6. Pipeline run to proposal rubric revision alignment (P0-01, P0-02)
             if not run_rubric_revision_id or run_rubric_revision_id != proposal_rubric_id:
                 raise CorruptProposalLineageError(
                     proposal_id=str(proposal_row[0]),
@@ -171,7 +173,7 @@ class ReviewProposalUseCase:
                     )
                 )
 
-            # 6. Authoritative Relational Evidence Query (Workstream A, P0-01)
+            # 7. Authoritative Relational Evidence Query (Workstream A, P0-01)
             # Score proposal evidence is loaded exclusively from score_proposal_evidence JOIN evidence.
             # The score_proposals.evidence_ids JSON column is treated as derived serialization metadata
             # and is ignored in all correctness decisions.
@@ -325,7 +327,7 @@ class ReviewProposalUseCase:
             # Validate decision against domain proposal & criterion
             review_decision.validate_against_context(domain_proposal, domain_criterion)
 
-            # 7. Atomic Write: Insert review_decision, audit_event, outbox_event
+            # 8. Atomic Write: Insert review_decision, audit_event, outbox_event
             try:
                 with connection.cursor() as cur:
                     # Insert ReviewDecision
