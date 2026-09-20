@@ -5,6 +5,7 @@
 **Assigned Reviewer:** Astra (Auditor Agent) & Human Lead  
 **Execution Context:** `G:\NCKH_SEAP`  
 **Review Delivery Mirror:** `G:\SEAP-review\ANTI_FLR_RUN02C_20260920.md`  
+**Git Checkpoint:** `f14a7f334619d818c01ccd4aedc4b59c9a472d72` (branch: `master`)  
 **Baseline Run:** `FLR-RUN02B` (`005_flr_run02b_integrity_fixes`)  
 **Target Migration Head:** `006_flr_run02c_provenance_hardening`  
 **Test Suite Discovery Status:** `exit_code = 0` | `378 total` | `377 passed` | `1 skipped` | `0 failed` | `0 errors`  
@@ -219,6 +220,23 @@ We explicitly certify that:
 | `tools/record_flr_run02c_evidence.py` | **NEW** | Evidence recorder script for RUN02C | `8C48AEFB0C14DD7934C1F4A9D83D4D8DC63B3BA96AD62834C2D17CB140AA27FB` |
 | `tests/evidence/flr_run02c_test_execution_record.json` | **NEW** | Empirical test execution record JSON | `3361FE5755F74F95BDD13F1C110D5D740DD1E53D6CA8D11B3A066CEC43AF0049` |
 | `tests/evidence/flr_run02c_test_execution_record.txt` | **NEW** | Empirical test execution record TXT | `0D28A32DC5AB9E9BF247B9F4B7CD6249E81583B04A710A601720BD1BF0E64ED9` |
+
+---
+
+## 10.1 Reproducible Git Checkpoint & Commit Record (P2-02)
+
+In accordance with finding **P2-02**, the entire FLR codebase, forward migrations, test suites, and empirical test evidence have been committed into the project repository:
+
+- **Git Branch:** `master`
+- **Upstream:** `origin/master`
+- **Closure Commit SHA:** `f14a7f334619d818c01ccd4aedc4b59c9a472d72`
+- **Commit Subject:** `feat(flr): complete FLR-RUN02C provenance hardening and closure`
+- **Pre-Commit Verification:** Full discovery test suite was executed against the exact pre-commit working tree:
+  - Total Tests: 378 (377 passed, 1 skipped, 0 failed, 0 errors)
+  - Exit code: `0`
+  - Execution time: 51.528s
+- **Hash Integrity Guarantee:** All 12 modified/created source, migration, test, and evidence files recorded in Table 10 match the committed tree with 100% cryptographic SHA-256 bitwise parity.
+- **Working Tree State:** Clean (`git status` reports nothing to commit, working tree clean).
 
 ---
 
