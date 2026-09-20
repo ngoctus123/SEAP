@@ -371,6 +371,11 @@ class AudioVerifyStore:
         # 1. Write run.json
         run_path.write_text(json.dumps(run_data, indent=2, ensure_ascii=False), encoding="utf-8")
 
+        # 1b. Write audio.wav if provided
+        audio_file = phase_dir / "audio.wav"
+        if not audio_file.exists() and audio_bytes:
+            audio_file.write_bytes(audio_bytes)
+
         # 2. Write provider_raw_sanitized.json
         sanitized_raw = sanitize_provider_response(raw_provider_resp)
         raw_path = phase_dir / "provider_raw_sanitized.json"
@@ -635,3 +640,109 @@ class AudioVerifyStore:
         comp_file.write_text(json.dumps(comparison, indent=2, ensure_ascii=False), encoding="utf-8")
 
         return comparison
+
+    def get_case_data(self, case_id: str) -> Dict[str, Any]:
+        """Load complete case bundle with manifest, runs, human reviews, and comparison."""
+        case_dir = self.get_case_dir(case_id)
+        if not case_dir.exists():
+            raise FileNotFoundError(f"Case directory not found: {case_dir}")
+
+        manifest_file = case_dir / "case_manifest.json"
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8")) if manifest_file.exists() else {}
+
+        # Discover all phases (before, after, retakes)
+        phases_data = {}
+        for p_dir in case_dir.iterdir():
+            if p_dir.is_dir() and (p_dir.name.startswith("before") or p_dir.name.startswith("after")):
+                phase_name = p_dir.name.upper()
+                run_file = p_dir / "run.json"
+                norm_file = p_dir / "normalized_asr.json"
+                cvd_file = p_dir / "cvd_result.json"
+
+                # Human verbatims and revisions
+                verbatims = []
+                hv_files = sorted(p_dir.glob("human_verbatim*.json"))
+                for hvf in hv_files:
+                    try:
+                        verbatims.append(json.loads(hvf.read_text(encoding="utf-8")))
+                    except Exception:
+                        pass
+
+                phases_data[phase_name] = {
+                    "phase": phase_name,
+                    "run": json.loads(run_file.read_text(encoding="utf-8")) if run_file.exists() else None,
+                    "normalized_asr": json.loads(norm_file.read_text(encoding="utf-8")) if norm_file.exists() else None,
+                    "cvd_result": json.loads(cvd_file.read_text(encoding="utf-8")) if cvd_file.exists() else None,
+                    "human_verbatims": verbatims,
+                    "latest_human_verbatim": verbatims[-1] if verbatims else None,
+                }
+
+        # Feedback and revisions
+        feedback_dir = case_dir / "feedback"
+        feedbacks = []
+        if feedback_dir.exists():
+            fb_files = sorted(feedback_dir.glob("reviewer_assessment*.json"))
+            for fbf in fb_files:
+                try:
+                    feedbacks.append(json.loads(fbf.read_text(encoding="utf-8")))
+                except Exception:
+                    pass
+
+        # Comparison
+        comp_file = case_dir / "comparison" / "before_after_comparison.json"
+        comparison = json.loads(comp_file.read_text(encoding="utf-8")) if comp_file.exists() else None
+
+        # Determine workflow status
+        has_before_run = "BEFORE" in phases_data and phases_data["BEFORE"]["run"] is not None
+        has_before_human = "BEFORE" in phases_data and bool(phases_data["BEFORE"]["human_verbatims"])
+        has_feedback = bool(feedbacks)
+        has_after_run = "AFTER" in phases_data and phases_data["AFTER"]["run"] is not None
+        has_after_human = "AFTER" in phases_data and bool(phases_data["AFTER"]["human_verbatims"])
+
+        if comparison is not None:
+            workflow_status = "COMPARISON READY"
+        elif has_after_run and has_after_human:
+            workflow_status = "COMPARISON READY"
+        elif has_after_run:
+            workflow_status = "AFTER ASR COMPLETE"
+        elif has_feedback:
+            workflow_status = "AFTER REQUIRED"
+        elif has_before_human:
+            workflow_status = "HUMAN REVIEW COMPLETE"
+        elif has_before_run:
+            workflow_status = "HUMAN REVIEW REQUIRED"
+        else:
+            workflow_status = "NOT STARTED"
+
+        return {
+            "case_id": case_dir.name,
+            "workflow_status": workflow_status,
+            "manifest": manifest,
+            "phases": phases_data,
+            "feedbacks": feedbacks,
+            "latest_feedback": feedbacks[-1] if feedbacks else None,
+            "comparison": comparison,
+        }
+
+    def list_cases(self) -> List[Dict[str, Any]]:
+        """List all cases in store with summary status."""
+        cases = []
+        if not self.root_dir.exists():
+            return []
+        for c_dir in sorted(self.root_dir.iterdir()):
+            if c_dir.is_dir() and (c_dir.name.startswith("CASE-") or (c_dir / "case_manifest.json").exists()):
+                try:
+                    case_data = self.get_case_data(c_dir.name)
+                    cases.append({
+                        "case_id": case_data["case_id"],
+                        "workflow_status": case_data["workflow_status"],
+                        "intended_script": case_data["manifest"].get("intended_script", ""),
+                        "created_at_utc": case_data["manifest"].get("created_at_utc", ""),
+                        "speaker_group_id": case_data["manifest"].get("speaker_group_id", "PILOT-A"),
+                        "has_before": "BEFORE" in case_data["phases"],
+                        "has_after": "AFTER" in case_data["phases"],
+                        "has_comparison": case_data["comparison"] is not None,
+                    })
+                except Exception:
+                    pass
+        return cases

@@ -10,6 +10,7 @@ import urllib.request
 import mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
+from typing import Optional, Dict, Any, List
 
 if sys.platform.startswith("win"):
     try:
@@ -31,6 +32,9 @@ from seap.voice.quality import analyze_audio_bytes, analyze_audio_file
 from seap.voice.contracts import LiveASRAuthorization
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.provider_budget import ProviderCallBudget
+from seap.voice.audio_verify_store import AudioVerifyStore, DEFAULT_VERIFY00_DIR, VALID_CLASSIFICATIONS
+
+_verify_store = AudioVerifyStore()
 
 
 def validate_demo_bind_host(host: str) -> str:
@@ -149,6 +153,14 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.serve_file(file_path, "text/html; charset=utf-8")
         elif path == "/api/status":
             self.handle_status()
+        elif path == "/api/verify00/cases":
+            self.handle_verify00_list_cases()
+        elif re.match(r"^/api/verify00/cases/([^/]+)/phases/([^/]+)/audio$", path):
+            m = re.match(r"^/api/verify00/cases/([^/]+)/phases/([^/]+)/audio$", path)
+            self.handle_verify00_serve_audio(m.group(1), m.group(2))
+        elif path.startswith("/api/verify00/cases/"):
+            case_id = path.replace("/api/verify00/cases/", "").strip().strip("/")
+            self.handle_verify00_get_case(case_id)
         elif path.startswith("/static/"):
             rel_path = path.replace("/static/", "")
             file_path = os.path.join(STATIC_DIR, rel_path)
@@ -192,6 +204,20 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.handle_transcribe()
         elif parsed.path == "/api/fixture/load":
             self.handle_fixture_load()
+        elif parsed.path == "/api/verify00/cases":
+            self.handle_verify00_create_case()
+        elif re.match(r"^/api/verify00/cases/([^/]+)/phases/([^/]+)$", parsed.path):
+            m = re.match(r"^/api/verify00/cases/([^/]+)/phases/([^/]+)$", parsed.path)
+            self.handle_verify00_phase(m.group(1), m.group(2))
+        elif re.match(r"^/api/verify00/cases/([^/]+)/human-verbatim$", parsed.path):
+            m = re.match(r"^/api/verify00/cases/([^/]+)/human-verbatim$", parsed.path)
+            self.handle_verify00_human_verbatim(m.group(1))
+        elif re.match(r"^/api/verify00/cases/([^/]+)/feedback$", parsed.path):
+            m = re.match(r"^/api/verify00/cases/([^/]+)/feedback$", parsed.path)
+            self.handle_verify00_feedback(m.group(1))
+        elif re.match(r"^/api/verify00/cases/([^/]+)/comparison$", parsed.path):
+            m = re.match(r"^/api/verify00/cases/([^/]+)/comparison$", parsed.path)
+            self.handle_verify00_comparison(m.group(1))
         else:
             self.send_error(404, "Endpoint not found")
 
@@ -499,6 +525,362 @@ class SEAPHandler(BaseHTTPRequestHandler):
         else:
             self.send_json({"error": "Expected multipart/form-data"}, 400)
 
+
+    def _read_json_body(self) -> Optional[dict]:
+        content_length = int(self.headers.get("Content-Length", 0))
+        if content_length == 0:
+            return None
+        body = self.rfile.read(content_length)
+        try:
+            return json.loads(body.decode("utf-8"))
+        except Exception:
+            return None
+
+    def handle_verify00_serve_audio(self, case_id: str, phase: str):
+        try:
+            case_dir = _verify_store.get_case_dir(case_id)
+            phase_dir = case_dir / phase.strip().lower()
+            audio_path = phase_dir / "audio.wav"
+            if not audio_path.exists():
+                self.send_error(404, "Audio file not found for this phase")
+                return
+            self.serve_file(str(audio_path), "audio/wav")
+        except Exception as e:
+            self.send_error(500, f"Error serving audio: {e}")
+
+    def handle_verify00_list_cases(self):
+        cases = _verify_store.list_cases()
+        self.send_json({"success": True, "cases": cases}, 200)
+
+    def handle_verify00_get_case(self, case_id: str):
+        try:
+            data = _verify_store.get_case_data(case_id)
+            self.send_json({"success": True, "case": data}, 200)
+        except FileNotFoundError:
+            self.send_json({"error": f"Case '{case_id}' not found", "code": "CASE_NOT_FOUND"}, 404)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
+
+    def handle_verify00_create_case(self):
+        body = self._read_json_body()
+        if not body:
+            self.send_json({"error": "Invalid or empty JSON body", "code": "INVALID_BODY"}, 400)
+            return
+        case_id = body.get("case_id", "").strip()
+        intended_script = body.get("intended_script", "").strip()
+        if not case_id or not intended_script:
+            self.send_json({"error": "case_id and intended_script are required", "code": "MISSING_FIELDS"}, 400)
+            return
+        target_spans = body.get("target_spans", [])
+        speaker_group_id = body.get("speaker_group_id", "PILOT-A")
+        notes = body.get("notes", "")
+        try:
+            _verify_store.init_case(
+                case_id=case_id,
+                intended_script=intended_script,
+                target_spans=target_spans,
+                speaker_group_id=speaker_group_id,
+                notes=notes
+            )
+            case_data = _verify_store.get_case_data(case_id)
+            self.send_json({"success": True, "status": "created", "case_id": case_id, "case": case_data}, 201)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "CREATE_FAILED"}, 500)
+
+    def handle_verify00_phase(self, case_id: str, phase: str):
+        content_type = self.headers.get("Content-Type", "")
+        content_length = int(self.headers.get("Content-Length", 0))
+
+        audio_bytes = None
+        filename = "audio.wav"
+        simulate = False
+        use_fixture = False
+        mock_text = ""
+        client_cloud_consent = False
+
+        if "multipart/form-data" in content_type and content_length > 0:
+            boundary_match = re.search(r"boundary=([^;]+)", content_type)
+            if not boundary_match:
+                self.send_json({"error": "Invalid multipart boundary"}, 400)
+                return
+            boundary = boundary_match.group(1).strip()
+            body = self.rfile.read(content_length)
+            parts = body.split(f"--{boundary}".encode("utf-8"))
+
+            for p in parts:
+                if b'name="file"' in p or b'name="audio"' in p or b'name="audio_file"' in p:
+                    fn_match = re.search(r'filename="([^"]+)"', p.decode("utf-8", errors="ignore"))
+                    if fn_match:
+                        filename = fn_match.group(1)
+                    header_end = p.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        c = p[header_end + 4:]
+                        if c.endswith(b"\r\n"):
+                            c = c[:-2]
+                        audio_bytes = c
+                elif b'name="simulate"' in p:
+                    header_end = p.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                        simulate = val in ("true", "1", "yes")
+                elif b'name="use_fixture"' in p or b'name="is_fixture"' in p:
+                    header_end = p.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                        use_fixture = val in ("true", "1", "yes")
+                elif b'name="cloud_asr_consent"' in p or b'name="consent_live_cloud"' in p:
+                    header_end = p.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                        client_cloud_consent = val in ("true", "1", "yes")
+                elif b'name="mock_text"' in p:
+                    header_end = p.find(b"\r\n\r\n")
+                    if header_end != -1:
+                        mock_text = p[header_end + 4:].decode("utf-8", errors="ignore").strip()
+        elif "application/json" in content_type and content_length > 0:
+            body = self._read_json_body()
+            if body:
+                use_fixture = bool(body.get("use_fixture", False) or body.get("is_fixture", False))
+                client_cloud_consent = bool(body.get("cloud_asr_consent", False) or body.get("consent_live_cloud", False))
+                simulate = bool(body.get("simulate", False)) or (use_fixture and not client_cloud_consent)
+                mock_text = body.get("mock_text", "")
+                if "audio_base64" in body:
+                    import base64
+                    try:
+                        audio_bytes = base64.b64decode(body["audio_base64"])
+                    except Exception:
+                        pass
+
+        if use_fixture and not client_cloud_consent:
+            simulate = True
+
+        if use_fixture or (not audio_bytes and simulate):
+            if os.path.exists(FIXTURE_PATH):
+                with open(FIXTURE_PATH, "rb") as f:
+                    audio_bytes = f.read()
+                filename = "seap_intro_fixture.wav"
+            else:
+                import io, wave, math, struct
+                samples = [int(10000 * math.sin(2 * math.pi * 440 * i / 16000)) for i in range(16000)]
+                buf = io.BytesIO()
+                with wave.open(buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+                audio_bytes = buf.getvalue()
+                filename = "seap_intro_fixture.wav"
+
+        if not audio_bytes or len(audio_bytes) < 12:
+            self.send_json({"error": "No valid audio data received (fewer than 12 bytes)", "code": "NO_AUDIO_DATA"}, 400)
+            return
+
+        canon_res = canonicalize_audio(audio_bytes, filename=filename)
+        if not canon_res.success:
+            self.send_json({"error": f"Audio canonicalization failed: {canon_res.error_message}", "code": "CANONICALIZATION_FAILED"}, 422)
+            return
+
+        qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
+
+        round_trip_ms = 0
+        if not simulate:
+            if not client_cloud_consent:
+                self.send_json({"error": "Live cloud ASR requires explicit user consent (cloud_asr_consent=true)", "code": "EXPLICIT_CONSENT_REQUIRED", "adapter_calls": 0}, 403)
+                return
+            if os.environ.get("SEAP_ENABLE_LIVE_ASR", "false").lower() != "true":
+                self.send_json({"error": "Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false)", "code": "SERVER_POLICY_DISABLED", "adapter_calls": 0}, 403)
+                return
+            api_key = os.environ.get("GROQ_API_KEY", "").strip()
+            if not api_key:
+                self.send_json({"error": "GROQ_API_KEY not configured on server", "code": "GROQ_API_KEY_MISSING"}, 400)
+                return
+            if not reserve_server_budget():
+                self.send_json({"error": "Live ASR attempt budget exhausted (0 remaining)", "code": "BUDGET_EXHAUSTED"}, 429)
+                return
+
+            auth = LiveASRAuthorization(
+                cloud_asr_consent=True,
+                server_policy_enabled=True,
+                budget_reserved=True,
+                user_agent="SEAP-PairedAudioEvidence/1.0"
+            )
+            try:
+                res_json, round_trip_ms = make_groq_request(
+                    canon_res.canonical_bytes,
+                    filename=filename,
+                    api_key=api_key,
+                    live_authorized=True,
+                    authorization=auth
+                )
+            except GroqASRError as ge:
+                self.send_json({"error": f"Groq API error: {ge.message}", "code": "PROVIDER_ERROR"}, 502)
+                return
+            model_name = "openai/whisper-large-v3-turbo"
+            provider_name = "Groq Cloud LPU (Whisper Large-v3-Turbo)"
+        else:
+            res_json, round_trip_ms = generate_demo_mock(filename)
+            if mock_text:
+                res_json["text"] = mock_text.strip()
+                res_json["segments"] = [{"id": 0, "start": 0.0, "end": res_json.get("duration", 5.0), "text": mock_text.strip()}]
+            model_name = "openai/whisper-large-v3-turbo (simulation)"
+            provider_name = "SEAP Simulation Fixture"
+
+        try:
+            run_data = _verify_store.store_phase_run(
+                case_id=case_id,
+                phase=phase,
+                audio_bytes=audio_bytes,
+                raw_provider_resp=res_json,
+                qa_report=qa_report,
+                provenance=canon_res.provenance,
+                provider_round_trip_ms=round_trip_ms,
+                model=model_name,
+                provider=provider_name,
+                filename=filename,
+                canonical_audio_bytes=canon_res.canonical_bytes
+            )
+            run_data["is_simulated"] = simulate
+            case_data = _verify_store.get_case_data(case_id)
+            self.send_json({"success": True, "is_simulated": simulate, "run": run_data, "case": case_data}, 200)
+        except FileExistsError as fee:
+            self.send_json({"error": str(fee), "code": "PHASE_ALREADY_EXISTS"}, 409)
+        except FileNotFoundError as fnf:
+            self.send_json({"error": str(fnf), "code": "CASE_NOT_FOUND"}, 404)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "STORE_ERROR"}, 500)
+
+    def handle_verify00_human_verbatim(self, case_id: str):
+        body = self._read_json_body()
+        if not body:
+            self.send_json({"error": "Invalid or empty JSON body", "code": "INVALID_BODY"}, 400)
+            return
+        phase = body.get("phase", "BEFORE")
+        transcript = (body.get("transcript") or body.get("verbatim_text") or "").strip()
+        reviewer_alias = body.get("reviewer_alias", "").strip() or "Reviewer 1"
+        uncertain_spans = body.get("uncertain_spans", [])
+        unresolved_notes = list(body.get("unresolved_notes", []))
+        revision = body.get("revision") if body.get("revision") is not None else body.get("expected_revision")
+        notes = body.get("notes", "")
+
+        if not transcript:
+            self.send_json({"error": "transcript is required", "code": "MISSING_TRANSCRIPT"}, 400)
+            return
+
+        normalized_spans = []
+        for s in uncertain_spans:
+            if isinstance(s, dict):
+                norm_s = dict(s)
+                if "status" not in norm_s:
+                    norm_s["status"] = "UNCERTAIN"
+                if "human_note" not in norm_s:
+                    norm_s["human_note"] = norm_s.get("reason") or norm_s.get("span_text") or "UNCERTAIN"
+                start = norm_s.get("start_sec")
+                end = norm_s.get("end_sec")
+                if start is not None and end is not None:
+                    try:
+                        norm_s["start_sec"] = float(start)
+                        norm_s["end_sec"] = float(end)
+                        normalized_spans.append(norm_s)
+                    except (ValueError, TypeError):
+                        unresolved_notes.append({"note": f"{norm_s.get('span_text', '')} ({norm_s['human_note']})", "source": "HUMAN_OBSERVATION"})
+                else:
+                    unresolved_notes.append({"note": f"{norm_s.get('span_text', '')} ({norm_s['human_note']})", "source": "HUMAN_OBSERVATION"})
+
+        try:
+            verbatim_data = _verify_store.store_human_verbatim(
+                case_id=case_id,
+                phase=phase,
+                transcript=transcript,
+                reviewer_alias=reviewer_alias,
+                uncertain_spans=normalized_spans,
+                unresolved_notes=unresolved_notes,
+                revision=revision,
+                notes=notes
+            )
+            case_data = _verify_store.get_case_data(case_id)
+            self.send_json({
+                "success": True,
+                "revision": verbatim_data.get("revision", 1),
+                "human_verbatim": verbatim_data,
+                "case": case_data
+            }, 200)
+        except FileExistsError as fee:
+            self.send_json({
+                "error": str(fee),
+                "detail": f"Revision conflict: {fee}",
+                "code": "REVISION_ALREADY_EXISTS"
+            }, 409)
+        except (ValueError, TypeError) as ve:
+            self.send_json({"error": str(ve), "code": "VALIDATION_ERROR"}, 400)
+        except FileNotFoundError as fnf:
+            self.send_json({"error": str(fnf), "code": "CASE_NOT_FOUND"}, 404)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
+
+    def handle_verify00_feedback(self, case_id: str):
+        body = self._read_json_body()
+        if not body:
+            self.send_json({"error": "Invalid or empty JSON body", "code": "INVALID_BODY"}, 400)
+            return
+        reviewer_alias = body.get("reviewer_alias", "").strip() or "Reviewer 1"
+        classification = body.get("classification", "").strip().upper()
+        feedback_to_speaker = body.get("feedback_to_speaker", "").strip()
+        disputed_spans = body.get("disputed_spans", [])
+        revision = body.get("revision") if body.get("revision") is not None else body.get("expected_revision")
+        notes = body.get("notes", "")
+
+        if not classification:
+            self.send_json({"error": "classification is required", "code": "MISSING_CLASSIFICATION"}, 400)
+            return
+        if classification not in VALID_CLASSIFICATIONS:
+            self.send_json({"error": f"Invalid classification '{classification}'. Must be one of {sorted(VALID_CLASSIFICATIONS)}", "code": "INVALID_CLASSIFICATION"}, 400)
+            return
+
+        try:
+            fb_data = _verify_store.store_reviewer_feedback(
+                case_id=case_id,
+                reviewer_alias=reviewer_alias,
+                classification=classification,
+                feedback_to_speaker=feedback_to_speaker,
+                disputed_spans=disputed_spans,
+                revision=revision,
+                notes=notes
+            )
+            case_data = _verify_store.get_case_data(case_id)
+            self.send_json({
+                "success": True,
+                "revision": fb_data.get("revision", 1),
+                "feedback": fb_data,
+                "case": case_data
+            }, 200)
+        except FileExistsError as fee:
+            self.send_json({
+                "error": str(fee),
+                "detail": f"Revision conflict: {fee}",
+                "code": "REVISION_ALREADY_EXISTS"
+            }, 409)
+        except FileNotFoundError as fnf:
+            self.send_json({"error": str(fnf), "code": "CASE_NOT_FOUND"}, 404)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
+
+    def handle_verify00_comparison(self, case_id: str):
+        try:
+            comp_data = _verify_store.build_comparison(case_id=case_id)
+            case_data = _verify_store.get_case_data(case_id)
+            self.send_json({
+                "success": True,
+                "before_run_id": comp_data.get("before_run_id"),
+                "after_run_id": comp_data.get("after_run_id"),
+                "paired_status": comp_data.get("paired_status", "COMPLETED"),
+                "target_spans_table": comp_data.get("target_spans_table", []),
+                "comparison": comp_data,
+                "case": case_data
+            }, 200)
+        except FileNotFoundError as fnf:
+            self.send_json({"error": str(fnf), "code": "COMPARISON_PREREQUISITES_MISSING"}, 400)
+        except Exception as e:
+            self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
 
     def serve_file(self, path, content_type):
         if not os.path.exists(path):

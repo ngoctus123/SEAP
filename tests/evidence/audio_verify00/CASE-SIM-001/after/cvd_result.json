@@ -1,0 +1,11 @@
+{
+  "utterance_id": "RUN-CASE-SIM-001-AFTER-1789917590",
+  "pipeline_status": "COMPLETED",
+  "is_shadow": true,
+  "baseline_transcript": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "resolved_transcript": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "spans_evaluated": 0,
+  "decisions": [],
+  "advisory_only": true,
+  "automatic_replacement_blocked": true
+}

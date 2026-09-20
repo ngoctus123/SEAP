@@ -1,0 +1,103 @@
+{
+  "case_id": "CASE-SIM-001",
+  "generated_at_utc": "2026-09-20T15:19:50.667740+00:00",
+  "before_run_id": "RUN-CASE-SIM-001-BEFORE-1789917590",
+  "after_run_id": "RUN-CASE-SIM-001-AFTER-1789917590",
+  "intended_script": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "before_human_verbatim": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+  "before_asr": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+  "before_classification": "SPEAKER_ERROR",
+  "before_uncertain_spans": [
+    {
+      "status": "UNCERTAIN",
+      "start_sec": 4.1,
+      "end_sec": 4.9,
+      "human_note": "Người nói bị líu lưỡi giữa âm 'nói' và 'lói', nghe kỹ lại ở 4.5s."
+    }
+  ],
+  "after_human_verbatim": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "after_asr": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "after_classification": "PENDING_VERDICT",
+  "after_uncertain_spans": [],
+  "before_asr_vs_human_diff": [
+    "  Kính",
+    "  chào",
+    "  hội",
+    "  đồng",
+    "  khoa",
+    "  học.",
+    "  Hôm",
+    "  nay",
+    "  tôi",
+    "  xin",
+    "  báo",
+    "  cáo",
+    "  tiến",
+    "  độ",
+    "  nghiên",
+    "  kíu",
+    "  nền",
+    "  tảng",
+    "  đánh",
+    "  giá",
+    "  bài",
+    "  lói",
+    "  tự",
+    "  động",
+    "  SEAP."
+  ],
+  "after_asr_vs_human_diff": [
+    "  Kính",
+    "  chào",
+    "  hội",
+    "  đồng",
+    "  khoa",
+    "  học.",
+    "  Hôm",
+    "  nay",
+    "  tôi",
+    "  xin",
+    "  báo",
+    "  cáo",
+    "  tiến",
+    "  độ",
+    "  nghiên",
+    "  cứu",
+    "  nền",
+    "  tảng",
+    "  đánh",
+    "  giá",
+    "  bài",
+    "  nói",
+    "  tự",
+    "  động",
+    "  SEAP."
+  ],
+  "target_span_outcomes": [
+    {
+      "target_span": "hội đồng khoa học",
+      "before_in_human": true,
+      "before_in_asr": true,
+      "after_in_human": true,
+      "after_in_asr": true,
+      "improved_in_after": false
+    },
+    {
+      "target_span": "nghiên cứu",
+      "before_in_human": false,
+      "before_in_asr": false,
+      "after_in_human": true,
+      "after_in_asr": true,
+      "improved_in_after": true
+    },
+    {
+      "target_span": "bài nói tự động SEAP",
+      "before_in_human": false,
+      "before_in_asr": false,
+      "after_in_human": true,
+      "after_in_asr": true,
+      "improved_in_after": true
+    }
+  ],
+  "notes": "Người nói đã tiếp thu phản hồi: sửa hoàn toàn lỗi 'nghiên kíu' -> 'nghiên cứu' và 'bài lói' -> 'bài nói'."
+}

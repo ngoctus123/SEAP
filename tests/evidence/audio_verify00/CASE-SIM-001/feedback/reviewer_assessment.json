@@ -1,0 +1,21 @@
+{
+  "case_id": "CASE-SIM-001",
+  "revision": 1,
+  "reviewer_id_or_alias": "LeNgocTu-Lead",
+  "reviewed_at_utc": "2026-09-20T15:19:50.482742+00:00",
+  "overall_classification": "SPEAKER_ERROR",
+  "feedback_to_speaker": "Phát âm chuẩn từ 'nghiên cứu' (tránh phát âm bẹt thành 'nghiên kíu'). Đặc biệt lưu ý phát âm chuẩn âm đầu N trong 'bài nói', tránh lẫn lộn thành L ('bài lói').",
+  "disputed_spans": [
+    {
+      "span": "nghiên kíu",
+      "intended": "nghiên cứu",
+      "category": "pronunciation_vowel"
+    },
+    {
+      "span": "bài lói",
+      "intended": "bài nói",
+      "category": "consonant_l_n"
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "CASE-SIM-001",
+  "phase": "AFTER",
+  "revision": 1,
+  "transcript": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "reviewer_id_or_alias": "LeNgocTu-Lead",
+  "reviewed_at_utc": "2026-09-20T15:19:50.615249+00:00",
+  "uncertain_spans": [],
+  "unresolved_notes": [
+    {
+      "note": "Phát âm chuẩn xác toàn bộ kịch bản, âm lượng đồng đều.",
+      "source": "HUMAN_OBSERVATION"
+    }
+  ],
+  "notes": ""
+}

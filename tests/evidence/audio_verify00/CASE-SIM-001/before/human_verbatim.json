@@ -1,0 +1,23 @@
+{
+  "case_id": "CASE-SIM-001",
+  "phase": "BEFORE",
+  "revision": 1,
+  "transcript": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+  "reviewer_id_or_alias": "LeNgocTu-Lead",
+  "reviewed_at_utc": "2026-09-20T15:19:50.478724+00:00",
+  "uncertain_spans": [
+    {
+      "status": "UNCERTAIN",
+      "start_sec": 4.1,
+      "end_sec": 4.9,
+      "human_note": "Người nói bị líu lưỡi giữa âm 'nói' và 'lói', nghe kỹ lại ở 4.5s."
+    }
+  ],
+  "unresolved_notes": [
+    {
+      "note": "Phông nền phòng thu có tiếng quạt nhỏ lúc mở đầu.",
+      "source": "HUMAN_OBSERVATION"
+    }
+  ],
+  "notes": ""
+}

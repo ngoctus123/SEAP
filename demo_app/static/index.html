@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SEAP | Whisper Large-v3-Turbo Model Inspector Demo</title>
+  <title>SEAP | Bảng Thẩm định Bằng chứng Giọng nói Đối chứng (VERIFY00-UI)</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,19 +11,19 @@
 </head>
 <body>
 
-  <!-- Top Header Navigation -->
+  <!-- Top App Header -->
   <header class="app-header">
     <div class="header-container">
       <div class="brand">
-        <span class="brand-badge">SEAP DEMO</span>
+        <span class="brand-badge">SEAP VERIFY00</span>
         <div class="brand-text">
-          <h1>Whisper Large-v3-Turbo Model Data Inspector</h1>
-          <p class="brand-subtitle">Trực quan hóa Dữ liệu & Mốc Thời gian Nhận dạng Tiếng nói cho Đề tài NCKH</p>
+          <h1>Bảng Thẩm định Bằng chứng Giọng nói Đối chứng</h1>
+          <p class="brand-subtitle">Quy trình Kiểm chứng Khoa học Lần 1 (BEFORE) & Lần 2 (AFTER) &bull; Whisper Large-v3-Turbo</p>
         </div>
       </div>
       <div class="header-status" id="headerStatusBox">
         <span class="status-indicator simulation" id="headerStatusIndicator"></span>
-        <span class="status-text" id="headerStatusText">Đang kiểm tra engine...</span>
+        <span class="status-text" id="headerStatusText">Đang kiểm tra server...</span>
       </div>
     </div>
   </header>
@@ -31,240 +31,516 @@
   <!-- Main Container -->
   <main class="main-container">
 
-    <!-- Top Configuration & Input Card -->
-    <section class="card input-card">
-      <div class="card-header">
-        <div class="card-title-group">
-          <h2>1. Cấu hình & Nạp Tệp Âm thanh</h2>
-          <span class="card-desc">Tải file ghi âm, thu âm trực tiếp qua micro hoặc chạy Mẫu Đối Chứng NCKH</span>
+    <!-- Case Navigation & Workflow Bar -->
+    <section class="case-nav-card">
+      <div class="case-nav-row">
+        <div class="case-select-group">
+          <label for="caseSelector" class="nav-label">Ca Thẩm định (Case):</label>
+          <select id="caseSelector" class="form-select case-dropdown">
+            <option value="">-- Đang tải danh sách ca... --</option>
+          </select>
+          <button type="button" id="openNewCaseModalBtn" class="btn btn-secondary btn-sm">+ Khởi tạo Ca Mới</button>
+        </div>
+        <div class="case-status-group">
+          <span class="status-label">Trạng thái Luồng:</span>
+          <span id="caseWorkflowStatusPill" class="badge-status badge-neutral">NOT STARTED</span>
         </div>
       </div>
 
-      <!-- Engine Config Notice (Backend Credential Notice) -->
-      <div class="engine-notice-banner" id="engineNoticeBanner">
-        <div class="notice-badge" id="engineModeBadge">KIỂM TRA BACKEND</div>
-        <div class="notice-content">
-          <p id="engineNoticeTitle"><strong>Trạng thái Engine:</strong> Đang kết nối tới máy chủ...</p>
-          <p id="engineNoticeDesc" class="notice-desc">Vui lòng chờ trong giây lát...</p>
+      <!-- Visual Workflow Stepper -->
+      <div class="workflow-stepper" id="workflowStepper">
+        <div class="step-item active" data-step="1">
+          <span class="step-num">1</span>
+          <span class="step-text">Văn bản chuẩn</span>
         </div>
-      </div>
-
-      <!-- Input Modes Toggle -->
-      <div class="input-tabs">
-        <button class="tab-btn active" data-tab="upload-tab">📁 Tải Tệp Âm thanh (.wav, .mp3, .m4a)</button>
-        <button class="tab-btn" data-tab="mic-tab">🎙️ Thu Âm Trực Tiếp (Microphone)</button>
-        <button class="tab-btn" data-tab="fixture-tab">📋 Mẫu Đối Chứng SEAP Intro (Fixture)</button>
-      </div>
-
-      <!-- Tab Content: File Upload -->
-      <div id="upload-tab" class="tab-content active">
-        <div id="dropZone" class="drop-zone">
-          <div class="drop-icon">🎵</div>
-          <p class="drop-title">Kéo & thả file âm thanh vào đây, hoặc <span class="browse-link">chọn file từ máy</span></p>
-          <p class="drop-hint">Hỗ trợ các định dạng: WAV, MP3, M4A, FLAC, OGG (Khuyến nghị 16kHz Mono)</p>
-          <input type="file" id="audioFileInput" accept="audio/*" class="file-input-hidden">
+        <div class="step-item" data-step="2">
+          <span class="step-num">2</span>
+          <span class="step-text">Lần 1 (BEFORE)</span>
         </div>
-        <div id="fileSelectedInfo" class="file-selected-info hidden">
-          <span class="file-icon">📄</span>
-          <span id="selectedFileName" class="file-name">filename.wav</span>
-          <span id="selectedFileSize" class="file-size">(0 KB)</span>
-          <button type="button" id="removeFileBtn" class="btn-remove">✕</button>
+        <div class="step-item" data-step="3">
+          <span class="step-num">3</span>
+          <span class="step-text">Đánh giá & Góp ý</span>
         </div>
-      </div>
-
-      <!-- Tab Content: Live Mic Recording -->
-      <div id="mic-tab" class="tab-content">
-        <div class="mic-recorder-box">
-          <div id="micPulsingRing" class="mic-ring">
-            <button type="button" id="micRecordBtn" class="btn-mic">🎙️</button>
-          </div>
-          <div id="micStatusText" class="mic-status">Nhấn vào biểu tượng Micro để bắt đầu thu âm</div>
-          <div id="micTimer" class="mic-timer hidden">00:00</div>
-          <div id="micPreviewWrapper" class="mic-preview-wrapper hidden">
-            <audio id="micAudioPreview" controls class="audio-player-mini"></audio>
-          </div>
+        <div class="step-item" data-step="4">
+          <span class="step-num">4</span>
+          <span class="step-text">Lần 2 (AFTER)</span>
         </div>
-      </div>
-
-      <!-- Tab Content: Benchmark Fixture -->
-      <div id="fixture-tab" class="tab-content">
-        <div class="fixture-box">
-          <div class="fixture-icon">🎯</div>
-          <div class="fixture-details">
-            <h4>Mẫu Đối Chứng Giới Thiệu SEAP (SEAP Intro 16kHz Mono)</h4>
-            <p class="fixture-desc">File âm thanh chuẩn 16kHz mono (15.79s) kèm mốc thời gian đối chứng của Whisper Large-v3-Turbo. Chế độ này luôn hoạt động độc lập và minh bạch để kiểm chứng giao diện mà không cần gửi dữ liệu ra ngoài.</p>
-            <div class="fixture-audio-preview">
-              <audio id="fixtureAudioPreview" controls class="audio-player-mini" src="/static/fixtures/seap_intro_fixture.wav"></audio>
-            </div>
-            <button type="button" id="loadFixtureBtn" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">
-              ▶️ Nạp Mẫu Đối Chứng Này
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cloud ASR Consent Control -->
-      <div class="consent-control-row" style="margin-top: 1rem; margin-bottom: 1rem; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.95rem; color: #1e293b;">
-          <input type="checkbox" id="cloudAsrConsentCheck">
-          <span><strong>Cho phép gửi âm thanh tới dịch vụ ASR đám mây</strong> (Groq Whisper Large-v3-Turbo)</span>
-        </label>
-        <p style="margin: 0.25rem 0 0 1.75rem; font-size: 0.825rem; color: #64748b;">
-          Bắt buộc kích hoạt để thực hiện nhận dạng trực tiếp cho file tải lên hoặc bản thu âm từ microphone. Mẫu đối chứng (fixture) không yêu cầu kết nối đám mây.
-        </p>
-      </div>
-
-      <!-- Action Button -->
-      <div class="submit-action-row">
-        <button type="button" id="runInferenceBtn" class="btn btn-primary btn-lg">
-          <span class="btn-icon">⚡</span>
-          <span class="btn-text">Gửi sang Whisper Large-v3-Turbo</span>
-        </button>
-      </div>
-
-      <!-- Processing Progress Overlay -->
-      <div id="loadingProgress" class="loading-progress hidden">
-        <div class="spinner"></div>
-        <div class="progress-text">
-          <h4 id="progressStatusTitle">Đang gửi dữ liệu đến mô hình...</h4>
-          <p id="progressStatusDesc">Whisper Large-v3-Turbo đang giải mã mốc thời gian tiếng Việt</p>
+        <div class="step-item" data-step="5">
+          <span class="step-num">5</span>
+          <span class="step-text">So sánh đối chứng</span>
         </div>
       </div>
     </section>
 
-    <!-- Results Section (Hidden until result received) -->
-    <div id="resultsWrapper" class="results-wrapper hidden">
-
-      <!-- Model Performance Banner -->
-      <section class="metrics-banner">
-        <div class="metric-item">
-          <span class="metric-label">Model Engine</span>
-          <strong id="resModelName" class="metric-value badge badge-blue">whisper-large-v3-turbo</strong>
+    <!-- Modal: Tạo Ca Mới -->
+    <div id="newCaseModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Khởi tạo Ca Thẩm định Mới</h3>
+          <button type="button" id="closeNewCaseModalBtn" class="btn-close">&times;</button>
         </div>
-        <div class="metric-item">
-          <span class="metric-label">Thời gian Round-trip Provider</span>
-          <strong id="resLatency" class="metric-value badge badge-green">⚡ 0 ms</strong>
-        </div>
-        <div class="metric-item">
-          <span class="metric-label">Nguồn Dữ liệu</span>
-          <strong id="resProviderBadge" class="metric-value badge badge-purple">Chế độ</strong>
-        </div>
-        <div class="metric-item">
-          <span class="metric-label">Thời lượng Audio</span>
-          <strong id="resDuration" class="metric-value">⏱️ 0.0s</strong>
-        </div>
-        <div class="metric-item">
-          <span class="metric-label">Tổng số Từ</span>
-          <strong id="resWordCount" class="metric-value">📝 0 từ</strong>
-        </div>
-        <div class="metric-item">
-          <span class="metric-label">Tốc độ Nói (WPM)</span>
-          <strong id="resWpm" class="metric-value">🎯 0 WPM</strong>
-        </div>
-      </section>
-
-      <!-- Audio QA Gatekeeper & Provenance Bar -->
-      <section class="card" id="audioQaSection" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: #F8FAFC; border: 1px solid #E2E8F0;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="font-weight: 700; font-size: 0.875rem; color: #0F172A;">🛡️ Audio QA Gatekeeper:</span>
-            <span id="resQaStatusBadge" class="badge badge-green" style="font-size: 0.8125rem; font-weight: 700;">PASS</span>
-            <span id="resQaIssuesText" style="font-size: 0.8125rem; color: #64748B;"></span>
+        <form id="newCaseForm" class="modal-body">
+          <div class="form-group">
+            <label for="newCaseIdInput">Mã Ca (Case ID):</label>
+            <input type="text" id="newCaseIdInput" class="form-input" placeholder="CASE-002" required>
+            <small class="form-hint">Định dạng chuẩn: CASE-XXX (Ví dụ: CASE-002, CASE-003)</small>
           </div>
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.8125rem; color: #334155;">
-            <span>SNR Ước tính: <strong id="resSnrVal">-- dB</strong></span>
-            <span>Clipping: <strong id="resClippingVal">0.0%</strong></span>
-            <span>Speech Ratio: <strong id="resSpeechRatioVal">--%</strong></span>
-            <span>Adapter Calls: <strong id="resAdapterCallsVal">1</strong></span>
+          <div class="form-group">
+            <label for="newCaseScriptInput">Văn bản chuẩn (Intended Script):</label>
+            <textarea id="newCaseScriptInput" class="form-textarea" rows="4" placeholder="Nhập văn bản bài đọc chuẩn mà người nói được yêu cầu thực hiện..." required></textarea>
+            <small class="form-hint">Văn bản bài thuyết trình gốc dùng làm chuẩn đối chiếu.</small>
           </div>
-        </div>
-        <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #E2E8F0; font-size: 0.75rem; color: #64748B; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;">
-          <div>Mã băm Canonical (16kHz Mono): <code id="resCanonicalHash" style="background:#E2E8F0; color:#1E293B; padding:2px 6px; border-radius:4px; font-family:monospace;">--</code></div>
-          <div id="resCaptureMetaNotice" style="color: #64748B;">Client Capture Metadata: <span id="resCaptureMetaStatus">Được ghi nhận</span></div>
-        </div>
-      </section>
+          <div class="form-group">
+            <label for="newCaseTargetSpansInput">Từ khóa mục tiêu (Target Spans, cách nhau bằng dấu phẩy):</label>
+            <input type="text" id="newCaseTargetSpansInput" class="form-input" placeholder="Speech Evidence, Whisper, chính xác">
+          </div>
+          <div class="form-group">
+            <label for="newCaseSpeakerGroupInput">Nhóm Người nói (Speaker Group):</label>
+            <input type="text" id="newCaseSpeakerGroupInput" class="form-input" value="PILOT-A">
+          </div>
+          <div class="form-group">
+            <label for="newCaseNotesInput">Ghi chú bổ sung:</label>
+            <input type="text" id="newCaseNotesInput" class="form-input" placeholder="Ghi chú điều kiện thu âm...">
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="cancelNewCaseBtn" class="btn btn-secondary">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu & Khởi tạo</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-      <!-- Main Results Grid (2 Columns) -->
-      <div class="results-grid">
-        
-        <!-- Left Column: Audio Player & Interactive Transcript -->
-        <div class="results-col-left">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <h3>2. Văn bản Nhận dạng Toàn phần (Full Transcript)</h3>
-                <span class="card-desc">Nhấp vào từng câu để nghe phát đúng mốc thời gian</span>
+    <!-- Section A: Văn bản chuẩn / Intended Script -->
+    <section class="card section-script" id="sectionA">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Section A &bull; Văn bản chuẩn (Intended Script)</h2>
+          <span class="card-desc">Văn bản tham chiếu yêu cầu người nói đọc. Tuyệt đối không phải văn bản do AI sinh ra.</span>
+        </div>
+        <div class="card-badge-info">
+          <span class="info-pill" id="caseIdBadge">Mã ca: CASE-001</span>
+          <span class="info-pill" id="speakerGroupBadge">Nhóm: PILOT-A</span>
+        </div>
+      </div>
+      <div class="script-content-box">
+        <div class="script-text" id="intendedScriptDisplay">Đang tải văn bản chuẩn...</div>
+      </div>
+      <div class="target-spans-box" id="targetSpansWrapper">
+        <span class="target-spans-label">Từ khóa mục tiêu cần kiểm chứng:</span>
+        <div class="target-spans-list" id="targetSpansList">
+          <span class="badge badge-blue">Chưa có từ khóa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cloud Consent Control Row -->
+    <div class="consent-box">
+      <label class="consent-label">
+        <input type="checkbox" id="cloudAsrConsentCheck">
+        <span><strong>Cho phép gửi âm thanh tới dịch vụ ASR đám mây</strong> (Groq Whisper Large-v3-Turbo)</span>
+      </label>
+      <p class="consent-desc">
+        Bắt buộc kích hoạt để gọi trực tiếp mô hình đám mây. Nếu không kích hoạt, hệ thống tự động sử dụng chế độ Giả lập / Đối chứng an toàn không phát sinh cước.
+      </p>
+    </div>
+
+    <!-- Main Grid: BEFORE & AFTER Side-by-Side -->
+    <div class="paired-grid">
+
+      <!-- Column 1: Section B — BEFORE / Lần đọc trước góp ý -->
+      <div class="phase-col phase-before">
+        <section class="card phase-card" id="sectionB">
+          <div class="phase-card-header before-header">
+            <div>
+              <h3>Section B &bull; BEFORE — Lần đọc trước góp ý</h3>
+              <span class="phase-sub">Bản ghi âm và kết quả nhận dạng trước khi nhận phản hồi</span>
+            </div>
+            <span class="phase-tag before-tag" id="beforeRunStatusTag">Chưa có dữ liệu</span>
+          </div>
+
+          <!-- Audio Player & Input Controls for BEFORE -->
+          <div class="phase-body">
+            <div class="audio-control-box">
+              <audio id="beforeAudioPlayer" controls class="phase-audio-player"></audio>
+              <div class="input-actions-row">
+                <input type="file" id="beforeFileInput" accept="audio/*" class="file-input-hidden">
+                <button type="button" id="beforeUploadBtn" class="btn btn-secondary btn-sm">📁 Tải file Lần 1</button>
+                <button type="button" id="beforeRecordBtn" class="btn btn-secondary btn-sm">🎙️ Thu mic Lần 1</button>
+                <button type="button" id="beforeFixtureBtn" class="btn btn-secondary btn-sm">🎯 Dùng Fixture</button>
+                <button type="button" id="beforeRetakeBtn" class="btn btn-outline-warning btn-sm hidden">🔄 Thu lại (BEFORE-R2)</button>
+              </div>
+              <div id="beforeSelectedFileName" class="selected-file-label"></div>
+            </div>
+
+            <!-- Run ASR Action Button -->
+            <button type="button" id="runBeforeAsrBtn" class="btn btn-primary btn-block">
+              ⚡ Chạy Nhận dạng ASR Lần 1 (BEFORE)
+            </button>
+
+            <!-- ASR BEFORE Output -->
+            <div class="evidence-block">
+              <div class="evidence-title-row">
+                <h4>Văn bản Nhận dạng ASR BEFORE</h4>
+                <span id="beforeAsrProvenance" class="provenance-tag">--</span>
+              </div>
+              <div id="beforeAsrText" class="transcript-box">Chưa có kết quả nhận dạng.</div>
+              <div class="qa-mini-row">
+                <span>Audio QA: <strong id="beforeQaStatus">--</strong></span>
+                <span>Thời lượng: <strong id="beforeDuration">0.0s</strong></span>
+                <span>Số từ: <strong id="beforeWordCount">0</strong></span>
               </div>
             </div>
-            
-            <div class="audio-player-box">
-              <audio id="mainAudioPlayer" controls class="main-audio-player"></audio>
+
+            <!-- Human Verbatim BEFORE -->
+            <div class="evidence-block human-block">
+              <div class="evidence-title-row">
+                <h4>Human Verbatim BEFORE (Thẩm định viên nghe lại)</h4>
+                <span id="beforeHvRevisionBadge" class="revision-pill">Bản rà soát: R1</span>
+              </div>
+              <textarea id="beforeHumanTranscriptInput" class="form-textarea" rows="3" placeholder="Nhập chính xác văn bản người nói đã phát âm theo tai nghe của thẩm định viên..."></textarea>
+
+              <!-- UNCERTAIN Spans for BEFORE -->
+              <div class="uncertain-spans-container">
+                <div class="sub-title-row">
+                  <span class="sub-label">Đoạn chưa chắc chắn (UNCERTAIN Spans):</span>
+                  <button type="button" id="addBeforeUncertainSpanBtn" class="btn btn-secondary btn-xs">+ Thêm đoạn</button>
+                </div>
+                <div id="beforeUncertainSpansList" class="spans-list">
+                  <!-- Dynamic span rows -->
+                </div>
+              </div>
+
+              <!-- Unresolved Notes for BEFORE -->
+              <div class="unresolved-notes-container">
+                <div class="sub-title-row">
+                  <span class="sub-label">Ghi chú chưa định vị thời gian:</span>
+                  <button type="button" id="addBeforeNoteBtn" class="btn btn-secondary btn-xs">+ Thêm ghi chú</button>
+                </div>
+                <div id="beforeUnresolvedNotesList" class="notes-list">
+                  <!-- Dynamic note rows -->
+                </div>
+              </div>
+
+              <div class="human-actions-row">
+                <button type="button" id="saveBeforeHumanBtn" class="btn btn-success btn-sm">💾 Lưu Human Verbatim Lần 1</button>
+                <button type="button" id="newRevisionBeforeHumanBtn" class="btn btn-outline-secondary btn-sm hidden">📝 Tạo bản rà soát mới (R2)</button>
+              </div>
             </div>
 
-            <div class="transcript-display-box">
-              <div id="interactiveTranscript" class="interactive-transcript">
-                <!-- Spans populated by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Column 2: Section D — AFTER / Lần đọc sau góp ý -->
+      <div class="phase-col phase-after">
+        <section class="card phase-card" id="sectionD">
+          <div class="phase-card-header after-header">
+            <div>
+              <h3>Section D &bull; AFTER — Lần đọc sau góp ý</h3>
+              <span class="phase-sub">Bản ghi âm và kết quả nhận dạng sau khi người nói đã tiếp thu góp ý</span>
+            </div>
+            <span class="phase-tag after-tag" id="afterRunStatusTag">Chưa có dữ liệu</span>
+          </div>
+
+          <!-- Audio Player & Input Controls for AFTER -->
+          <div class="phase-body">
+            <div class="audio-control-box">
+              <audio id="afterAudioPlayer" controls class="phase-audio-player"></audio>
+              <div class="input-actions-row">
+                <input type="file" id="afterFileInput" accept="audio/*" class="file-input-hidden">
+                <button type="button" id="afterUploadBtn" class="btn btn-secondary btn-sm">📁 Tải file Lần 2</button>
+                <button type="button" id="afterRecordBtn" class="btn btn-secondary btn-sm">🎙️ Thu mic Lần 2</button>
+                <button type="button" id="afterFixtureBtn" class="btn btn-secondary btn-sm">🎯 Dùng Fixture</button>
+                <button type="button" id="afterRetakeBtn" class="btn btn-outline-warning btn-sm hidden">🔄 Thu lại (AFTER-R2)</button>
               </div>
+              <div id="afterSelectedFileName" class="selected-file-label"></div>
+            </div>
+
+            <!-- Run ASR Action Button for AFTER -->
+            <button type="button" id="runAfterAsrBtn" class="btn btn-primary btn-block">
+              ⚡ Chạy Nhận dạng ASR Lần 2 (AFTER)
+            </button>
+
+            <!-- ASR AFTER Output -->
+            <div class="evidence-block">
+              <div class="evidence-title-row">
+                <h4>Văn bản Nhận dạng ASR AFTER</h4>
+                <span id="afterAsrProvenance" class="provenance-tag">--</span>
+              </div>
+              <div id="afterAsrText" class="transcript-box">Chưa có kết quả nhận dạng.</div>
+              <div class="qa-mini-row">
+                <span>Audio QA: <strong id="afterQaStatus">--</strong></span>
+                <span>Thời lượng: <strong id="afterDuration">0.0s</strong></span>
+                <span>Số từ: <strong id="afterWordCount">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Human Verbatim AFTER -->
+            <div class="evidence-block human-block">
+              <div class="evidence-title-row">
+                <h4>Human Verbatim AFTER (Thẩm định viên nghe lại Lần 2)</h4>
+                <span id="afterHvRevisionBadge" class="revision-pill">Bản rà soát: R1</span>
+              </div>
+              <textarea id="afterHumanTranscriptInput" class="form-textarea" rows="3" placeholder="Nhập chính xác văn bản người nói đã phát âm ở Lần 2..."></textarea>
+
+              <!-- UNCERTAIN Spans for AFTER -->
+              <div class="uncertain-spans-container">
+                <div class="sub-title-row">
+                  <span class="sub-label">Đoạn chưa chắc chắn Lần 2:</span>
+                  <button type="button" id="addAfterUncertainSpanBtn" class="btn btn-secondary btn-xs">+ Thêm đoạn</button>
+                </div>
+                <div id="afterUncertainSpansList" class="spans-list">
+                  <!-- Dynamic span rows -->
+                </div>
+              </div>
+
+              <!-- Unresolved Notes for AFTER -->
+              <div class="unresolved-notes-container">
+                <div class="sub-title-row">
+                  <span class="sub-label">Ghi chú Lần 2:</span>
+                  <button type="button" id="addAfterNoteBtn" class="btn btn-secondary btn-xs">+ Thêm ghi chú</button>
+                </div>
+                <div id="afterUnresolvedNotesList" class="notes-list">
+                  <!-- Dynamic note rows -->
+                </div>
+              </div>
+
+              <div class="human-actions-row">
+                <button type="button" id="saveAfterHumanBtn" class="btn btn-success btn-sm">💾 Lưu Human Verbatim Lần 2</button>
+                <button type="button" id="newRevisionAfterHumanBtn" class="btn btn-outline-secondary btn-sm hidden">📝 Tạo bản rà soát mới (R2)</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Section C: Đánh giá của người kiểm tra / Reviewer Assessment -->
+    <section class="card section-feedback" id="sectionC">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Section C &bull; Đánh giá của người kiểm tra (Reviewer Assessment)</h2>
+          <span class="card-desc">Phân loại lỗi khoa học và nhận xét gửi người nói trước khi ghi âm Lần 2. Tuyệt đối không phải phán quyết từ AI.</span>
+        </div>
+        <span id="feedbackRevisionBadge" class="revision-pill">Bản đánh giá: R1</span>
+      </div>
+
+      <div class="feedback-grid">
+        <!-- Classification Selection -->
+        <div class="feedback-classification-box">
+          <label class="field-label">Phân loại lỗi Khoa học (Scientific Classification):</label>
+          <div class="classification-options">
+            <label class="radio-card">
+              <input type="radio" name="errorClassification" value="SPEAKER_ERROR">
+              <div class="radio-content">
+                <strong>SPEAKER_ERROR</strong>
+                <span>Người nói phát âm sai / lệch chuẩn so với văn bản</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="errorClassification" value="ASR_ERROR">
+              <div class="radio-content">
+                <strong>ASR_ERROR</strong>
+                <span>Người nói đọc đúng, mô hình ASR nhận dạng sai</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="errorClassification" value="BOTH_POSSIBLE" checked>
+              <div class="radio-content">
+                <strong>BOTH_POSSIBLE</strong>
+                <span>Có thể do cả người nói phát âm chưa rõ và ASR xử lý kém</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="errorClassification" value="UNCERTAIN">
+              <div class="radio-content">
+                <strong>UNCERTAIN</strong>
+                <span>Âm thanh không đủ rõ, thẩm định viên chưa thể kết luận</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="errorClassification" value="NO_ERROR">
+              <div class="radio-content">
+                <strong>NO_ERROR</strong>
+                <span>Người nói đọc chuẩn và ASR nhận dạng hoàn toàn chính xác</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Feedback & Reviewer Details -->
+        <div class="feedback-details-box">
+          <div class="form-group">
+            <label for="feedbackToSpeakerInput">Góp ý cho người nói trước lần đọc 2 (Feedback to Speaker):</label>
+            <textarea id="feedbackToSpeakerInput" class="form-textarea" rows="4" placeholder="Ví dụ: Cần phát âm rõ cụm từ 'Speech Evidence', nói chậm lại ở đoạn 00:05..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="reviewerAliasInput">Tên / Mã Thẩm định viên (Reviewer Alias):</label>
+            <input type="text" id="reviewerAliasInput" class="form-input" value="Thẩm định viên 1">
+          </div>
+          <div class="form-actions-row">
+            <button type="button" id="saveFeedbackBtn" class="btn btn-primary">💾 Lưu Đánh giá & Góp ý</button>
+            <button type="button" id="newRevisionFeedbackBtn" class="btn btn-outline-secondary hidden">📝 Tạo bản đánh giá mới (R2)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section E: So sánh đối chứng BEFORE ↔ AFTER / Evidence Comparison -->
+    <section class="card section-comparison" id="sectionE">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Section E &bull; So sánh đối chứng BEFORE ↔ AFTER</h2>
+          <span class="card-desc">Bảng đối chiếu bằng chứng khoa học hai chiều. Mục đích là so sánh dữ liệu, không phải tự viết lại văn xuôi.</span>
+        </div>
+        <button type="button" id="generateComparisonBtn" class="btn btn-primary btn-sm">🔄 Tạo / Cập nhật So sánh đối chứng</button>
+      </div>
+
+      <div id="comparisonEmptyNotice" class="comparison-empty">
+        Chưa đủ dữ liệu so sánh. Cần hoàn thành nhận dạng ASR cho cả hai lần đọc (BEFORE và AFTER).
+      </div>
+
+      <div id="comparisonContentBox" class="comparison-content hidden">
+        <!-- Paired Comparison Grid -->
+        <div class="comparison-grid">
+          <!-- Col 1: BEFORE Evidence -->
+          <div class="comp-col">
+            <div class="comp-col-header before-col-header">
+              <h4>Bằng chứng Lần 1 (BEFORE)</h4>
+              <span id="compBeforeRunId" class="run-id-pill">RUN-...</span>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">ASR BEFORE:</span>
+              <p id="compBeforeAsrText" class="comp-text">--</p>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">Human Verbatim BEFORE:</span>
+              <p id="compBeforeHumanText" class="comp-text">--</p>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">Phân loại lỗi Lần 1:</span>
+              <span id="compBeforeClassification" class="badge badge-amber">--</span>
+            </div>
+          </div>
+
+          <!-- Col 2: AFTER Evidence -->
+          <div class="comp-col">
+            <div class="comp-col-header after-col-header">
+              <h4>Bằng chứng Lần 2 (AFTER)</h4>
+              <span id="compAfterRunId" class="run-id-pill">RUN-...</span>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">ASR AFTER:</span>
+              <p id="compAfterAsrText" class="comp-text">--</p>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">Human Verbatim AFTER:</span>
+              <p id="compAfterHumanText" class="comp-text">--</p>
+            </div>
+            <div class="comp-item">
+              <span class="comp-label">Trạng thái đối chứng:</span>
+              <span id="compAfterStatus" class="badge badge-green">COMPLETED</span>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Segment-by-Segment Timestamps Table -->
-        <div class="results-col-right">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <h3>3. Bảng Dữ liệu Phân đoạn (Segments & Timestamps)</h3>
-                <span class="card-desc">Chi tiết mốc giây bắt đầu - kết thúc từng câu</span>
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table class="segments-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Thời gian (Start ➔ End)</th>
-                    <th>Thời lượng</th>
-                    <th>Văn bản Phân đoạn</th>
-                    <th>Nghe</th>
-                  </tr>
-                </thead>
-                <tbody id="segmentsTableBody">
-                  <!-- Rows populated by JS -->
-                </tbody>
-              </table>
-            </div>
+        <!-- Target Spans Improvement Table -->
+        <div class="comp-table-card">
+          <h4>Bảng Kiểm chứng Tiến độ Từ khóa Mục tiêu (Target Spans Verification)</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Từ khóa mục tiêu</th>
+                  <th>BEFORE: Trong Human?</th>
+                  <th>BEFORE: Trong ASR?</th>
+                  <th>AFTER: Trong Human?</th>
+                  <th>AFTER: Trong ASR?</th>
+                  <th>Đánh giá Tiến bộ</th>
+                </tr>
+              </thead>
+              <tbody id="targetSpansTableBody">
+                <!-- Rows populated by JS -->
+              </tbody>
+            </table>
           </div>
         </div>
 
       </div>
+    </section>
 
-      <!-- Bottom Card: Raw JSON Inspector -->
-      <section class="card raw-json-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h3>4. Dữ liệu JSON Gốc từ Mô hình (Raw API Response Inspector)</h3>
-            <span class="card-desc">Cấu trúc dữ liệu đầy đủ từ Whisper Turbo phục vụ kiểm chứng NCKH</span>
-          </div>
-          <div class="card-actions">
-            <button type="button" id="copyJsonBtn" class="btn btn-secondary btn-sm">📋 Sao chép JSON</button>
-            <button type="button" id="downloadJsonBtn" class="btn btn-secondary btn-sm">💾 Tải .json</button>
+    <!-- Section F: CVD Advisory (Cảnh báo CVD) -->
+    <section class="card section-cvd" id="sectionF">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Section F &bull; CVD Advisory (Cảnh báo Kiểm chứng Phương ngữ)</h2>
+          <span class="card-desc">Cơ chế cảnh báo độc lập hỗ trợ thẩm định viên rà soát từ nghi vấn.</span>
+        </div>
+        <span class="badge-shadow-mode">SHADOW MODE &bull; KHÔNG TỰ SỬA TRANSCRIPT</span>
+      </div>
+      <div class="cvd-notice-banner">
+        <div class="cvd-icon">🛡️</div>
+        <div class="cvd-text">
+          <p><strong>Nguyên tắc An toàn:</strong> Mô hình hiện tại không trả về word-level probability. Hệ thống CVD hoạt động thuần túy ở chế độ cố vấn (Advisory Only), không bao giờ tự ý thay đổi transcript gốc.</p>
+          <p class="cvd-sub">Mọi gợi ý chỉ có giá trị khuyến nghị thẩm định viên nghe lại các đoạn âm thanh nghi vấn.</p>
+        </div>
+      </div>
+      <div id="cvdCandidatesList" class="cvd-candidates-container">
+        <p class="empty-hint">Chưa có mục cần rà soát đặc biệt từ CVD.</p>
+      </div>
+    </section>
+
+    <!-- Section G: Chi tiết kỹ thuật / Evidence Inspector (Collapsible) -->
+    <details class="card section-inspector" id="sectionG">
+      <summary class="inspector-summary">
+        <span>🔍 Section G &bull; Chi tiết Kỹ thuật & Bằng chứng Kiểm chứng NCKH (Evidence Inspector)</span>
+        <span class="summary-hint">Nhấp để mở xem mốc thời gian, mã băm canonical và dữ liệu JSON</span>
+      </summary>
+
+      <div class="inspector-content">
+        <!-- Timestamps Table -->
+        <div class="inspector-block">
+          <h4>Bảng Phân đoạn Thời gian (Segments & Timestamps)</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Mốc Thời gian (Start ➔ End)</th>
+                  <th>Thời lượng</th>
+                  <th>Văn bản Phân đoạn</th>
+                </tr>
+              </thead>
+              <tbody id="inspectorSegmentsTableBody">
+                <tr><td colspan="4" class="text-center">Chưa có dữ liệu segment</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="json-code-container">
-          <pre><code id="rawJsonCode" class="json-code">// Dữ liệu JSON sẽ hiển thị tại đây...</code></pre>
-        </div>
-      </section>
 
-    </div>
+        <!-- Raw JSON Inspector -->
+        <div class="inspector-block">
+          <div class="json-header-row">
+            <h4>Dữ liệu JSON Gốc từ Mô hình (Raw Response Inspector)</h4>
+            <div class="card-actions">
+              <button type="button" id="copyJsonBtn" class="btn btn-secondary btn-xs">📋 Sao chép JSON</button>
+            </div>
+          </div>
+          <div class="json-code-box">
+            <pre><code id="inspectorRawJsonCode" class="code-font">// JSON dữ liệu sẽ hiển thị tại đây...</code></pre>
+          </div>
+        </div>
+      </div>
+    </details>
 
   </main>
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p><strong>SEAP</strong>: Speech Evidence Assessment Platform &bull; Dự án NCKH Đánh giá Kỹ năng Thuyết trình</p>
-      <p class="footer-sub">Môi trường thử nghiệm NCKH &bull; Mô hình ASR: Whisper Large-v3-Turbo</p>
+      <p><strong>SEAP</strong>: Speech Evidence Assessment Platform &bull; Đề tài NCKH Thẩm định Kỹ năng Giọng nói</p>
+      <p class="footer-sub">Phiên bản UI: SEAP-AUDIO-VERIFY00-UI &bull; Chuẩn Bằng chứng Cặp BEFORE / AFTER</p>
     </div>
   </footer>
 

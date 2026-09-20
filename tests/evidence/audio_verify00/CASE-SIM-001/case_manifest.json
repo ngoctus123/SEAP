@@ -1,0 +1,14 @@
+{
+  "case_id": "CASE-SIM-001",
+  "status": "ACTIVE",
+  "intended_script": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên cứu nền tảng đánh giá bài nói tự động SEAP.",
+  "target_spans": [
+    "hội đồng khoa học",
+    "nghiên cứu",
+    "bài nói tự động SEAP"
+  ],
+  "speaker_group_id": "PILOT-SIMULATION",
+  "consent_classification": "RESEARCH_INTERNAL",
+  "created_at_utc": "2026-09-20T15:19:50.136886+00:00",
+  "notes": "Simulation case created for SEAP-AUDIO-VERIFY00-UI manual acceptance evidence."
+}

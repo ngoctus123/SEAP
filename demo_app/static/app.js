@@ -139,6 +139,7 @@ if (typeof document !== 'undefined') {
 
 
   // Tab Switching
+  if (tabBtns && tabBtns.length > 0 && dropZone && audioFileInput && runInferenceBtn) {
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       tabBtns.forEach(b => b.classList.remove('active'));
@@ -583,6 +584,7 @@ if (typeof document !== 'undefined') {
       URL.revokeObjectURL(url);
     }
   });
+  }
 
   // Helpers
   function formatBytes(bytes, decimals = 1) {
@@ -599,6 +601,1015 @@ if (typeof document !== 'undefined') {
     const secs = Math.floor(seconds % 60);
     const ms = Math.floor((seconds % 1) * 100);
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+  }
+
+  // --------------------------------------------------------------------------
+  // SEAP-AUDIO-VERIFY00-UI Dashboard Controller
+  // --------------------------------------------------------------------------
+  if (document.getElementById('caseSelector')) {
+    initVerify00Dashboard();
+  }
+
+  function initVerify00Dashboard() {
+    let currentCaseId = null;
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      currentCaseId = urlParams.get('case_id') || urlParams.get('case');
+    } catch (e) {}
+    let currentCaseData = null;
+    let casesList = [];
+
+    const audioState = {
+      BEFORE: { file: null, blob: null, isFixture: false, isRecording: false, mediaRecorder: null, chunks: [] },
+      AFTER: { file: null, blob: null, isFixture: false, isRecording: false, mediaRecorder: null, chunks: [] }
+    };
+
+    // DOM Elements - Case Nav
+    const caseSelector = document.getElementById('caseSelector');
+    const openNewCaseModalBtn = document.getElementById('openNewCaseModalBtn');
+    const closeNewCaseModalBtn = document.getElementById('closeNewCaseModalBtn');
+    const cancelNewCaseBtn = document.getElementById('cancelNewCaseBtn');
+    const newCaseModal = document.getElementById('newCaseModal');
+    const newCaseForm = document.getElementById('newCaseForm');
+    const caseWorkflowStatusPill = document.getElementById('caseWorkflowStatusPill');
+
+    // Section A Elements
+    const caseIdBadge = document.getElementById('caseIdBadge');
+    const speakerGroupBadge = document.getElementById('speakerGroupBadge');
+    const intendedScriptDisplay = document.getElementById('intendedScriptDisplay');
+    const targetSpansList = document.getElementById('targetSpansList');
+    const cloudAsrConsentCheck = document.getElementById('cloudAsrConsentCheck');
+
+    // Section B (BEFORE) Elements
+    const beforeRunStatusTag = document.getElementById('beforeRunStatusTag');
+    const beforeAudioPlayer = document.getElementById('beforeAudioPlayer');
+    const beforeFileInput = document.getElementById('beforeFileInput');
+    const beforeUploadBtn = document.getElementById('beforeUploadBtn');
+    const beforeRecordBtn = document.getElementById('beforeRecordBtn');
+    const beforeFixtureBtn = document.getElementById('beforeFixtureBtn');
+    const beforeRetakeBtn = document.getElementById('beforeRetakeBtn');
+    const beforeSelectedFileName = document.getElementById('beforeSelectedFileName');
+    const runBeforeAsrBtn = document.getElementById('runBeforeAsrBtn');
+    const beforeAsrProvenance = document.getElementById('beforeAsrProvenance');
+    const beforeAsrText = document.getElementById('beforeAsrText');
+    const beforeQaStatus = document.getElementById('beforeQaStatus');
+    const beforeDuration = document.getElementById('beforeDuration');
+    const beforeWordCount = document.getElementById('beforeWordCount');
+    const beforeHvRevisionBadge = document.getElementById('beforeHvRevisionBadge');
+    const beforeHumanTranscriptInput = document.getElementById('beforeHumanTranscriptInput');
+    const beforeUncertainSpansList = document.getElementById('beforeUncertainSpansList');
+    const addBeforeUncertainSpanBtn = document.getElementById('addBeforeUncertainSpanBtn');
+    const beforeUnresolvedNotesList = document.getElementById('beforeUnresolvedNotesList');
+    const addBeforeNoteBtn = document.getElementById('addBeforeNoteBtn');
+    const saveBeforeHumanBtn = document.getElementById('saveBeforeHumanBtn');
+    const newRevisionBeforeHumanBtn = document.getElementById('newRevisionBeforeHumanBtn');
+
+    // Section C (Reviewer Assessment) Elements
+    const feedbackRevisionBadge = document.getElementById('feedbackRevisionBadge');
+    const feedbackToSpeakerInput = document.getElementById('feedbackToSpeakerInput');
+    const reviewerAliasInput = document.getElementById('reviewerAliasInput');
+    const saveFeedbackBtn = document.getElementById('saveFeedbackBtn');
+    const newRevisionFeedbackBtn = document.getElementById('newRevisionFeedbackBtn');
+
+    // Section D (AFTER) Elements
+    const afterRunStatusTag = document.getElementById('afterRunStatusTag');
+    const afterAudioPlayer = document.getElementById('afterAudioPlayer');
+    const afterFileInput = document.getElementById('afterFileInput');
+    const afterUploadBtn = document.getElementById('afterUploadBtn');
+    const afterRecordBtn = document.getElementById('afterRecordBtn');
+    const afterFixtureBtn = document.getElementById('afterFixtureBtn');
+    const afterRetakeBtn = document.getElementById('afterRetakeBtn');
+    const afterSelectedFileName = document.getElementById('afterSelectedFileName');
+    const runAfterAsrBtn = document.getElementById('runAfterAsrBtn');
+    const afterAsrProvenance = document.getElementById('afterAsrProvenance');
+    const afterAsrText = document.getElementById('afterAsrText');
+    const afterQaStatus = document.getElementById('afterQaStatus');
+    const afterDuration = document.getElementById('afterDuration');
+    const afterWordCount = document.getElementById('afterWordCount');
+    const afterHvRevisionBadge = document.getElementById('afterHvRevisionBadge');
+    const afterHumanTranscriptInput = document.getElementById('afterHumanTranscriptInput');
+    const afterUncertainSpansList = document.getElementById('afterUncertainSpansList');
+    const addAfterUncertainSpanBtn = document.getElementById('addAfterUncertainSpanBtn');
+    const afterUnresolvedNotesList = document.getElementById('afterUnresolvedNotesList');
+    const addAfterNoteBtn = document.getElementById('addAfterNoteBtn');
+    const saveAfterHumanBtn = document.getElementById('saveAfterHumanBtn');
+    const newRevisionAfterHumanBtn = document.getElementById('newRevisionAfterHumanBtn');
+
+    // Section E (Comparison) Elements
+    const generateComparisonBtn = document.getElementById('generateComparisonBtn');
+    const comparisonEmptyNotice = document.getElementById('comparisonEmptyNotice');
+    const comparisonContentBox = document.getElementById('comparisonContentBox');
+    const compBeforeRunId = document.getElementById('compBeforeRunId');
+    const compBeforeAsrText = document.getElementById('compBeforeAsrText');
+    const compBeforeHumanText = document.getElementById('compBeforeHumanText');
+    const compBeforeClassification = document.getElementById('compBeforeClassification');
+    const compAfterRunId = document.getElementById('compAfterRunId');
+    const compAfterAsrText = document.getElementById('compAfterAsrText');
+    const compAfterHumanText = document.getElementById('compAfterHumanText');
+    const compAfterStatus = document.getElementById('compAfterStatus');
+    const targetSpansTableBody = document.getElementById('targetSpansTableBody');
+
+    // Section F (CVD Advisory) Elements
+    const cvdCandidatesList = document.getElementById('cvdCandidatesList');
+
+    // Section G (Inspector) Elements
+    const inspectorSegmentsTableBody = document.getElementById('inspectorSegmentsTableBody');
+    const inspectorRawJsonCode = document.getElementById('inspectorRawJsonCode');
+    const copyJsonBtn = document.getElementById('copyJsonBtn');
+
+    // Stepper Items
+    const stepperItems = document.querySelectorAll('.workflow-stepper .step-item');
+
+    // Load Cases on Startup
+    loadCases();
+
+    async function loadCases() {
+      try {
+        const res = await fetch('/api/verify00/cases');
+        if (!res.ok) throw new Error('Không thể tải danh sách ca kiểm chứng');
+        const data = await res.json();
+        casesList = data.cases || [];
+
+        if (caseSelector) {
+          caseSelector.innerHTML = '';
+          if (casesList.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '-- Chưa có ca nào. Hãy tạo ca mới --';
+            caseSelector.appendChild(opt);
+            return;
+          }
+
+          casesList.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.case_id;
+            opt.textContent = `${c.case_id} (${c.workflow_status || 'NOT_STARTED'})`;
+            caseSelector.appendChild(opt);
+          });
+
+          const targetCaseId = currentCaseId && casesList.some(c => c.case_id === currentCaseId)
+            ? currentCaseId
+            : casesList[0].case_id;
+
+          caseSelector.value = targetCaseId;
+          selectCase(targetCaseId);
+        }
+      } catch (err) {
+        console.error('Error loading cases:', err);
+      }
+    }
+
+    if (caseSelector) {
+      caseSelector.addEventListener('change', (e) => {
+        const selectedId = e.target.value;
+        if (selectedId) selectCase(selectedId);
+      });
+    }
+
+    async function selectCase(caseId) {
+      currentCaseId = caseId;
+      try {
+        const res = await fetch(`/api/verify00/cases/${encodeURIComponent(caseId)}`);
+        const jsonResp = await res.json();
+        currentCaseData = jsonResp.case || jsonResp;
+        renderCaseData(currentCaseData);
+      } catch (err) {
+        console.error('Error selecting case:', err);
+      }
+    }
+
+    function setTextSafe(el, text) {
+      if (el) {
+        el.textContent = text != null ? String(text) : '';
+      }
+    }
+
+    function renderCaseData(data) {
+      if (!data) return;
+
+      const manifest = data.manifest || {};
+      const status = data.workflow_status || 'NOT_STARTED';
+
+      setTextSafe(caseWorkflowStatusPill, status);
+      if (caseWorkflowStatusPill) {
+        caseWorkflowStatusPill.className = `badge-status ${status === 'COMPLETED' ? 'badge-green' : 'badge-amber'}`;
+      }
+      setTextSafe(caseIdBadge, `Mã ca: ${manifest.case_id || '--'}`);
+      setTextSafe(speakerGroupBadge, `Nhóm: ${manifest.speaker_group || 'PILOT-A'}`);
+
+      setTextSafe(intendedScriptDisplay, manifest.intended_script || '(Chưa có văn bản chuẩn)');
+      renderTargetSpans(manifest.target_spans || []);
+
+      const beforePhase = (data.phases && data.phases.BEFORE) || {};
+      const afterPhase = (data.phases && data.phases.AFTER) || {};
+
+      const beforeRun = beforePhase.run || (data.runs && data.runs.BEFORE);
+      const beforeNorm = beforePhase.normalized_asr;
+      const beforeHv = beforePhase.latest_human_verbatim || (beforePhase.human_verbatims && beforePhase.human_verbatims[beforePhase.human_verbatims.length - 1]) || (data.human_verbatims && data.human_verbatims.BEFORE);
+
+      const afterRun = afterPhase.run || (data.runs && data.runs.AFTER);
+      const afterNorm = afterPhase.normalized_asr;
+      const afterHv = afterPhase.latest_human_verbatim || (afterPhase.human_verbatims && afterPhase.human_verbatims[afterPhase.human_verbatims.length - 1]) || (data.human_verbatims && data.human_verbatims.AFTER);
+
+      const feedback = data.latest_feedback || (data.feedbacks && data.feedbacks[data.feedbacks.length - 1]) || data.reviewer_feedback;
+
+      updateWorkflowStepper(status, {
+        beforeRun,
+        beforeHv,
+        feedback,
+        afterRun,
+        afterHv,
+        comparison: data.comparison
+      });
+
+      renderPhaseRun('BEFORE', beforeRun, beforeNorm);
+      renderHumanVerbatim('BEFORE', beforeHv);
+
+      renderReviewerAssessment(feedback);
+
+      renderPhaseRun('AFTER', afterRun, afterNorm);
+      renderHumanVerbatim('AFTER', afterHv);
+
+      renderComparison(data.comparison);
+      renderCvdAdvisory(data);
+      renderInspector(data);
+    }
+
+    function renderTargetSpans(spans) {
+      if (!targetSpansList) return;
+      targetSpansList.innerHTML = '';
+      if (!spans || spans.length === 0) {
+        const emptyBadge = document.createElement('span');
+        emptyBadge.className = 'badge badge-blue';
+        emptyBadge.textContent = 'Chưa có từ khóa mục tiêu';
+        targetSpansList.appendChild(emptyBadge);
+        return;
+      }
+      spans.forEach(span => {
+        const chip = document.createElement('span');
+        chip.className = 'span-chip';
+        chip.textContent = span;
+        targetSpansList.appendChild(chip);
+      });
+    }
+
+    function updateWorkflowStepper(status, ctx) {
+      stepperItems.forEach(item => {
+        const step = parseInt(item.getAttribute('data-step'), 10);
+        item.classList.remove('active', 'completed');
+
+        const hasBeforeRun = Boolean(ctx.beforeRun && ctx.beforeRun.run_id);
+        const hasBeforeHv = Boolean(ctx.beforeHv && (ctx.beforeHv.transcript || ctx.beforeHv.verbatim_text));
+        const hasFeedback = Boolean(ctx.feedback && (ctx.feedback.overall_classification || ctx.feedback.error_classification || ctx.feedback.classification));
+        const hasAfterRun = Boolean(ctx.afterRun && ctx.afterRun.run_id);
+        const hasAfterHv = Boolean(ctx.afterHv && (ctx.afterHv.transcript || ctx.afterHv.verbatim_text));
+        const hasComparison = Boolean(ctx.comparison && ctx.comparison.before_run_id);
+
+        if (step === 1) {
+          item.classList.add('completed');
+        } else if (step === 2) {
+          if (hasBeforeRun && hasBeforeHv) item.classList.add('completed');
+          else item.classList.add('active');
+        } else if (step === 3) {
+          if (hasFeedback) item.classList.add('completed');
+          else if (hasBeforeRun && hasBeforeHv) item.classList.add('active');
+        } else if (step === 4) {
+          if (hasAfterRun && hasAfterHv) item.classList.add('completed');
+          else if (hasFeedback) item.classList.add('active');
+        } else if (step === 5) {
+          if (hasComparison) item.classList.add('completed');
+          else if (hasAfterRun && hasAfterHv) item.classList.add('active');
+        }
+      });
+    }
+
+    function renderPhaseRun(phase, runData, normData) {
+      const isBefore = phase === 'BEFORE';
+      const statusTag = isBefore ? beforeRunStatusTag : afterRunStatusTag;
+      const player = isBefore ? beforeAudioPlayer : afterAudioPlayer;
+      const provenanceTag = isBefore ? beforeAsrProvenance : afterAsrProvenance;
+      const asrTextEl = isBefore ? beforeAsrText : afterAsrText;
+      const qaStatusEl = isBefore ? beforeQaStatus : afterQaStatus;
+      const durEl = isBefore ? beforeDuration : afterDuration;
+      const wcEl = isBefore ? beforeWordCount : afterWordCount;
+      const retakeBtn = isBefore ? beforeRetakeBtn : afterRetakeBtn;
+
+      if (!runData || !runData.run_id) {
+        setTextSafe(statusTag, 'Chưa có dữ liệu');
+        setTextSafe(provenanceTag, '--');
+        setTextSafe(asrTextEl, 'Chưa có kết quả nhận dạng.');
+        setTextSafe(qaStatusEl, '--');
+        setTextSafe(durEl, '0.0s');
+        setTextSafe(wcEl, '0');
+        if (retakeBtn) retakeBtn.classList.add('hidden');
+        if (player) player.removeAttribute('src');
+        return;
+      }
+
+      const phaseName = runData.phase || phase;
+      setTextSafe(statusTag, `Đã chạy (${phaseName})`);
+      const prov = runData.provider || (runData.is_simulated ? 'SIMULATED / FIXTURE' : (runData.provenance && runData.provenance.provider ? runData.provenance.provider.toUpperCase() : 'LIVE CLOUD'));
+      setTextSafe(provenanceTag, prov);
+
+      const resolvedText = (normData && normData.text) || runData.text || runData.asr_transcript || '(Transcript rỗng)';
+      setTextSafe(asrTextEl, resolvedText);
+
+      const qaStat = runData.audio_qa_status || 'PASS';
+      setTextSafe(qaStatusEl, qaStat);
+
+      const durVal = runData.duration_sec || runData.duration_seconds || (normData && normData.duration_sec) || 0;
+      setTextSafe(durEl, `${Number(durVal).toFixed(1)}s`);
+
+      const wcVal = runData.word_count || (normData && normData.word_count) || (resolvedText.split(/\s+/).filter(Boolean).length);
+      setTextSafe(wcEl, String(wcVal));
+
+      if (retakeBtn) retakeBtn.classList.remove('hidden');
+
+      if (player && currentCaseId) {
+        player.src = `/api/verify00/cases/${encodeURIComponent(currentCaseId)}/phases/${phase}/audio?t=${Date.now()}`;
+      }
+    }
+
+    function renderHumanVerbatim(phase, hvData) {
+      const isBefore = phase === 'BEFORE';
+      const badge = isBefore ? beforeHvRevisionBadge : afterHvRevisionBadge;
+      const input = isBefore ? beforeHumanTranscriptInput : afterHumanTranscriptInput;
+      const spansList = isBefore ? beforeUncertainSpansList : afterUncertainSpansList;
+      const notesList = isBefore ? beforeUnresolvedNotesList : afterUnresolvedNotesList;
+      const newRevBtn = isBefore ? newRevisionBeforeHumanBtn : newRevisionAfterHumanBtn;
+
+      if (spansList) spansList.innerHTML = '';
+      if (notesList) notesList.innerHTML = '';
+
+      if (!hvData) {
+        setTextSafe(badge, 'Bản rà soát: R1');
+        if (input) input.value = '';
+        if (newRevBtn) newRevBtn.classList.add('hidden');
+        return;
+      }
+
+      setTextSafe(badge, `Bản rà soát: R${hvData.revision || 1}`);
+      if (input) input.value = hvData.transcript || hvData.verbatim_text || '';
+      if (newRevBtn) newRevBtn.classList.remove('hidden');
+
+      if (spansList && hvData.uncertain_spans && Array.isArray(hvData.uncertain_spans)) {
+        hvData.uncertain_spans.forEach(s => addSpanRow(spansList, s));
+      }
+
+      if (notesList && hvData.unresolved_notes && Array.isArray(hvData.unresolved_notes)) {
+        hvData.unresolved_notes.forEach(n => addNoteRow(notesList, n));
+      }
+    }
+
+    function renderReviewerAssessment(fbData) {
+      if (!fbData) {
+        setTextSafe(feedbackRevisionBadge, 'Bản đánh giá: R1');
+        if (feedbackToSpeakerInput) feedbackToSpeakerInput.value = '';
+        if (reviewerAliasInput) reviewerAliasInput.value = 'Thẩm định viên 1';
+        if (newRevisionFeedbackBtn) newRevisionFeedbackBtn.classList.add('hidden');
+        return;
+      }
+
+      setTextSafe(feedbackRevisionBadge, `Bản đánh giá: R${fbData.revision || 1}`);
+      if (feedbackToSpeakerInput) feedbackToSpeakerInput.value = fbData.feedback_to_speaker || '';
+      if (reviewerAliasInput) reviewerAliasInput.value = fbData.reviewer_id_or_alias || fbData.reviewer_alias || 'Thẩm định viên 1';
+
+      const cls = fbData.overall_classification || fbData.error_classification || fbData.classification;
+      if (cls) {
+        const radio = document.querySelector(`input[name="errorClassification"][value="${cls}"]`);
+        if (radio) radio.checked = true;
+      }
+      if (newRevisionFeedbackBtn) newRevisionFeedbackBtn.classList.remove('hidden');
+    }
+
+    function renderComparison(comp) {
+      if (!comparisonEmptyNotice || !comparisonContentBox) return;
+
+      if (!comp || !comp.before_run_id) {
+        comparisonEmptyNotice.classList.remove('hidden');
+        comparisonContentBox.classList.add('hidden');
+        return;
+      }
+
+      comparisonEmptyNotice.classList.add('hidden');
+      comparisonContentBox.classList.remove('hidden');
+
+      setTextSafe(compBeforeRunId, comp.before_run_id);
+      setTextSafe(compBeforeAsrText, comp.before_asr || comp.before_asr_text || '--');
+      setTextSafe(compBeforeHumanText, comp.before_human_verbatim || '--');
+      setTextSafe(compBeforeClassification, comp.before_classification || comp.reviewer_classification || '--');
+
+      setTextSafe(compAfterRunId, comp.after_run_id);
+      setTextSafe(compAfterAsrText, comp.after_asr || comp.after_asr_text || '--');
+      setTextSafe(compAfterHumanText, comp.after_human_verbatim || '--');
+      setTextSafe(compAfterStatus, comp.paired_status || 'COMPLETED');
+
+      if (targetSpansTableBody) {
+        targetSpansTableBody.innerHTML = '';
+        const tableData = comp.target_span_outcomes || comp.target_spans_table || [];
+
+        if (tableData.length === 0) {
+          const row = document.createElement('tr');
+          const td = document.createElement('td');
+          td.setAttribute('colspan', '6');
+          td.className = 'text-center';
+          td.textContent = 'Chưa có từ khóa mục tiêu để kiểm chứng tiến độ.';
+          row.appendChild(td);
+          targetSpansTableBody.appendChild(row);
+          return;
+        }
+
+        tableData.forEach(item => {
+          const tr = document.createElement('tr');
+
+          const tdSpan = document.createElement('td');
+          tdSpan.style.fontWeight = '600';
+          tdSpan.textContent = item.target_span || item.span || '';
+          tr.appendChild(tdSpan);
+
+          const tdBHv = document.createElement('td');
+          tdBHv.textContent = item.before_in_human ? '✅ Có' : '❌ Không';
+          tr.appendChild(tdBHv);
+
+          const tdBAsr = document.createElement('td');
+          tdBAsr.textContent = item.before_in_asr ? '✅ Có' : '❌ Không';
+          tr.appendChild(tdBAsr);
+
+          const tdAHv = document.createElement('td');
+          tdAHv.textContent = item.after_in_human ? '✅ Có' : '❌ Không';
+          tr.appendChild(tdAHv);
+
+          const tdAAsr = document.createElement('td');
+          tdAAsr.textContent = item.after_in_asr ? '✅ Có' : '❌ Không';
+          tr.appendChild(tdAAsr);
+
+          const tdProg = document.createElement('td');
+          const badgeProg = document.createElement('span');
+          const improved = item.improved_in_after ?? item.improved;
+          badgeProg.className = improved ? 'badge badge-green' : (item.after_in_human ? 'badge badge-blue' : 'badge badge-amber');
+          badgeProg.textContent = improved ? 'TIẾN BỘ / ĐÃ KHẮC PHỤC' : (item.after_in_human ? 'ĐẠT / CHUẨN' : 'CHƯA ĐỔI / CẦN LUYỆN THÊM');
+          tdProg.appendChild(badgeProg);
+          tr.appendChild(tdProg);
+
+          targetSpansTableBody.appendChild(tr);
+        });
+      }
+    }
+
+    function renderCvdAdvisory(data) {
+      if (!cvdCandidatesList) return;
+      cvdCandidatesList.innerHTML = '';
+      const beforePhase = (data.phases && data.phases.BEFORE) || {};
+      const cvd = beforePhase.cvd_result || data.cvd_result || {};
+      const candidateItems = cvd.candidate_items || [];
+
+      if (candidateItems.length > 0) {
+        candidateItems.forEach(itemData => {
+          const item = document.createElement('div');
+          item.className = 'cvd-candidate-item';
+
+          const info = document.createElement('div');
+          info.className = 'cvd-candidate-info';
+
+          const strong = document.createElement('strong');
+          strong.textContent = itemData.token || itemData.span || '';
+          info.appendChild(strong);
+
+          const spanSub = document.createElement('span');
+          spanSub.textContent = itemData.note || 'Mục kiểm tra phương ngữ / phát âm đặc thù (Khuyến nghị nghe lại)';
+          info.appendChild(spanSub);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge-shadow-mode';
+          badge.textContent = 'ADVISORY ONLY';
+
+          item.appendChild(info);
+          item.appendChild(badge);
+          cvdCandidatesList.appendChild(item);
+        });
+        return;
+      }
+
+      const manifest = data.manifest || {};
+      const spans = manifest.target_spans || [];
+
+      if (spans.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'empty-hint';
+        p.textContent = 'Không có từ khóa nghi vấn nào từ CVD trong ca thẩm định này.';
+        cvdCandidatesList.appendChild(p);
+        return;
+      }
+
+      spans.forEach(word => {
+        const item = document.createElement('div');
+        item.className = 'cvd-candidate-item';
+
+        const info = document.createElement('div');
+        info.className = 'cvd-candidate-info';
+
+        const strong = document.createElement('strong');
+        strong.textContent = word;
+        info.appendChild(strong);
+
+        const spanSub = document.createElement('span');
+        spanSub.textContent = 'Mục kiểm tra phương ngữ / phát âm đặc thù (Khuyến nghị nghe lại)';
+        info.appendChild(spanSub);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge-shadow-mode';
+        badge.textContent = 'ADVISORY ONLY';
+
+        item.appendChild(info);
+        item.appendChild(badge);
+        cvdCandidatesList.appendChild(item);
+      });
+    }
+
+    function renderInspector(data) {
+      if (inspectorSegmentsTableBody) {
+        inspectorSegmentsTableBody.innerHTML = '';
+        const beforePhase = (data.phases && data.phases.BEFORE) || {};
+        const segments = (beforePhase.normalized_asr && beforePhase.normalized_asr.segments) || (beforePhase.run && beforePhase.run.segments) || (data.runs && data.runs.BEFORE && data.runs.BEFORE.segments) || [];
+
+        if (segments.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.setAttribute('colspan', '4');
+          td.className = 'text-center';
+          td.textContent = 'Chưa có dữ liệu segment từ mô hình.';
+          tr.appendChild(td);
+          inspectorSegmentsTableBody.appendChild(tr);
+        } else {
+          segments.forEach((seg, idx) => {
+            const tr = document.createElement('tr');
+
+            const tdIdx = document.createElement('td');
+            tdIdx.textContent = String(idx + 1);
+            tr.appendChild(tdIdx);
+
+            const tdTime = document.createElement('td');
+            tdTime.textContent = `${(seg.start || 0).toFixed(2)}s ➔ ${(seg.end || 0).toFixed(2)}s`;
+            tr.appendChild(tdTime);
+
+            const tdDur = document.createElement('td');
+            tdDur.textContent = `${((seg.end || 0) - (seg.start || 0)).toFixed(2)}s`;
+            tr.appendChild(tdDur);
+
+            const tdText = document.createElement('td');
+            tdText.textContent = seg.text || '';
+            tr.appendChild(tdText);
+
+            inspectorSegmentsTableBody.appendChild(tr);
+          });
+        }
+      }
+
+      if (inspectorRawJsonCode) {
+        inspectorRawJsonCode.textContent = JSON.stringify(data, null, 2);
+      }
+    }
+
+    function addSpanRow(container, initial = {}) {
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'span-row';
+
+      const inputText = document.createElement('input');
+      inputText.type = 'text';
+      inputText.className = 'span-input-text';
+      inputText.placeholder = 'Đoạn từ nghi vấn';
+      inputText.value = initial.span_text || initial.token || initial.span || '';
+
+      const inputStart = document.createElement('input');
+      inputStart.type = 'number';
+      inputStart.step = '0.1';
+      inputStart.className = 'span-input-time';
+      inputStart.placeholder = 'Bắt đầu(s)';
+      inputStart.value = initial.start_sec != null ? initial.start_sec : (initial.start != null ? initial.start : '');
+
+      const inputEnd = document.createElement('input');
+      inputEnd.type = 'number';
+      inputEnd.step = '0.1';
+      inputEnd.className = 'span-input-time';
+      inputEnd.placeholder = 'Kết thúc(s)';
+      inputEnd.value = initial.end_sec != null ? initial.end_sec : (initial.end != null ? initial.end : '');
+
+      const inputReason = document.createElement('input');
+      inputReason.type = 'text';
+      inputReason.className = 'span-input-reason';
+      inputReason.placeholder = 'Lý do chưa chắc chắn';
+      inputReason.value = initial.reason || initial.human_note || initial.note || '';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-row';
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', () => row.remove());
+
+      row.appendChild(inputText);
+      row.appendChild(inputStart);
+      row.appendChild(inputEnd);
+      row.appendChild(inputReason);
+      row.appendChild(removeBtn);
+
+      container.appendChild(row);
+    }
+
+    function addNoteRow(container, noteText = '') {
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'note-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'note-input-text';
+      input.placeholder = 'Ghi chú thẩm định chưa định vị thời gian...';
+      input.value = typeof noteText === 'string' ? noteText : (noteText.note || '');
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-row';
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', () => row.remove());
+
+      row.appendChild(input);
+      row.appendChild(removeBtn);
+      container.appendChild(row);
+    }
+
+    if (addBeforeUncertainSpanBtn) addBeforeUncertainSpanBtn.addEventListener('click', () => addSpanRow(beforeUncertainSpansList));
+    if (addAfterUncertainSpanBtn) addAfterUncertainSpanBtn.addEventListener('click', () => addSpanRow(afterUncertainSpansList));
+    if (addBeforeNoteBtn) addBeforeNoteBtn.addEventListener('click', () => addNoteRow(beforeUnresolvedNotesList));
+    if (addAfterNoteBtn) addAfterNoteBtn.addEventListener('click', () => addNoteRow(afterUnresolvedNotesList));
+
+    function bindAudioControls(phase) {
+      const isBefore = phase === 'BEFORE';
+      const fileInput = isBefore ? beforeFileInput : afterFileInput;
+      const uploadBtn = isBefore ? beforeUploadBtn : afterUploadBtn;
+      const recordBtn = isBefore ? beforeRecordBtn : afterRecordBtn;
+      const fixtureBtn = isBefore ? beforeFixtureBtn : afterFixtureBtn;
+      const fileLabel = isBefore ? beforeSelectedFileName : afterSelectedFileName;
+      const player = isBefore ? beforeAudioPlayer : afterAudioPlayer;
+      const state = audioState[phase];
+
+      if (uploadBtn && fileInput) {
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            state.file = file;
+            state.blob = null;
+            state.isFixture = false;
+            setTextSafe(fileLabel, `📁 Đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`);
+            if (player) player.src = URL.createObjectURL(file);
+          }
+        });
+      }
+
+      if (fixtureBtn) {
+        fixtureBtn.addEventListener('click', () => {
+          state.isFixture = true;
+          state.file = null;
+          state.blob = null;
+          setTextSafe(fileLabel, '🎯 Sử dụng Benchmark Fixture đối chứng chuẩn SEAP');
+          if (player) player.src = '/static/fixtures/seap_intro_fixture.wav';
+        });
+      }
+
+      if (recordBtn) {
+        recordBtn.addEventListener('click', async () => {
+          if (!state.isRecording) {
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              let selectedMime = 'audio/webm';
+              if (typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function') {
+                for (const mime of ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) {
+                  if (MediaRecorder.isTypeSupported(mime)) {
+                    selectedMime = mime;
+                    break;
+                  }
+                }
+              }
+              state.mediaRecorder = new MediaRecorder(stream, selectedMime ? { mimeType: selectedMime } : undefined);
+              state.chunks = [];
+
+              state.mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) state.chunks.push(e.data);
+              };
+
+              state.mediaRecorder.onstop = () => {
+                const mime = state.mediaRecorder.mimeType || 'audio/webm';
+                const ext = resolveRecordingExtension(mime);
+                const blob = new Blob(state.chunks, { type: mime });
+                state.blob = blob;
+                state.file = new File([blob], `recording_${phase}.${ext}`, { type: mime });
+                state.isFixture = false;
+                setTextSafe(fileLabel, `🎙️ Bản thu mic (${(blob.size / 1024).toFixed(1)} KB)`);
+                if (player) player.src = URL.createObjectURL(blob);
+                stream.getTracks().forEach(t => t.stop());
+              };
+
+              state.mediaRecorder.start();
+              state.isRecording = true;
+              recordBtn.textContent = '⏹️ Dừng thu';
+              recordBtn.className = 'btn btn-danger btn-sm';
+            } catch (err) {
+              console.error('Microphone error:', err);
+              alert('Không thể truy cập Microphone: ' + err.message);
+            }
+          } else {
+            if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+              state.mediaRecorder.stop();
+            }
+            state.isRecording = false;
+            recordBtn.textContent = `🎙️ Thu mic Lần ${isBefore ? '1' : '2'}`;
+            recordBtn.className = 'btn btn-secondary btn-sm';
+          }
+        });
+      }
+    }
+
+    bindAudioControls('BEFORE');
+    bindAudioControls('AFTER');
+
+    async function executePhaseAsr(phase) {
+      if (!currentCaseId) {
+        alert('Vui lòng chọn hoặc tạo Ca thẩm định trước.');
+        return;
+      }
+
+      const isBefore = phase === 'BEFORE';
+      const state = audioState[phase];
+      const btn = isBefore ? runBeforeAsrBtn : runAfterAsrBtn;
+      const consent = cloudAsrConsentCheck ? cloudAsrConsentCheck.checked : false;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `⏳ Đang xử lý nhận dạng ${phase}...`;
+      }
+
+      try {
+        let res;
+        if (state.file) {
+          const fd = new FormData();
+          fd.append('audio_file', state.file);
+          fd.append('cloud_asr_consent', consent ? 'true' : 'false');
+          fd.append('is_fixture', 'false');
+
+          res = await fetch(`/api/verify00/cases/${encodeURIComponent(currentCaseId)}/phases/${phase}`, {
+            method: 'POST',
+            body: fd
+          });
+        } else {
+          res = await fetch(`/api/verify00/cases/${encodeURIComponent(currentCaseId)}/phases/${phase}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              is_fixture: true,
+              cloud_asr_consent: consent
+            })
+          });
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Lỗi chạy ASR ${phase}`);
+        }
+
+        await selectCase(currentCaseId);
+      } catch (err) {
+        console.error(`Error running ASR for ${phase}:`, err);
+        alert(`Lỗi nhận dạng: ${err.message}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `⚡ Chạy Nhận dạng ASR Lần ${isBefore ? '1 (BEFORE)' : '2 (AFTER)'}`;
+        }
+      }
+    }
+
+    if (runBeforeAsrBtn) runBeforeAsrBtn.addEventListener('click', () => executePhaseAsr('BEFORE'));
+    if (runAfterAsrBtn) runAfterAsrBtn.addEventListener('click', () => executePhaseAsr('AFTER'));
+
+    function collectSpans(container) {
+      if (!container) return [];
+      const rows = container.querySelectorAll('.span-row');
+      const spans = [];
+      rows.forEach(r => {
+        const text = r.querySelector('.span-input-text').value.trim();
+        const start = parseFloat(r.querySelectorAll('.span-input-time')[0].value);
+        const end = parseFloat(r.querySelectorAll('.span-input-time')[1].value);
+        const reason = r.querySelector('.span-input-reason').value.trim();
+        if (text) {
+          spans.push({
+            span_text: text,
+            start_sec: isNaN(start) ? null : start,
+            end_sec: isNaN(end) ? null : end,
+            reason: reason || 'Chưa rõ âm'
+          });
+        }
+      });
+      return spans;
+    }
+
+    function collectNotes(container) {
+      if (!container) return [];
+      const rows = container.querySelectorAll('.note-row');
+      const notes = [];
+      rows.forEach(r => {
+        const text = r.querySelector('.note-input-text').value.trim();
+        if (text) notes.push(text);
+      });
+      return notes;
+    }
+
+    async function saveHumanVerbatim(phase, isNewRevision = false) {
+      if (!currentCaseId) return;
+
+      const isBefore = phase === 'BEFORE';
+      const input = isBefore ? beforeHumanTranscriptInput : afterHumanTranscriptInput;
+      const spansContainer = isBefore ? beforeUncertainSpansList : afterUncertainSpansList;
+      const notesContainer = isBefore ? beforeUnresolvedNotesList : afterUnresolvedNotesList;
+
+      const currentHv = currentCaseData && currentCaseData.human_verbatims && currentCaseData.human_verbatims[phase];
+      const curRev = currentHv ? currentHv.revision : 1;
+      const targetRev = isNewRevision ? curRev + 1 : curRev;
+
+      const payload = {
+        phase: phase,
+        verbatim_text: input ? input.value.trim() : '',
+        reviewer_alias: reviewerAliasInput ? reviewerAliasInput.value.trim() || 'Thẩm định viên 1' : 'Thẩm định viên 1',
+        uncertain_spans: collectSpans(spansContainer),
+        unresolved_notes: collectNotes(notesContainer),
+        expected_revision: targetRev
+      };
+
+      try {
+        const res = await fetch(`/api/verify00/cases/${encodeURIComponent(currentCaseId)}/human-verbatim`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Không thể lưu Human Verbatim');
+        }
+
+        await selectCase(currentCaseId);
+        alert(`✅ Đã lưu Human Verbatim ${phase} (R${targetRev}) thành công!`);
+      } catch (err) {
+        console.error('Error saving Human Verbatim:', err);
+        alert(`Lỗi: ${err.message}`);
+      }
+    }
+
+    if (saveBeforeHumanBtn) saveBeforeHumanBtn.addEventListener('click', () => saveHumanVerbatim('BEFORE', false));
+    if (newRevisionBeforeHumanBtn) newRevisionBeforeHumanBtn.addEventListener('click', () => saveHumanVerbatim('BEFORE', true));
+    if (saveAfterHumanBtn) saveAfterHumanBtn.addEventListener('click', () => saveHumanVerbatim('AFTER', false));
+    if (newRevisionAfterHumanBtn) newRevisionAfterHumanBtn.addEventListener('click', () => saveHumanVerbatim('AFTER', true));
+
+    async function saveReviewerFeedback(isNewRevision = false) {
+      if (!currentCaseId) return;
+
+      const selectedRadio = document.querySelector('input[name="errorClassification"]:checked');
+      const classification = selectedRadio ? selectedRadio.value : 'BOTH_POSSIBLE';
+      const feedback = feedbackToSpeakerInput ? feedbackToSpeakerInput.value.trim() : '';
+      const alias = reviewerAliasInput ? reviewerAliasInput.value.trim() || 'Thẩm định viên 1' : 'Thẩm định viên 1';
+
+      const curRev = (currentCaseData && currentCaseData.reviewer_feedback && currentCaseData.reviewer_feedback.revision) || 1;
+      const targetRev = isNewRevision ? curRev + 1 : curRev;
+
+      const payload = {
+        classification: classification,
+        feedback_to_speaker: feedback,
+        reviewer_alias: alias,
+        expected_revision: targetRev
+      };
+
+      try {
+        const res = await fetch(`/api/verify00/cases/${encodeURIComponent(currentCaseId)}/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Không thể lưu đánh giá thẩm định');
+        }
+
+        await selectCase(currentCaseId);
+        alert(`✅ Đã lưu Đánh giá & Góp ý Thẩm định (R${targetRev}) thành công!`);
+      } catch (err) {
+        console.error('Error saving Reviewer Feedback:', err);
+        alert(`Lỗi: ${err.message}`);
+      }
+    }
+
+    if (saveFeedbackBtn) saveFeedbackBtn.addEventListener('click', () => saveReviewerFeedback(false));
+    if (newRevisionFeedbackBtn) newRevisionFeedbackBtn.addEventListener('click', () => saveReviewerFeedback(true));
+
+    if (generateComparisonBtn) {
+      generateComparisonBtn.addEventListener('click', async () => {
+        if (!currentCaseId) return;
+
+        generateComparisonBtn.disabled = true;
+        const origText = generateComparisonBtn.textContent;
+        generateComparisonBtn.textContent = '⏳ Đang tạo bảng đối chiếu...';
+
+        try {
+          const res = await fetch(`/api/verify00/cases/${encodeURIComponent(currentCaseId)}/comparison`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Không thể tạo so sánh đối chứng');
+          }
+
+          await selectCase(currentCaseId);
+        } catch (err) {
+          console.error('Error generating comparison:', err);
+          alert(`Lỗi đối chứng: ${err.message}`);
+        } finally {
+          generateComparisonBtn.disabled = false;
+          generateComparisonBtn.textContent = origText;
+        }
+      });
+    }
+
+    if (openNewCaseModalBtn && newCaseModal) {
+      openNewCaseModalBtn.addEventListener('click', () => {
+        newCaseModal.classList.remove('hidden');
+      });
+    }
+
+    function closeModal() {
+      if (newCaseModal) newCaseModal.classList.add('hidden');
+    }
+
+    if (closeNewCaseModalBtn) closeNewCaseModalBtn.addEventListener('click', closeModal);
+    if (cancelNewCaseBtn) cancelNewCaseBtn.addEventListener('click', closeModal);
+
+    if (newCaseForm) {
+      newCaseForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const caseId = document.getElementById('newCaseIdInput').value.trim();
+        const intendedScript = document.getElementById('newCaseScriptInput').value.trim();
+        const targetSpansRaw = document.getElementById('newCaseTargetSpansInput').value.trim();
+        const speakerGroup = document.getElementById('newCaseSpeakerGroupInput').value.trim() || 'PILOT-A';
+        const notes = document.getElementById('newCaseNotesInput').value.trim();
+
+        const targetSpans = targetSpansRaw
+          ? targetSpansRaw.split(',').map(s => s.trim()).filter(Boolean)
+          : [];
+
+        const payload = {
+          case_id: caseId,
+          intended_script: intendedScript,
+          target_spans: targetSpans,
+          speaker_group: speakerGroup,
+          notes: notes
+        };
+
+        try {
+          const res = await fetch('/api/verify00/cases', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Không thể tạo ca mới');
+          }
+
+          closeModal();
+          newCaseForm.reset();
+          await loadCases();
+          selectCase(caseId);
+        } catch (err) {
+          console.error('Error creating new case:', err);
+          alert(`Lỗi tạo ca: ${err.message}`);
+        }
+      });
+    }
+
+    if (copyJsonBtn) {
+      copyJsonBtn.addEventListener('click', () => {
+        if (currentCaseData) {
+          navigator.clipboard.writeText(JSON.stringify(currentCaseData, null, 2));
+          const origText = copyJsonBtn.textContent;
+          copyJsonBtn.textContent = '✅ Đã chép!';
+          setTimeout(() => { copyJsonBtn.textContent = origText; }, 2000);
+        }
+      });
+    }
   }
 });
 }

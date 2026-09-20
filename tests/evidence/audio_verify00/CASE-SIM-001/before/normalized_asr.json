@@ -1,0 +1,53 @@
+{
+  "run_id": "RUN-CASE-SIM-001-BEFORE-1789917590",
+  "case_id": "CASE-SIM-001",
+  "phase": "BEFORE",
+  "text": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+  "duration_sec": 5.42,
+  "word_count": 25,
+  "segments": [
+    {
+      "id": 0,
+      "start_sec": 0.0,
+      "end_sec": 2.2,
+      "text": "Kính chào hội đồng khoa học.",
+      "seek": 0,
+      "avg_logprob": -0.15,
+      "no_speech_prob": 0.01,
+      "compression_ratio": null,
+      "temperature": null
+    },
+    {
+      "id": 1,
+      "start_sec": 2.2,
+      "end_sec": 5.42,
+      "text": "Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+      "seek": 0,
+      "avg_logprob": -0.22,
+      "no_speech_prob": 0.02,
+      "compression_ratio": null,
+      "temperature": null
+    }
+  ],
+  "words": [],
+  "provenance": {
+    "source_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+    "canonical_sha256": "27111b568dffa789b0edd3a2a5c945dcf810f1d55b0997c19403788230c231ff",
+    "source_format": "audio/wav",
+    "canonical_format": "audio/wav;rate=16000;channels=1;bits=16",
+    "source_sample_rate": 16000,
+    "canonical_sample_rate": 16000,
+    "source_channels": 1,
+    "canonical_channels": 1,
+    "processor_revision": "1.0.0",
+    "processing_steps": [
+      {
+        "name": "decode",
+        "format": "audio/wav",
+        "channels": 1,
+        "sample_rate": 16000,
+        "bit_depth": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": "NEEDS_REVIEW",
+  "confidence_available": false,
+  "message": "Không có word-level confidence từ provider. CVD chỉ đưa cảnh báo để người kiểm tra nghe lại.",
+  "candidate_items": [
+    {
+      "token": "nghiên kíu",
+      "start": 3.1,
+      "end": 3.8,
+      "note": "Từ ngữ có thể là biến thể phát âm hoặc lỗi phát âm (nghiên cứu -> nghiên kíu)"
+    },
+    {
+      "token": "bài lói",
+      "start": 4.2,
+      "end": 4.8,
+      "note": "Lỗi lẫn lộn phụ âm đầu L/N (bài nói -> bài lói)"
+    }
+  ],
+  "is_shadow": true,
+  "resolved_transcript": "Kính chào hội đồng khoa học. Hôm nay tôi xin báo cáo tiến độ nghiên kíu nền tảng đánh giá bài lói tự động SEAP.",
+  "advisory_only": true,
+  "automatic_replacement_blocked": true
+}
