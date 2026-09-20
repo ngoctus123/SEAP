@@ -22,6 +22,7 @@ import argparse
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
+import subprocess
 
 # Bootstrap sys.path
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -892,6 +893,95 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         self.assertTrue(run_file.exists())
         run_data = json.loads(run_file.read_text(encoding="utf-8"))
         self.assertEqual(run_data["audio_sha256"], run_data["canonical_audio_sha256"])
+
+    def test_persistent_provider_budget_multiprocess_contention_single_unit(self):
+        """30. Verify PersistentProviderBudget eliminates double-reservation across concurrent OS processes (E-01, E-02)."""
+        worker_code = (
+            "import sys\n"
+            "from seap.voice.provider_budget import PersistentProviderBudget\n"
+            "budget = PersistentProviderBudget(sys.argv[1])\n"
+            "res = budget.reserve_call()\n"
+            "print('SUCCESS' if res else 'REJECTED')\n"
+        )
+        repo_root = Path(__file__).resolve().parent.parent.parent
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(repo_root / "src")
+
+        for iteration in range(5):
+            budget_path = Path(self.temp_dir.name) / f"contention_single_{iteration}.json"
+            PersistentProviderBudget.create_budget_file(budget_path, total_calls=1)
+
+            proc1 = subprocess.Popen(
+                [sys.executable, "-c", worker_code, str(budget_path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env
+            )
+            proc2 = subprocess.Popen(
+                [sys.executable, "-c", worker_code, str(budget_path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env
+            )
+
+            out1, err1 = proc1.communicate()
+            out2, err2 = proc2.communicate()
+
+            self.assertEqual(proc1.returncode, 0, f"proc1 stderr: {err1}")
+            self.assertEqual(proc2.returncode, 0, f"proc2 stderr: {err2}")
+
+            results = [out1.strip(), out2.strip()]
+            self.assertEqual(results.count("SUCCESS"), 1, f"Iteration {iteration}: {results}")
+            self.assertEqual(results.count("REJECTED"), 1, f"Iteration {iteration}: {results}")
+
+            data = json.loads(budget_path.read_text(encoding="utf-8"))
+            self.assertEqual(data["remaining_calls"], 0)
+            self.assertEqual(data["consumed_calls"], 1)
+
+    def test_persistent_provider_budget_multiprocess_contention_n_units(self):
+        """31. Verify PersistentProviderBudget enforces N-capacity across M concurrent OS processes (M > N) (E-01, E-02)."""
+        worker_code = (
+            "import sys\n"
+            "from seap.voice.provider_budget import PersistentProviderBudget\n"
+            "budget = PersistentProviderBudget(sys.argv[1])\n"
+            "res = budget.reserve_call()\n"
+            "print('SUCCESS' if res else 'REJECTED')\n"
+        )
+        repo_root = Path(__file__).resolve().parent.parent.parent
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(repo_root / "src")
+
+        n_units = 3
+        m_processes = 7
+
+        budget_path = Path(self.temp_dir.name) / "contention_m_gt_n.json"
+        PersistentProviderBudget.create_budget_file(budget_path, total_calls=n_units)
+
+        procs = [
+            subprocess.Popen(
+                [sys.executable, "-c", worker_code, str(budget_path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env
+            )
+            for _ in range(m_processes)
+        ]
+
+        outputs = []
+        for i, p in enumerate(procs):
+            out, err = p.communicate()
+            self.assertEqual(p.returncode, 0, f"Process {i} stderr: {err}")
+            outputs.append(out.strip())
+
+        self.assertEqual(outputs.count("SUCCESS"), n_units)
+        self.assertEqual(outputs.count("REJECTED"), m_processes - n_units)
+
+        data = json.loads(budget_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["remaining_calls"], 0)
+        self.assertEqual(data["consumed_calls"], n_units)
 
 
 if __name__ == "__main__":
