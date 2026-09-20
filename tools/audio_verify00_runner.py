@@ -45,8 +45,10 @@ from seap.voice.audio_verify_store import (
 )
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.contracts import LiveASRAuthorization
+from seap.voice.provider_budget import ProviderCallBudget
 from seap.audio.canonicalize import canonicalize_audio
 from seap.voice.quality import analyze_audio_bytes
+import hashlib
 
 
 def resolve_api_key() -> str:
@@ -106,13 +108,23 @@ def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
     if qa.quality_status == "REJECT":
         print(f"[WARN] Audio QA REJECT issues: {qa.issues}")
 
-    # Save to local evidence store
+    # Save to local evidence store (P1-01: separate source and canonical bytes)
     evidence_store_dir = _REPO_ROOT / "demo_app" / "evidence_store"
     evidence_store_dir.mkdir(parents=True, exist_ok=True)
-    raw_hash = canon.provenance.canonical_sha256
-    evidence_file = evidence_store_dir / f"{raw_hash}.raw"
-    if not evidence_file.exists():
-        evidence_file.write_bytes(canon.canonical_bytes)
+
+    source_hash = hashlib.sha256(audio_bytes).hexdigest()
+    canon_hash = canon.provenance.canonical_sha256 if canon.provenance else hashlib.sha256(canon.canonical_bytes).hexdigest()
+
+    source_file = evidence_store_dir / f"{source_hash}.raw"
+    if not source_file.exists():
+        source_file.write_bytes(audio_bytes)
+
+    canon_file = evidence_store_dir / f"{canon_hash}.raw"
+    if not canon_file.exists():
+        canon_file.write_bytes(canon.canonical_bytes)
+
+    source_store_ref = f"demo_app/evidence_store/{source_hash}.raw"
+    canon_store_ref = f"demo_app/evidence_store/{canon_hash}.raw"
 
     # Call ASR
     api_key = resolve_api_key()
@@ -140,15 +152,35 @@ def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
         round_trip_ms = 150
         provider_label = "Simulation Fixture"
     else:
-        print("[*] Calling Groq Whisper Large-v3-Turbo...")
+        # P0-01: Explicit user consent verification
+        consent_granted = bool(getattr(args, "consent_live_cloud", False))
+        if not consent_granted:
+            print("[ERROR] UNAUTHORIZED: Live cloud ASR requires explicit user consent (--consent-live-cloud). Fail closed.", file=sys.stderr)
+            sys.exit(1)
+
+        # P0-01: Authoritative server policy verification
+        server_policy_allowed = os.environ.get("SEAP_ENABLE_LIVE_ASR", "false").lower() in ("true", "1", "yes")
+        if not server_policy_allowed:
+            print("[ERROR] UNAUTHORIZED: Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false). Fail closed.", file=sys.stderr)
+            sys.exit(1)
+
+        # P0-01: Authoritative atomic budget reservation
+        budget = ProviderCallBudget(initial_budget=10)
+        reserved = budget.reserve_call()
+        if not reserved:
+            print("[ERROR] BUDGET_EXHAUSTED: Zero remaining provider transport calls in budget. Fail closed.", file=sys.stderr)
+            sys.exit(1)
+
         auth = LiveASRAuthorization(
             consent_granted=True,
             provider_allowed=True,
             budget_reserved=True,
-            budget_remaining=10,
-            reason="Human Lead CLI Audio Verify00 execution"
+            budget_remaining=budget.get_remaining(),
+            reason="Explicit operator consent (--consent-live-cloud), SEAP_ENABLE_LIVE_ASR=true, and budget atomically reserved."
         )
-        adapter = GroqAdapter(api_key=api_key, authorization=auth)
+
+        print("[*] Calling Groq Whisper Large-v3-Turbo...")
+        adapter = GroqAdapter(api_key=api_key, authorization=auth, budget=budget)
         start_t = time.time()
         try:
             raw_resp = adapter.transcribe(canon.canonical_bytes, filename="canonical_audio.wav")
@@ -161,24 +193,31 @@ def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
     print(f"[OK] ASR Response ({round_trip_ms} ms):")
     print(f"     Transcript: \"{raw_resp.get('text', '')}\"")
 
-    # Persist artifacts into audio_verify00
-    run_info = store.store_phase_run(
-        case_id=case_id,
-        phase=phase,
-        audio_bytes=audio_bytes,
-        raw_provider_resp=raw_resp,
-        qa_report=qa,
-        provenance=canon.provenance,
-        provider_round_trip_ms=round_trip_ms,
-        provider=provider_label,
-        filename=filename,
-        evidence_store_ref=f"demo_app/evidence_store/{raw_hash}.raw",
-        force=args.force
-    )
+    # Persist artifacts into audio_verify00 (P1-01 & P1-03)
+    try:
+        run_info = store.store_phase_run(
+            case_id=case_id,
+            phase=phase,
+            audio_bytes=audio_bytes,
+            canonical_audio_bytes=canon.canonical_bytes,
+            raw_provider_resp=raw_resp,
+            qa_report=qa,
+            provenance=canon.provenance,
+            provider_round_trip_ms=round_trip_ms,
+            provider=provider_label,
+            filename=filename,
+            source_audio_store_ref=source_store_ref,
+            canonical_audio_store_ref=canon_store_ref,
+            force=args.force
+        )
+    except FileExistsError as e:
+        print(f"[ERROR] {e}", file=sys.stderr)
+        sys.exit(1)
 
     print(f"[OK] Run artifacts stored successfully:")
     print(f"     Run ID: {run_info['run_id']}")
-    print(f"     Audio SHA-256: {run_info['audio_sha256']}")
+    print(f"     Source Audio SHA-256: {run_info['source_audio_sha256']}")
+    print(f"     Canonical Audio SHA-256: {run_info['canonical_audio_sha256']}")
     print(f"     Git HEAD: {run_info['git_head']} (dirty={run_info['git_dirty']})")
     print(f"     Word Probability Present: {run_info['word_probability_present']}")
 
@@ -197,15 +236,28 @@ def cmd_enter_human(args: argparse.Namespace, store: AudioVerifyStore) -> None:
             print(f"[ERROR] Failed to parse uncertain_spans JSON: {e}", file=sys.stderr)
             sys.exit(1)
 
-    res = store.store_human_verbatim(
-        case_id=case_id,
-        phase=phase,
-        transcript=transcript,
-        reviewer_alias=reviewer,
-        uncertain_spans=uncertain_spans,
-        notes=args.notes.strip()
-    )
-    print(f"[OK] Stored human verbatim for {case_id} [{phase}]: \"{res['transcript']}\"")
+    unresolved_notes = []
+    if getattr(args, "unresolved_notes", None):
+        try:
+            unresolved_notes = json.loads(args.unresolved_notes)
+        except Exception as e:
+            print(f"[ERROR] Failed to parse unresolved_notes JSON: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    try:
+        res = store.store_human_verbatim(
+            case_id=case_id,
+            phase=phase,
+            transcript=transcript,
+            reviewer_alias=reviewer,
+            uncertain_spans=uncertain_spans,
+            unresolved_notes=unresolved_notes,
+            notes=args.notes.strip()
+        )
+        print(f"[OK] Stored human verbatim for {case_id} [{phase}]: \"{res['transcript']}\"")
+    except (ValueError, TypeError) as e:
+        print(f"[ERROR] Failed to store human verbatim: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 def cmd_enter_feedback(args: argparse.Namespace, store: AudioVerifyStore) -> None:
@@ -249,7 +301,7 @@ def cmd_compare(args: argparse.Namespace, store: AudioVerifyStore) -> None:
 def cmd_interactive(store: AudioVerifyStore) -> None:
     """Guided step-by-step interactive wizard for Human Lead."""
     print("=" * 70)
-    print("SEAP Audio 2 Verification Wizard (VERIFY00B)")
+    print("SEAP Audio 2 Verification Wizard (VERIFY00C)")
     print("=" * 70)
 
     # Step 1: Case ID
@@ -276,13 +328,16 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
         while not os.path.exists(audio_file):
             audio_file = input("File not found! Please enter valid path: ").strip()
 
-        # Call run_phase
+        consent_ans = input("Grant explicit consent for live cloud ASR transport? (yes/no) [no]: ").strip().lower()
+        consent_granted = consent_ans in ("yes", "y")
+
         ns = argparse.Namespace(
             case_id=case_id,
             phase="BEFORE",
             audio_file=audio_file,
             simulate=False,
             mock_text="",
+            consent_live_cloud=consent_granted,
             force=False
         )
         cmd_run_phase(ns, store)
@@ -292,19 +347,39 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
     if not before_human_path.exists():
         print(f"\n--- Step 3: Enter Human Verbatim for BEFORE ---")
         transcript = input("What did the speaker actually say (verbatim heard)? ").strip()
-        uncertain_note = input("Any uncertain span note (leave empty if none): ").strip()
+        uncertain_ans = input("Any uncertain/ambiguous acoustic spans heard? (yes/no) [no]: ").strip().lower()
         uncertain_spans = []
-        if uncertain_note:
-            uncertain_spans.append({
-                "status": "UNCERTAIN",
-                "human_note": uncertain_note
-            })
+        unresolved_notes = []
+        if uncertain_ans in ("yes", "y"):
+            knows_time = input("Do you know the exact start and end timestamps in seconds? (yes/no) [no]: ").strip().lower() in ("yes", "y")
+            if knows_time:
+                try:
+                    s_sec = float(input("Enter start timestamp in seconds (e.g. 14.5): ").strip())
+                    e_sec = float(input("Enter end timestamp in seconds (e.g. 16.0): ").strip())
+                    note = input("Enter description of uncertainty: ").strip()
+                    uncertain_spans.append({
+                        "status": "UNCERTAIN",
+                        "start_sec": s_sec,
+                        "end_sec": e_sec,
+                        "human_note": note
+                    })
+                except ValueError as ve:
+                    print(f"[WARN] Invalid timestamp ({ve}); storing as unresolved note.")
+                    note = input("Enter description of uncertainty: ").strip()
+                    if note:
+                        unresolved_notes.append({"note": note, "source": "HUMAN_OBSERVATION"})
+            else:
+                note = input("Enter human observation note describing the unclear audio: ").strip()
+                if note:
+                    unresolved_notes.append({"note": note, "source": "HUMAN_OBSERVATION"})
+
         store.store_human_verbatim(
             case_id=case_id,
             phase="BEFORE",
             transcript=transcript,
             reviewer_alias="Human Lead",
-            uncertain_spans=uncertain_spans
+            uncertain_spans=uncertain_spans,
+            unresolved_notes=unresolved_notes
         )
         print("[OK] BEFORE human verbatim saved.")
 
@@ -331,12 +406,16 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
         while not os.path.exists(audio_file):
             audio_file = input("File not found! Please enter valid path: ").strip()
 
+        consent_ans = input("Grant explicit consent for live cloud ASR transport? (yes/no) [no]: ").strip().lower()
+        consent_granted = consent_ans in ("yes", "y")
+
         ns = argparse.Namespace(
             case_id=case_id,
             phase="AFTER",
             audio_file=audio_file,
             simulate=False,
             mock_text="",
+            consent_live_cloud=consent_granted,
             force=False
         )
         cmd_run_phase(ns, store)
@@ -346,19 +425,39 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
     if not after_human_path.exists():
         print(f"\n--- Step 6: Enter Human Verbatim for AFTER ---")
         transcript = input("What did the speaker say in Take 02 (verbatim heard)? ").strip()
-        uncertain_note = input("Any uncertain span note (leave empty if none): ").strip()
+        uncertain_ans = input("Any uncertain/ambiguous acoustic spans heard? (yes/no) [no]: ").strip().lower()
         uncertain_spans = []
-        if uncertain_note:
-            uncertain_spans.append({
-                "status": "UNCERTAIN",
-                "human_note": uncertain_note
-            })
+        unresolved_notes = []
+        if uncertain_ans in ("yes", "y"):
+            knows_time = input("Do you know the exact start and end timestamps in seconds? (yes/no) [no]: ").strip().lower() in ("yes", "y")
+            if knows_time:
+                try:
+                    s_sec = float(input("Enter start timestamp in seconds (e.g. 14.5): ").strip())
+                    e_sec = float(input("Enter end timestamp in seconds (e.g. 16.0): ").strip())
+                    note = input("Enter description of uncertainty: ").strip()
+                    uncertain_spans.append({
+                        "status": "UNCERTAIN",
+                        "start_sec": s_sec,
+                        "end_sec": e_sec,
+                        "human_note": note
+                    })
+                except ValueError as ve:
+                    print(f"[WARN] Invalid timestamp ({ve}); storing as unresolved note.")
+                    note = input("Enter description of uncertainty: ").strip()
+                    if note:
+                        unresolved_notes.append({"note": note, "source": "HUMAN_OBSERVATION"})
+            else:
+                note = input("Enter human observation note describing the unclear audio: ").strip()
+                if note:
+                    unresolved_notes.append({"note": note, "source": "HUMAN_OBSERVATION"})
+
         store.store_human_verbatim(
             case_id=case_id,
             phase="AFTER",
             transcript=transcript,
             reviewer_alias="Human Lead",
-            uncertain_spans=uncertain_spans
+            uncertain_spans=uncertain_spans,
+            unresolved_notes=unresolved_notes
         )
         print("[OK] AFTER human verbatim saved.")
 
@@ -385,19 +484,21 @@ def main() -> None:
     # run-phase
     p_run = subparsers.add_parser("run-phase", help="Run ASR for a phase and store evidence")
     p_run.add_argument("--case-id", required=True, help="e.g. CASE-002")
-    p_run.add_argument("--phase", required=True, choices=["before", "after", "BEFORE", "AFTER"], help="BEFORE or AFTER")
+    p_run.add_argument("--phase", required=True, help="BEFORE, AFTER, or retake like BEFORE-R2")
     p_run.add_argument("--audio-file", required=True, help="Path to input audio file")
     p_run.add_argument("--simulate", action="store_true", help="Run in simulation mode without provider")
     p_run.add_argument("--mock-text", default="", help="Mock text for simulation")
-    p_run.add_argument("--force", action="store_true", help="Force overwrite existing phase run")
+    p_run.add_argument("--consent-live-cloud", action="store_true", default=False, help="Explicit user consent for live cloud ASR transport")
+    p_run.add_argument("--force", action="store_true", help="Deprecated; evidence is append-only and immutable")
 
     # enter-human
     p_human = subparsers.add_parser("enter-human", help="Record human verbatim transcript")
     p_human.add_argument("--case-id", required=True, help="e.g. CASE-002")
-    p_human.add_argument("--phase", required=True, choices=["before", "after", "BEFORE", "AFTER"], help="BEFORE or AFTER")
+    p_human.add_argument("--phase", required=True, help="BEFORE, AFTER, or retake like BEFORE-R2")
     p_human.add_argument("--transcript", required=True, help="Verbatim human transcript")
     p_human.add_argument("--reviewer", default="Human Lead", help="Reviewer alias")
-    p_human.add_argument("--uncertain-spans", default="", help="JSON array of uncertain spans")
+    p_human.add_argument("--uncertain-spans", default="", help="JSON array of uncertain spans with start_sec and end_sec")
+    p_human.add_argument("--unresolved-notes", default="", help="JSON array of unresolved notes without timestamps")
     p_human.add_argument("--notes", default="", help="Review notes")
 
     # enter-feedback

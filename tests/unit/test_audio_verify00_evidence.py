@@ -31,11 +31,16 @@ if str(_REPO_ROOT) not in sys.path:
 
 from seap.voice.audio_verify_store import (
     AudioVerifyStore,
+    DEFAULT_VERIFY00_DIR,
     sanitize_provider_response,
     audit_provider_probabilities,
-    ScientificClassification
+    validate_uncertain_span,
+    ScientificClassification,
+    FieldAttributionSource,
+    VALID_ATTRIBUTION_SOURCES
 )
-from seap.voice.groq_adapter import GroqAdapter, DEFAULT_SEAP_USER_AGENT
+from seap.voice.groq_adapter import GroqAdapter, GroqASRError, DEFAULT_SEAP_USER_AGENT
+from seap.voice.provider_budget import ProviderCallBudget
 from seap.voice.contracts import (
     CVDResult,
     PipelineStatus,
@@ -333,6 +338,303 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         self.assertNotIn("NT 10.0", ua)
         self.assertNotIn("Linux", ua)
         self.assertNotIn("Darwin", ua)
+
+    @patch("urllib.request.urlopen")
+    def test_authorization_fail_closed_missing_consent(self, mock_urlopen):
+        """11. Verify authorization fail-closed: missing user consent blocks provider transport (P0-01)."""
+        auth = LiveASRAuthorization(
+            consent_granted=False,
+            provider_allowed=True,
+            budget_reserved=True,
+            budget_remaining=5
+        )
+        self.assertFalse(auth.authorized)
+        adapter = GroqAdapter(api_key="gsk_valid_test_key_12345", authorization=auth)
+        with self.assertRaises(GroqASRError) as ctx:
+            adapter.transcribe(b"dummy audio", filename="test.wav")
+        self.assertEqual(ctx.exception.status_code, 403)
+        self.assertIn("UNAUTHORIZED", str(ctx.exception))
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_authorization_fail_closed_provider_policy_disabled(self, mock_urlopen):
+        """12. Verify authorization fail-closed: provider_allowed=False blocks transport (P0-01)."""
+        auth = LiveASRAuthorization(
+            consent_granted=True,
+            provider_allowed=False,
+            budget_reserved=True,
+            budget_remaining=5
+        )
+        self.assertFalse(auth.authorized)
+        adapter = GroqAdapter(api_key="gsk_valid_test_key_12345", authorization=auth)
+        with self.assertRaises(GroqASRError) as ctx:
+            adapter.transcribe(b"dummy audio", filename="test.wav")
+        self.assertEqual(ctx.exception.status_code, 403)
+        self.assertIn("UNAUTHORIZED", str(ctx.exception))
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_authorization_fail_closed_budget_exhausted(self, mock_urlopen):
+        """13. Verify authorization fail-closed: exhausted budget blocks provider call (P0-01)."""
+        budget = ProviderCallBudget(initial_budget=0)
+        self.assertFalse(budget.reserve_call())
+        auth = LiveASRAuthorization(
+            consent_granted=True,
+            provider_allowed=True,
+            budget_reserved=False,
+            budget_remaining=0
+        )
+        self.assertFalse(auth.authorized)
+        adapter = GroqAdapter(api_key="gsk_valid_test_key_12345", authorization=auth, budget=budget)
+        with self.assertRaises(GroqASRError) as ctx:
+            adapter.transcribe(b"dummy audio", filename="test.wav")
+        self.assertEqual(ctx.exception.status_code, 403)
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_authorization_order_valid_state_allows_call(self, mock_urlopen):
+        """14. Verify authorization order: valid consent, policy, and reserved budget allows transport (P0-01)."""
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = json.dumps({"text": "authorized success", "segments": []}).encode("utf-8")
+        mock_resp.__enter__.return_value = mock_resp
+        mock_urlopen.return_value = mock_resp
+
+        budget = ProviderCallBudget(initial_budget=5)
+        reserved = budget.reserve_call()
+        self.assertTrue(reserved)
+        auth = LiveASRAuthorization(
+            consent_granted=True,
+            provider_allowed=True,
+            budget_reserved=True,
+            budget_remaining=budget.get_remaining()
+        )
+        self.assertTrue(auth.authorized)
+
+        adapter = GroqAdapter(api_key="gsk_valid_test_key_12345", authorization=auth, budget=budget)
+        resp = adapter.transcribe(b"valid bytes", filename="test.wav")
+        self.assertEqual(resp["text"], "authorized success")
+        self.assertEqual(mock_urlopen.call_count, 1)
+
+    def test_source_and_canonical_provenance_separation(self):
+        """15. Verify source audio and canonical audio have separate hashes, refs, and bytes (P1-01)."""
+        case_id = "CASE-108"
+        self.store.init_case(case_id=case_id, intended_script="Testing provenance")
+
+        source_bytes = b"SOURCE_RAW_WEBM_OPUS_CONTAINER_12345"
+        canon_bytes = b"CANONICAL_PCM_16K_MONO_AUDIO_67890"
+
+        source_sha = hashlib.sha256(source_bytes).hexdigest()
+        canon_sha = hashlib.sha256(canon_bytes).hexdigest()
+        self.assertNotEqual(source_sha, canon_sha)
+
+        # Write dummy files to evidence store
+        ev_dir = _REPO_ROOT / "demo_app" / "evidence_store"
+        ev_dir.mkdir(parents=True, exist_ok=True)
+        (ev_dir / f"{source_sha}.raw").write_bytes(source_bytes)
+        (ev_dir / f"{canon_sha}.raw").write_bytes(canon_bytes)
+
+        run_info = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=source_bytes,
+            canonical_audio_bytes=canon_bytes,
+            raw_provider_resp={"text": "hello", "segments": []}
+        )
+
+        run_file = self.store.get_case_dir(case_id) / "before" / "run.json"
+        saved = json.loads(run_file.read_text(encoding="utf-8"))
+
+        self.assertEqual(saved["source_audio_sha256"], source_sha)
+        self.assertEqual(saved["canonical_audio_sha256"], canon_sha)
+        self.assertNotEqual(saved["source_audio_sha256"], saved["canonical_audio_sha256"])
+        self.assertIn(source_sha, saved["source_audio_store_ref"])
+        self.assertIn(canon_sha, saved["canonical_audio_store_ref"])
+
+        # Check invariant: ref bytes resolve and match respective hashes
+        resolved_source = (_REPO_ROOT / saved["source_audio_store_ref"]).read_bytes()
+        resolved_canon = (_REPO_ROOT / saved["canonical_audio_store_ref"]).read_bytes()
+        self.assertEqual(hashlib.sha256(resolved_source).hexdigest(), source_sha)
+        self.assertEqual(hashlib.sha256(resolved_canon).hexdigest(), canon_sha)
+
+    def test_uncertain_span_validation_rejections(self):
+        """16. Verify strict UNCERTAIN span timestamp validation rejects invalid types and bounds (P1-02)."""
+        # Non-dict
+        with self.assertRaises(TypeError):
+            validate_uncertain_span("not a dict")
+
+        # Wrong status
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "OTHER", "start_sec": 1.0, "end_sec": 2.0, "human_note": "note"})
+
+        # Missing timestamps
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "human_note": "note"})
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "end_sec": 2.0, "human_note": "note"})
+
+        # Bool timestamps (subclass of int in Python)
+        with self.assertRaises(TypeError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": True, "end_sec": 2.0, "human_note": "note"})
+        with self.assertRaises(TypeError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": False, "human_note": "note"})
+
+        # String timestamps
+        with self.assertRaises(TypeError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": "1.0", "end_sec": 2.0, "human_note": "note"})
+
+        # NaN / Infinity
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": float("nan"), "end_sec": 2.0, "human_note": "note"})
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": float("inf"), "human_note": "note"})
+
+        # Negative start
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": -0.5, "end_sec": 2.0, "human_note": "note"})
+
+        # Equal start and end
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 2.0, "end_sec": 2.0, "human_note": "note"})
+
+        # Inverted timing (end < start)
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 5.0, "end_sec": 2.0, "human_note": "note"})
+
+        # Exceeding authoritative duration
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": 15.0, "human_note": "note"}, audio_duration=10.0)
+
+        # Missing or empty note
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": 2.0, "human_note": ""})
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": 2.0, "human_note": "   "})
+
+        # Valid span passes
+        valid = validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.5, "end_sec": 3.0, "human_note": "Unclear syllable"}, audio_duration=5.0)
+        self.assertEqual(valid["start_sec"], 1.5)
+        self.assertEqual(valid["end_sec"], 3.0)
+        self.assertEqual(valid["human_note"], "Unclear syllable")
+
+    def test_unresolved_notes_stored_separately_from_spans(self):
+        """17. Verify unresolved notes without timestamps are stored separately from resolved spans (P1-02)."""
+        case_id = "CASE-109"
+        self.store.init_case(case_id=case_id, intended_script="Uncertain note test")
+
+        self.store.store_human_verbatim(
+            case_id=case_id,
+            phase="BEFORE",
+            transcript="Testing unresolved note storage",
+            reviewer_alias="Lead Reviewer",
+            uncertain_spans=[],
+            unresolved_notes=["Ambiguous low-volume vocalization heard around mid-utterance."]
+        )
+
+        saved = json.loads((self.store.get_case_dir(case_id) / "before" / "human_verbatim.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["uncertain_spans"], [])
+        self.assertEqual(len(saved["unresolved_notes"]), 1)
+        self.assertEqual(saved["unresolved_notes"][0]["note"], "Ambiguous low-volume vocalization heard around mid-utterance.")
+        self.assertEqual(saved["unresolved_notes"][0]["source"], "HUMAN_OBSERVATION")
+
+    def test_immutable_evidence_retake_does_not_overwrite(self):
+        """18. Verify duplicate phase run is rejected and retake creates new immutable identity (P1-03)."""
+        case_id = "CASE-110"
+        self.store.init_case(case_id=case_id, intended_script="Immutable evidence test")
+
+        run_r1 = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=self.sample_audio,
+            raw_provider_resp={"text": "First attempt", "segments": []}
+        )
+
+        # Destructive overwrite attempt must fail even if force=True
+        with self.assertRaises(FileExistsError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=self.sample_audio,
+                raw_provider_resp={"text": "Overwrite attempt", "segments": []},
+                force=True
+            )
+
+        # Retake identity BEFORE-R2 succeeds
+        retake_audio = self.sample_audio + b"RETAKE_EXTRA_BYTES"
+        run_r2 = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE-R2",
+            audio_bytes=retake_audio,
+            raw_provider_resp={"text": "Second attempt", "segments": []}
+        )
+
+        # Original BEFORE remains unchanged
+        case_dir = self.store.get_case_dir(case_id)
+        original_run = json.loads((case_dir / "before" / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(original_run["run_id"], run_r1["run_id"])
+        self.assertEqual(original_run["audio_sha256"], self.sample_audio_sha256)
+
+        # Retake is addressable in its own directory
+        retake_run = json.loads((case_dir / "before-r2" / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(retake_run["phase"], "BEFORE-R2")
+        self.assertEqual(retake_run["run_id"], run_r2["run_id"])
+        self.assertNotEqual(original_run["run_id"], retake_run["run_id"])
+
+    def test_audio1_historical_field_level_attribution(self):
+        """19. Verify Audio 1 (CASE-001) historical evidence contains required field-level attribution (P1-04)."""
+        case1_run_path = DEFAULT_VERIFY00_DIR / "CASE-001" / "before" / "run.json"
+        self.assertTrue(case1_run_path.exists(), "CASE-001/before/run.json must exist")
+
+        data = json.loads(case1_run_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "PARTIAL_HISTORICAL")
+        self.assertIn("field_level_attribution", data)
+        attrs = data["field_level_attribution"]
+
+        required_fields = [
+            "duration_sec",
+            "segment_count",
+            "word_count",
+            "segment_avg_logprob_present",
+            "no_speech_prob_present",
+            "canonical_audio_sha256",
+            "timestamp_granularities_requested"
+        ]
+        for field in required_fields:
+            self.assertIn(field, attrs, f"Historical attribution missing required field: {field}")
+            entry = attrs[field]
+            self.assertIn("value", entry)
+            self.assertIn("source", entry)
+            self.assertIn(entry["source"], VALID_ATTRIBUTION_SOURCES)
+
+        # Verify semantics: machine truth vs human observation
+        self.assertEqual(attrs["canonical_audio_sha256"]["source"], FieldAttributionSource.MACHINE_EVIDENCE.value)
+        self.assertEqual(attrs["duration_sec"]["source"], FieldAttributionSource.HUMAN_OBSERVATION.value)
+        self.assertEqual(attrs["segment_count"]["source"], FieldAttributionSource.HUMAN_OBSERVATION.value)
+
+    def test_cvd_no_confidence_behavior(self):
+        """20. Verify CVD safety invariant: missing word confidence forces advisory/shadow mode without auto-replacement."""
+        case_id = "CASE-111"
+        self.store.init_case(case_id=case_id, intended_script="CVD invariant check")
+
+        resp_no_conf = {
+            "text": "spoken words without probability",
+            "segments": [{"id": 0, "start": 0.0, "end": 2.0, "text": "spoken words without probability"}]
+        }
+
+        self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=self.sample_audio,
+            raw_provider_resp=resp_no_conf
+        )
+
+        cvd_file = self.store.get_case_dir(case_id) / "before" / "cvd_result.json"
+        saved = json.loads(cvd_file.read_text(encoding="utf-8"))
+
+        self.assertTrue(saved["is_shadow"])
+        self.assertTrue(saved["advisory_only"])
+        self.assertTrue(saved["automatic_replacement_blocked"])
+        self.assertEqual(saved["resolved_transcript"], "spoken words without probability")
+        self.assertEqual(saved["resolved_transcript"], saved["baseline_transcript"])
 
 
 if __name__ == "__main__":

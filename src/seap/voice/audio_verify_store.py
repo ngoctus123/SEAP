@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import os
 import sys
+import re
+import math
 import json
 import difflib
 import hashlib
@@ -47,6 +49,71 @@ class ScientificClassification(str, Enum):
 
 
 VALID_CLASSIFICATIONS = {e.value for e in ScientificClassification}
+
+
+class FieldAttributionSource(str, Enum):
+    MACHINE_EVIDENCE = "MACHINE_EVIDENCE"
+    HUMAN_OBSERVATION = "HUMAN_OBSERVATION"
+    UNKNOWN = "UNKNOWN"
+
+
+VALID_ATTRIBUTION_SOURCES = {e.value for e in FieldAttributionSource}
+
+
+def validate_uncertain_span(span: Dict[str, Any], audio_duration: Optional[float] = None) -> Dict[str, Any]:
+    """Strictly validate a resolved uncertain span.
+    
+    Rules (P1-02):
+    - status == 'UNCERTAIN'
+    - start_sec >= 0
+    - end_sec > start_sec
+    - end_sec <= audio_duration (when authoritative duration is known)
+    - human_note != empty
+    - Reject bool, NaN, Infinity, negative, inverted, and malformed types.
+    """
+    if not isinstance(span, dict):
+        raise TypeError(f"Uncertain span must be a dict, got {type(span).__name__}")
+
+    status = span.get("status")
+    if status != "UNCERTAIN":
+        raise ValueError(f"Uncertain span status must be 'UNCERTAIN', got '{status}'")
+
+    if "start_sec" not in span or "end_sec" not in span:
+        raise ValueError("Resolved uncertain span requires both 'start_sec' and 'end_sec'")
+
+    start_sec = span["start_sec"]
+    end_sec = span["end_sec"]
+
+    if isinstance(start_sec, bool) or isinstance(end_sec, bool):
+        raise TypeError("start_sec and end_sec must be numeric, not bool")
+
+    if not isinstance(start_sec, (int, float)) or not isinstance(end_sec, (int, float)):
+        raise TypeError(f"start_sec and end_sec must be int or float, got {type(start_sec).__name__}, {type(end_sec).__name__}")
+
+    if math.isnan(start_sec) or math.isinf(start_sec) or math.isnan(end_sec) or math.isinf(end_sec):
+        raise ValueError("start_sec and end_sec cannot be NaN or Infinity")
+
+    start_val = float(start_sec)
+    end_val = float(end_sec)
+
+    if start_val < 0.0:
+        raise ValueError(f"start_sec cannot be negative: {start_val}")
+    if end_val <= start_val:
+        raise ValueError(f"end_sec ({end_val}) must be strictly greater than start_sec ({start_val})")
+
+    if audio_duration is not None:
+        if end_val > (audio_duration + 0.05):
+            raise ValueError(f"end_sec ({end_val}) exceeds authoritative audio duration ({audio_duration})")
+
+    note = span.get("human_note")
+    if not note or not isinstance(note, str) or not note.strip():
+        raise ValueError("human_note is required and cannot be empty")
+
+    validated = dict(span)
+    validated["start_sec"] = round(start_val, 3)
+    validated["end_sec"] = round(end_val, 3)
+    validated["human_note"] = note.strip()
+    return validated
 
 
 def get_git_metadata(repo_root: Optional[Path] = None) -> Tuple[str, bool]:
@@ -209,19 +276,22 @@ class AudioVerifyStore:
         provider: str = "Groq Cloud LPU (Whisper Large-v3-Turbo)",
         filename: str = "audio.wav",
         evidence_store_ref: Optional[str] = None,
+        source_audio_store_ref: Optional[str] = None,
+        canonical_audio_store_ref: Optional[str] = None,
+        canonical_audio_bytes: Optional[bytes] = None,
         force: bool = False
     ) -> Dict[str, Any]:
-        """Store run artifacts for BEFORE or AFTER phase.
+        """Store run artifacts for BEFORE or AFTER phase (or retake revision e.g. BEFORE-R2).
         
         Guarantees:
-        - BEFORE and AFTER are stored in separate directories ('before/', 'after/').
-        - Overwriting is forbidden unless force=True.
+        - Strict append-only evidence: runs cannot be destructively overwritten.
+        - Source audio provenance is strictly separated from canonical audio provenance.
         - CVD is advisory-only (is_shadow is strictly True, resolved_transcript == baseline_transcript).
         - Word probability absence is explicitly recorded, not synthesized.
         """
         norm_phase = phase.strip().upper()
-        if norm_phase not in ("BEFORE", "AFTER"):
-            raise ValueError(f"Phase must be 'BEFORE' or 'AFTER', got '{phase}'")
+        if not re.match(r"^(BEFORE|AFTER)(-R\d+)?$", norm_phase):
+            raise ValueError(f"Phase must be 'BEFORE', 'AFTER', or retake revision like 'BEFORE-R2', got '{phase}'")
 
         case_dir = self.get_case_dir(case_id)
         if not case_dir.exists():
@@ -231,15 +301,24 @@ class AudioVerifyStore:
         phase_dir.mkdir(parents=True, exist_ok=True)
 
         run_path = phase_dir / "run.json"
-        if run_path.exists() and not force:
+        if run_path.exists():
             raise FileExistsError(
                 f"Phase '{norm_phase}' run artifact already exists for {case_dir.name}. "
-                f"Refusing to overwrite existing evidence without explicit force=True."
+                f"Evidence is strictly immutable and append-only. Destructive overwrite is forbidden; "
+                f"use a retake revision identity (e.g. '{norm_phase}-R2') instead."
             )
 
-        # Hashes
-        audio_sha256 = hashlib.sha256(audio_bytes).hexdigest()
-        canonical_sha256 = provenance.canonical_sha256 if provenance else audio_sha256
+        # Hashes & Provenance Separation (P1-01)
+        source_audio_sha256 = hashlib.sha256(audio_bytes).hexdigest()
+        if canonical_audio_bytes is not None:
+            canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
+        elif provenance and getattr(provenance, "canonical_sha256", None):
+            canonical_audio_sha256 = provenance.canonical_sha256
+        else:
+            canonical_audio_sha256 = source_audio_sha256
+
+        resolved_source_ref = source_audio_store_ref or f"demo_app/evidence_store/{source_audio_sha256}.raw"
+        resolved_canon_ref = canonical_audio_store_ref or evidence_store_ref or f"demo_app/evidence_store/{canonical_audio_sha256}.raw"
 
         # Git metadata
         git_head, git_dirty = get_git_metadata()
@@ -264,8 +343,11 @@ class AudioVerifyStore:
             "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "git_head": git_head,
             "git_dirty": git_dirty,
-            "audio_sha256": audio_sha256,
-            "canonical_audio_sha256": canonical_sha256,
+            "source_audio_sha256": source_audio_sha256,
+            "source_audio_store_ref": resolved_source_ref,
+            "canonical_audio_sha256": canonical_audio_sha256,
+            "canonical_audio_store_ref": resolved_canon_ref,
+            "audio_sha256": source_audio_sha256,
             "duration_sec": round(float(duration_sec), 2),
             "audio_qa_status": qa_report.quality_status if qa_report else "UNKNOWN",
             "audio_qa_issues": qa_report.issues if qa_report else [],
@@ -283,7 +365,7 @@ class AudioVerifyStore:
             "no_speech_prob_present": prob_audit["no_speech_prob_present"],
             "adapter_calls": 1,
             "success": True,
-            "evidence_store_ref": evidence_store_ref or f"demo_app/evidence_store/{audio_sha256}.raw"
+            "evidence_store_ref": resolved_canon_ref
         }
 
         # 1. Write run.json
@@ -346,16 +428,48 @@ class AudioVerifyStore:
         transcript: str,
         reviewer_alias: str,
         uncertain_spans: Optional[List[Dict[str, Any]]] = None,
+        unresolved_notes: Optional[List[Union[str, Dict[str, Any]]]] = None,
+        audio_duration: Optional[float] = None,
         notes: str = ""
     ) -> Dict[str, Any]:
-        """Store human verbatim transcript and uncertain spans for BEFORE or AFTER phase."""
+        """Store human verbatim transcript, validated uncertain spans, and unresolved notes."""
         norm_phase = phase.strip().upper()
-        if norm_phase not in ("BEFORE", "AFTER"):
-            raise ValueError(f"Phase must be 'BEFORE' or 'AFTER', got '{phase}'")
+        if not re.match(r"^(BEFORE|AFTER)(-R\d+)?$", norm_phase):
+            raise ValueError(f"Phase must be 'BEFORE', 'AFTER', or retake revision like 'BEFORE-R2', got '{phase}'")
 
         case_dir = self.get_case_dir(case_id)
         phase_dir = case_dir / norm_phase.lower()
         phase_dir.mkdir(parents=True, exist_ok=True)
+
+        # Lookup duration from run.json if not provided
+        if audio_duration is None:
+            run_file = phase_dir / "run.json"
+            if run_file.exists():
+                try:
+                    run_info = json.loads(run_file.read_text(encoding="utf-8"))
+                    audio_duration = run_info.get("duration_sec")
+                except Exception:
+                    pass
+
+        # Validate uncertain spans strictly (P1-02)
+        validated_spans = []
+        if uncertain_spans:
+            for span in uncertain_spans:
+                validated_spans.append(validate_uncertain_span(span, audio_duration=audio_duration))
+
+        # Normalize unresolved notes (P1-02)
+        normalized_unresolved = []
+        if unresolved_notes:
+            for item in unresolved_notes:
+                if isinstance(item, str):
+                    if item.strip():
+                        normalized_unresolved.append({"note": item.strip(), "source": "HUMAN_OBSERVATION"})
+                elif isinstance(item, dict):
+                    note_text = item.get("human_note") or item.get("note") or ""
+                    if str(note_text).strip():
+                        d = dict(item)
+                        d["note"] = str(note_text).strip()
+                        normalized_unresolved.append(d)
 
         human_data = {
             "case_id": case_dir.name,
@@ -363,7 +477,8 @@ class AudioVerifyStore:
             "transcript": transcript.strip(),
             "reviewer_id_or_alias": reviewer_alias.strip(),
             "reviewed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "uncertain_spans": uncertain_spans or [],
+            "uncertain_spans": validated_spans,
+            "unresolved_notes": normalized_unresolved,
             "notes": notes
         }
 
