@@ -112,7 +112,11 @@ def create_simulated_case():
         cvd_result=cvd_advisory,
         qa_report=qa_report,
         provenance=canon_res.provenance,
-        provider="SEAP Simulation Fixture (Whisper-v3-Turbo Emulated)"
+        provider="SEAP Simulation Fixture (Whisper-v3-Turbo Emulated)",
+        canonical_audio_bytes=canon_res.canonical_bytes,
+        adapter_calls=0,
+        is_simulated=True,
+        execution_mode="SIMULATION_FIXTURE"
     )
     print("[*] Stored BEFORE run & CVD advisory")
 
@@ -187,7 +191,11 @@ def create_simulated_case():
         cvd_result=None,
         qa_report=qa_report,
         provenance=canon_res.provenance,
-        provider="SEAP Simulation Fixture (Whisper-v3-Turbo Emulated)"
+        provider="SEAP Simulation Fixture (Whisper-v3-Turbo Emulated)",
+        canonical_audio_bytes=canon_res.canonical_bytes,
+        adapter_calls=0,
+        is_simulated=True,
+        execution_mode="SIMULATION_FIXTURE"
     )
     print("[*] Stored AFTER run")
 

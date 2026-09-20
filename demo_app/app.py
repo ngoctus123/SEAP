@@ -10,6 +10,7 @@ import urllib.request
 import mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
+from dataclasses import dataclass
 from typing import Optional, Dict, Any, List
 
 if sys.platform.startswith("win"):
@@ -29,7 +30,7 @@ if SRC_DIR not in sys.path:
 
 from seap.audio.canonicalize import canonicalize_audio, probe_audio_decoder_capabilities
 from seap.voice.quality import analyze_audio_bytes, analyze_audio_file
-from seap.voice.contracts import LiveASRAuthorization
+from seap.voice.contracts import LiveASRAuthorization, AudioQualityReport
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.provider_budget import ProviderCallBudget
 from seap.voice.audio_verify_store import AudioVerifyStore, DEFAULT_VERIFY00_DIR, VALID_CLASSIFICATIONS
@@ -108,6 +109,344 @@ def generate_demo_mock(filename="seap_intro_fixture.wav"):
         "duration": 15.79,
         "segments": segments
     }, 300
+
+
+@dataclass
+class ASROrchestrationResult:
+    """Unified result carrier for server-side ASR pipeline execution."""
+    success: bool
+    status_code: int
+    payload: Dict[str, Any]
+    canonical_audio_bytes: Optional[bytes] = None
+    canonical_res: Optional[Any] = None
+    qa_report: Optional[AudioQualityReport] = None
+    raw_provider_resp: Optional[Dict[str, Any]] = None
+    provider_round_trip_ms: Optional[int] = None
+    is_simulated: bool = False
+    adapter_calls: int = 0
+    model: str = ""
+    provider: str = ""
+    filename: str = ""
+    evidence_store_ref: Optional[str] = None
+
+
+def orchestrate_asr_pipeline(
+    audio_bytes: Optional[bytes],
+    filename: str = "audio_sample.wav",
+    client_cloud_consent: bool = False,
+    client_claims_fixture: bool = False,
+    simulate: bool = False,
+    mock_text: Optional[str] = None,
+    client_metadata: Optional[Dict[str, Any]] = None,
+    api_key: Optional[str] = None
+) -> ASROrchestrationResult:
+    """Shared authoritative ASR orchestration pipeline.
+    
+    Guarantees (UI-P0-01, UI-P1-02, UI-P1-03):
+    - Single source of truth for Audio QA, canonicalization, policy, consent, budget, and transport.
+    - Zero adapter calls in simulation mode (adapter_calls = 0, is_simulated = True).
+    - Exactly 1 adapter call upon live transport attempt.
+    - Strict fail-closed error handling and truthful metadata propagation.
+    """
+    if client_metadata is None:
+        client_metadata = {"client_metadata_provided": False}
+
+    if not audio_bytes or len(audio_bytes) < 12:
+        return ASROrchestrationResult(
+            success=False,
+            status_code=400,
+            payload={"error": "No valid audio data received (fewer than 12 bytes)", "code": "NO_AUDIO_DATA"},
+            adapter_calls=0,
+            is_simulated=False
+        )
+
+    # Evidence store: persist immutable original request bytes to disk
+    evidence_dir = os.path.join(BASE_DIR, "evidence_store")
+    os.makedirs(evidence_dir, exist_ok=True)
+    incoming_raw_hash = hashlib.sha256(audio_bytes).hexdigest()
+    evidence_path = os.path.join(evidence_dir, f"{incoming_raw_hash}.raw")
+    if not os.path.exists(evidence_path):
+        with open(evidence_path, "wb") as ef:
+            ef.write(audio_bytes)
+    client_metadata["evidence_store_ref"] = f"evidence_store/{incoming_raw_hash}.raw"
+
+    incoming_sha256 = hashlib.sha256(audio_bytes).hexdigest()
+    canonical_fixture_sha256 = get_fixture_sha256()
+    is_genuine_fixture = bool(canonical_fixture_sha256 and incoming_sha256 == canonical_fixture_sha256)
+
+    # Security & Integrity Guard: Refuse tampered audio claiming to be fixture
+    if (client_claims_fixture or "seap_intro_fixture" in filename) and not is_genuine_fixture:
+        print(f"[!] Checksum mismatch for claimed fixture: {incoming_sha256} != {canonical_fixture_sha256}")
+        return ASROrchestrationResult(
+            success=False,
+            status_code=422,
+            payload={
+                "success": False,
+                "error": "Nội dung âm thanh tải lên không khớp với mã băm SHA-256 của Mẫu Đối Chứng server-side. Hệ thống từ chối cờ fixture từ client cho audio bytes không được kiểm chứng.",
+                "code": "FIXTURE_CHECKSUM_MISMATCH",
+                "adapter_calls": 0,
+                "is_simulation": False,
+                "audio_capture_metadata": client_metadata
+            },
+            adapter_calls=0,
+            is_simulated=False
+        )
+
+    # STEP 1: Canonicalize input audio (immutable original audio preserved)
+    canon_res = canonicalize_audio(audio_bytes, filename=filename)
+    if not canon_res.success:
+        return ASROrchestrationResult(
+            success=False,
+            status_code=422,
+            payload={
+                "success": False,
+                "error": f"Không thể chuẩn hoá âm thanh (Canonicalization Failed): {canon_res.error_message}",
+                "code": "CANONICALIZATION_FAILED",
+                "adapter_calls": 0,
+                "is_simulation": False,
+                "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                "audio_capture_metadata": client_metadata
+            },
+            adapter_calls=0,
+            is_simulated=False
+        )
+
+    # STEP 2: Audio QA Gatekeeper (Runs BEFORE any ASR model/adapter or provider key checks)
+    qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
+    if qa_report.quality_status == "REJECT":
+        print(f"[!] Audio QA REJECTED: {qa_report.issues}")
+        return ASROrchestrationResult(
+            success=False,
+            status_code=422,
+            payload={
+                "success": False,
+                "error": f"Chất lượng âm thanh không đạt chuẩn và bị từ chối: {'; '.join(qa_report.issues)}",
+                "code": "AUDIO_QA_REJECTED",
+                "quality_status": "REJECT",
+                "adapter_calls": 0,
+                "is_simulation": False,
+                "quality_report": qa_report.to_dict(),
+                "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                "audio_capture_metadata": client_metadata
+            },
+            canonical_audio_bytes=canon_res.canonical_bytes,
+            canonical_res=canon_res,
+            qa_report=qa_report,
+            adapter_calls=0,
+            is_simulated=False
+        )
+
+    # STEP 3: Process Genuine Fixture Audio or Simulation Mode
+    if is_genuine_fixture:
+        print("[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)")
+        res_json, sim_delay_ms = generate_demo_mock(filename)
+        provider_used = "SEAP Benchmark Fixture (Server-side Checksum Verified)"
+        model_used = "openai/whisper-large-v3-turbo (fixture)"
+        is_sim = True
+        ad_calls = 0
+        provider_round_trip_ms = None  # Invariant: No fake provider latency for simulation
+        simulation_delay_ms = sim_delay_ms
+    elif simulate:
+        print("[*] Executing Simulation Fixture ASR Pipeline")
+        res_json, sim_delay_ms = generate_demo_mock(filename)
+        if mock_text:
+            res_json["text"] = mock_text.strip()
+            res_json["segments"] = [{"id": 0, "start": 0.0, "end": res_json.get("duration", 5.0), "text": mock_text.strip()}]
+        provider_used = "SEAP Simulation Fixture"
+        model_used = "openai/whisper-large-v3-turbo (simulation)"
+        is_sim = True
+        ad_calls = 0
+        provider_round_trip_ms = None
+        simulation_delay_ms = sim_delay_ms
+    else:
+        # STEP 4: Server Policy & Provider Availability Check
+        server_live_asr_enabled = os.environ.get("SEAP_ENABLE_LIVE_ASR", "false").lower() in ("true", "1", "yes")
+        if not server_live_asr_enabled:
+            print("[!] Live ASR rejected: server policy disables live cloud ASR transport.")
+            return ASROrchestrationResult(
+                success=False,
+                status_code=403,
+                payload={
+                    "success": False,
+                    "error": "Chính sách máy chủ đang tắt tính năng gọi ASR đám mây trực tiếp (SEAP_ENABLE_LIVE_ASR=false).",
+                    "code": "LIVE_ASR_DISABLED_BY_POLICY",
+                    "adapter_calls": 0,
+                    "is_simulation": False,
+                    "quality_report": qa_report.to_dict(),
+                    "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                    "audio_capture_metadata": client_metadata
+                },
+                canonical_audio_bytes=canon_res.canonical_bytes,
+                canonical_res=canon_res,
+                qa_report=qa_report,
+                adapter_calls=0,
+                is_simulated=False
+            )
+
+        resolved_api_key = (api_key or os.environ.get("GROQ_API_KEY", "")).strip()
+        has_valid_key = bool(resolved_api_key and resolved_api_key.startswith("gsk_"))
+        if not has_valid_key:
+            print("[!] Live ASR key missing: returning QA report without provider transport.")
+            return ASROrchestrationResult(
+                success=False,
+                status_code=422,
+                payload={
+                    "success": False,
+                    "error": "Backend chưa cấu hình GROQ_API_KEY và âm thanh tải lên không phải Mẫu Đối Chứng server-side. Hệ thống từ chối tạo transcript giả (mock) cho audio chưa kiểm chứng, nhưng báo cáo kiểm định chất lượng âm thanh Audio QA đã được thực hiện.",
+                    "code": "LIVE_ASR_KEY_MISSING",
+                    "adapter_calls": 0,
+                    "is_simulation": False,
+                    "quality_report": qa_report.to_dict(),
+                    "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                    "audio_capture_metadata": client_metadata
+                },
+                canonical_audio_bytes=canon_res.canonical_bytes,
+                canonical_res=canon_res,
+                qa_report=qa_report,
+                adapter_calls=0,
+                is_simulated=False
+            )
+
+        # STEP 5: Explicit User Consent Check
+        # Security Invariant: Client metadata CANNOT self-authorize.
+        if not client_cloud_consent:
+            print("[!] Live ASR unauthorized: explicit cloud_asr_consent required.")
+            return ASROrchestrationResult(
+                success=False,
+                status_code=403,
+                payload={
+                    "success": False,
+                    "error": "Truyền tải âm thanh trực tiếp lên đám mây Groq yêu cầu sự đồng thuận rõ ràng từ người dùng (cloud_asr_consent=true).",
+                    "code": "LIVE_ASR_UNAUTHORIZED",
+                    "adapter_calls": 0,
+                    "is_simulation": False,
+                    "quality_report": qa_report.to_dict(),
+                    "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                    "audio_capture_metadata": client_metadata
+                },
+                canonical_audio_bytes=canon_res.canonical_bytes,
+                canonical_res=canon_res,
+                qa_report=qa_report,
+                adapter_calls=0,
+                is_simulated=False
+            )
+
+        # STEP 6: Server Authorization & Atomic Attempt Budget Reservation
+        # Invariant (P0 / Run 05): Atomic reservation happens BEFORE transport.
+        reserved = reserve_server_budget()
+        if not reserved:
+            print("[!] Live ASR budget exhausted (0 remaining).")
+            return ASROrchestrationResult(
+                success=False,
+                status_code=429,
+                payload={
+                    "success": False,
+                    "error": "Ngân sách số lượt gọi ASR đám mây của máy chủ đã hết (budget_remaining=0).",
+                    "code": "BUDGET_EXHAUSTED",
+                    "adapter_calls": 0,
+                    "is_simulation": False,
+                    "quality_report": qa_report.to_dict(),
+                    "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                    "audio_capture_metadata": client_metadata
+                },
+                canonical_audio_bytes=canon_res.canonical_bytes,
+                canonical_res=canon_res,
+                qa_report=qa_report,
+                adapter_calls=0,
+                is_simulated=False
+            )
+
+        server_auth = LiveASRAuthorization(
+            consent_granted=True,
+            provider_allowed=True,
+            budget_reserved=True,
+            budget_remaining=get_server_budget(),
+            reason="Server authorized with valid key, policy enabled, consent, and atomically reserved budget"
+        )
+
+        # STEP 7: Live Cloud ASR Call
+        print(f"[*] Calling GroqAdapter Whisper Large-v3-Turbo (budget_remaining={get_server_budget()})... (Audio: {len(canon_res.canonical_bytes)} bytes)")
+        try:
+            res_json, latency_ms = make_groq_request(
+                canon_res.canonical_bytes,
+                filename="canonical_audio.wav",
+                api_key=resolved_api_key,
+                live_authorized=True,
+                authorization=server_auth
+            )
+        except GroqASRError as e:
+            print(f"[!] GroqASRError: {e}")
+            return ASROrchestrationResult(
+                success=False,
+                status_code=e.status_code or 500,
+                payload={
+                    "success": False,
+                    "error": str(e),
+                    "code": "GROQ_ASR_ERROR",
+                    "adapter_calls": 1,
+                    "is_simulation": False,
+                    "quality_report": qa_report.to_dict(),
+                    "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+                    "audio_capture_metadata": client_metadata
+                },
+                canonical_audio_bytes=canon_res.canonical_bytes,
+                canonical_res=canon_res,
+                qa_report=qa_report,
+                adapter_calls=1,
+                is_simulated=False
+            )
+
+        provider_used = "Groq Cloud LPU (Live Whisper Large-v3-Turbo)"
+        model_used = "openai/whisper-large-v3-turbo"
+        is_sim = False
+        ad_calls = 1
+        provider_round_trip_ms = latency_ms
+        simulation_delay_ms = None
+
+    text = res_json.get("text", "")
+    segments = res_json.get("segments", [])
+    duration = res_json.get("duration", 0.0)
+    if not duration and segments:
+        duration = segments[-1].get("end", 0.0)
+    words = text.split()
+    word_count = len(words)
+    wpm = int((word_count / (duration / 60))) if duration > 0 else 0
+    response_payload = {
+        "success": True,
+        "model": model_used,
+        "provider": provider_used,
+        "is_simulation": is_sim,
+        "adapter_calls": ad_calls,
+        "provider_round_trip_ms": provider_round_trip_ms,
+        "simulation_delay_ms": simulation_delay_ms,
+        "duration_sec": round(duration, 2),
+        "word_count": word_count,
+        "wpm": wpm,
+        "text": text,
+        "segments": segments,
+        "raw_json": res_json,
+        "quality_report": qa_report.to_dict(),
+        "provenance": canon_res.provenance.to_dict() if canon_res.provenance else None,
+        "audio_capture_metadata": client_metadata
+    }
+
+    return ASROrchestrationResult(
+        success=True,
+        status_code=200,
+        payload=response_payload,
+        canonical_audio_bytes=canon_res.canonical_bytes,
+        canonical_res=canon_res,
+        qa_report=qa_report,
+        raw_provider_resp=res_json,
+        provider_round_trip_ms=provider_round_trip_ms,
+        is_simulated=is_sim,
+        adapter_calls=ad_calls,
+        model=model_used,
+        provider=provider_used,
+        filename=filename,
+        evidence_store_ref=client_metadata.get("evidence_store_ref")
+    )
+
 
 ALLOWED_ORIGINS = {
     "http://127.0.0.1:8000",
@@ -319,209 +658,16 @@ class SEAPHandler(BaseHTTPRequestHandler):
                         except Exception:
                             client_metadata = {"client_metadata_provided": False, "raw_text": raw_meta}
 
-            if not audio_bytes or len(audio_bytes) < 12:
-                self.send_json({"error": "No valid audio data received (fewer than 12 bytes)"}, 400)
-                return
-
-            # Evidence store: persist immutable original request bytes to disk
-            evidence_dir = os.path.join(BASE_DIR, "evidence_store")
-            os.makedirs(evidence_dir, exist_ok=True)
-            incoming_raw_hash = hashlib.sha256(audio_bytes).hexdigest()
-            evidence_path = os.path.join(evidence_dir, f"{incoming_raw_hash}.raw")
-            if not os.path.exists(evidence_path):
-                with open(evidence_path, "wb") as ef:
-                    ef.write(audio_bytes)
-            client_metadata["evidence_store_ref"] = f"evidence_store/{incoming_raw_hash}.raw"
-
-            try:
-                incoming_sha256 = hashlib.sha256(audio_bytes).hexdigest()
-                canonical_fixture_sha256 = get_fixture_sha256()
-                is_genuine_fixture = bool(canonical_fixture_sha256 and incoming_sha256 == canonical_fixture_sha256)
-
-                # Security & Integrity Guard: Refuse tampered audio claiming to be fixture
-                if (client_claims_fixture or "seap_intro_fixture" in filename) and not is_genuine_fixture:
-                    print(f"[!] Checksum mismatch for claimed fixture: {incoming_sha256} != {canonical_fixture_sha256}")
-                    self.send_json({
-                        "success": False,
-                        "error": "Nội dung âm thanh tải lên không khớp với mã băm SHA-256 của Mẫu Đối Chứng server-side. Hệ thống từ chối cờ fixture từ client cho audio bytes không được kiểm chứng.",
-                        "code": "FIXTURE_CHECKSUM_MISMATCH",
-                        "adapter_calls": 0,
-                        "is_simulation": False,
-                        "audio_capture_metadata": client_metadata
-                    }, 422)
-                    return
-
-                # STEP 1: Canonicalize input audio (immutable original audio preserved)
-                canon_res = canonicalize_audio(audio_bytes, filename=filename)
-                if not canon_res.success:
-                    self.send_json({
-                        "success": False,
-                        "error": f"Không thể chuẩn hoá âm thanh (Canonicalization Failed): {canon_res.error_message}",
-                        "code": "CANONICALIZATION_FAILED",
-                        "adapter_calls": 0,
-                        "is_simulation": False,
-                        "provenance": canon_res.provenance.to_dict(),
-                        "audio_capture_metadata": client_metadata
-                    }, 422)
-                    return
-
-                # STEP 2: Audio QA Gatekeeper (Runs BEFORE any ASR model/adapter or provider key checks)
-                qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
-                if qa_report.quality_status == "REJECT":
-                    print(f"[!] Audio QA REJECTED: {qa_report.issues}")
-                    self.send_json({
-                        "success": False,
-                        "error": f"Chất lượng âm thanh không đạt chuẩn và bị từ chối: {'; '.join(qa_report.issues)}",
-                        "code": "AUDIO_QA_REJECTED",
-                        "quality_status": "REJECT",
-                        "adapter_calls": 0,
-                        "is_simulation": False,
-                        "quality_report": qa_report.to_dict(),
-                        "provenance": canon_res.provenance.to_dict(),
-                        "audio_capture_metadata": client_metadata
-                    }, 422)
-                    return
-
-                # STEP 3: Process Genuine Fixture Audio
-                if is_genuine_fixture:
-                    print("[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)")
-                    res_json, sim_delay_ms = generate_demo_mock(filename)
-                    provider_used = "SEAP Benchmark Fixture (Server-side Checksum Verified)"
-                    is_simulation = True
-                    adapter_calls = 0
-                    provider_round_trip_ms = None  # Invariant: No fake provider latency for simulation
-                    simulation_delay_ms = sim_delay_ms
-                else:
-                    # STEP 4: Server Policy & Provider Availability Check
-                    server_live_asr_enabled = os.environ.get("SEAP_ENABLE_LIVE_ASR", "false").lower() in ("true", "1", "yes")
-                    if not server_live_asr_enabled:
-                        print("[!] Live ASR rejected: server policy disables live cloud ASR transport.")
-                        self.send_json({
-                            "success": False,
-                            "error": "Chính sách máy chủ đang tắt tính năng gọi ASR đám mây trực tiếp (SEAP_ENABLE_LIVE_ASR=false).",
-                            "code": "LIVE_ASR_DISABLED_BY_POLICY",
-                            "adapter_calls": 0,
-                            "is_simulation": False,
-                            "quality_report": qa_report.to_dict(),
-                            "provenance": canon_res.provenance.to_dict(),
-                            "audio_capture_metadata": client_metadata
-                        }, 403)
-                        return
-
-                    has_valid_key = bool(api_key and api_key.startswith("gsk_"))
-                    if not has_valid_key:
-                        print("[!] Live ASR key missing: returning QA report without provider transport.")
-                        self.send_json({
-                            "success": False,
-                            "error": "Backend chưa cấu hình GROQ_API_KEY và âm thanh tải lên không phải Mẫu Đối Chứng server-side. Hệ thống từ chối tạo transcript giả (mock) cho audio chưa kiểm chứng, nhưng báo cáo kiểm định chất lượng âm thanh Audio QA đã được thực hiện.",
-                            "code": "LIVE_ASR_KEY_MISSING",
-                            "adapter_calls": 0,
-                            "is_simulation": False,
-                            "quality_report": qa_report.to_dict(),
-                            "provenance": canon_res.provenance.to_dict(),
-                            "audio_capture_metadata": client_metadata
-                        }, 422)
-                        return
-
-                    # STEP 5: Explicit User Consent Check
-                    # Security Invariant: Client metadata CANNOT self-authorize.
-                    if not client_cloud_consent:
-                        print("[!] Live ASR unauthorized: explicit cloud_asr_consent required.")
-                        self.send_json({
-                            "success": False,
-                            "error": "Truyền tải âm thanh trực tiếp lên đám mây Groq yêu cầu sự đồng thuận rõ ràng từ người dùng (cloud_asr_consent=true).",
-                            "code": "LIVE_ASR_UNAUTHORIZED",
-                            "adapter_calls": 0,
-                            "is_simulation": False,
-                            "quality_report": qa_report.to_dict(),
-                            "provenance": canon_res.provenance.to_dict(),
-                            "audio_capture_metadata": client_metadata
-                        }, 403)
-                        return
-
-                    # STEP 6: Server Authorization & Atomic Attempt Budget Reservation
-                    # Invariant (P0 / Run 05): Atomic reservation happens BEFORE transport.
-                    reserved = reserve_server_budget()
-                    if not reserved:
-                        print("[!] Live ASR budget exhausted (0 remaining).")
-                        self.send_json({
-                            "success": False,
-                            "error": "Ngân sách số lượt gọi ASR đám mây của máy chủ đã hết (budget_remaining=0).",
-                            "code": "BUDGET_EXHAUSTED",
-                            "adapter_calls": 0,
-                            "is_simulation": False,
-                            "quality_report": qa_report.to_dict(),
-                            "provenance": canon_res.provenance.to_dict(),
-                            "audio_capture_metadata": client_metadata
-                        }, 429)
-                        return
-
-                    server_auth = LiveASRAuthorization(
-                        consent_granted=True,
-                        provider_allowed=True,
-                        budget_reserved=True,
-                        budget_remaining=get_server_budget(),
-                        reason="Server authorized with valid key, policy enabled, consent, and atomically reserved budget"
-                    )
-
-                    # STEP 7: Live Cloud ASR Call
-                    print(f"[*] Calling GroqAdapter Whisper Large-v3-Turbo (budget_remaining={get_server_budget()})... (Audio: {len(canon_res.canonical_bytes)} bytes)")
-                    adapter = GroqAdapter(api_key=api_key, authorization=server_auth)
-                    start_t = time.time()
-                    try:
-                        res_json = adapter.transcribe(canon_res.canonical_bytes, filename="canonical_audio.wav")
-                        latency_ms = int((time.time() - start_t) * 1000)
-                    except GroqASRError as e:
-                        print(f"[!] GroqASRError: {e}")
-                        # Invariant (P0 / Run 05): 1 budget unit = 1 transport attempt. Transport failure after reservation still consumes budget.
-                        self.send_json({
-                            "success": False,
-                            "error": str(e),
-                            "code": "GROQ_ASR_ERROR",
-                            "adapter_calls": 1,
-                            "is_simulation": False,
-                            "quality_report": qa_report.to_dict(),
-                            "provenance": canon_res.provenance.to_dict(),
-                            "audio_capture_metadata": client_metadata
-                        }, e.status_code or 500)
-                        return
-
-                    provider_used = "Groq Cloud LPU (Live Whisper Large-v3-Turbo)"
-                    is_simulation = False
-                    adapter_calls = 1
-                    provider_round_trip_ms = latency_ms
-                    simulation_delay_ms = None
-
-                text = res_json.get("text", "")
-                segments = res_json.get("segments", [])
-                duration = res_json.get("duration", 0.0)
-                if not duration and segments:
-                    duration = segments[-1].get("end", 0.0)
-                words = text.split()
-                word_count = len(words)
-                wpm = int((word_count / (duration / 60))) if duration > 0 else 0
-                response_payload = {
-                    "success": True,
-                    "model": "openai/whisper-large-v3-turbo",
-                    "provider": provider_used,
-                    "is_simulation": is_simulation,
-                    "adapter_calls": adapter_calls,
-                    "provider_round_trip_ms": provider_round_trip_ms,
-                    "simulation_delay_ms": simulation_delay_ms,
-                    "duration_sec": round(duration, 2),
-                    "word_count": word_count,
-                    "wpm": wpm,
-                    "text": text,
-                    "segments": segments,
-                    "raw_json": res_json,
-                    "quality_report": qa_report.to_dict(),
-                    "provenance": canon_res.provenance.to_dict(),
-                    "audio_capture_metadata": client_metadata
-                }
-                self.send_json(response_payload, 200)
-            except Exception as e:
-                print(f"[!] Error in transcription: {e}")
-                self.send_json({"error": str(e)}, 500)
+            res = orchestrate_asr_pipeline(
+                audio_bytes=audio_bytes,
+                filename=filename,
+                client_cloud_consent=client_cloud_consent,
+                client_claims_fixture=client_claims_fixture,
+                simulate=False,
+                client_metadata=client_metadata,
+                api_key=api_key
+            )
+            self.send_json(res.payload, res.status_code)
         else:
             self.send_json({"error": "Expected multipart/form-data"}, 400)
 
@@ -540,7 +686,8 @@ class SEAPHandler(BaseHTTPRequestHandler):
         try:
             case_dir = _verify_store.get_case_dir(case_id)
             phase_dir = case_dir / phase.strip().lower()
-            audio_path = phase_dir / "audio.wav"
+            canon_audio_path = phase_dir / "canonical_audio.wav"
+            audio_path = canon_audio_path if canon_audio_path.exists() else (phase_dir / "audio.wav")
             if not audio_path.exists():
                 self.send_error(404, "Audio file not found for this phase")
                 return
@@ -584,6 +731,8 @@ class SEAPHandler(BaseHTTPRequestHandler):
             )
             case_data = _verify_store.get_case_data(case_id)
             self.send_json({"success": True, "status": "created", "case_id": case_id, "case": case_data}, 201)
+        except FileExistsError as fee:
+            self.send_json({"error": str(fee), "code": "CASE_ALREADY_EXISTS"}, 409)
         except Exception as e:
             self.send_json({"error": str(e), "code": "CREATE_FAILED"}, 500)
 
@@ -671,77 +820,45 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 audio_bytes = buf.getvalue()
                 filename = "seap_intro_fixture.wav"
 
-        if not audio_bytes or len(audio_bytes) < 12:
-            self.send_json({"error": "No valid audio data received (fewer than 12 bytes)", "code": "NO_AUDIO_DATA"}, 400)
+        # UI-P0-01: Shared server-side ASR pipeline orchestration
+        asr_res = orchestrate_asr_pipeline(
+            audio_bytes=audio_bytes,
+            filename=filename,
+            client_cloud_consent=client_cloud_consent,
+            client_claims_fixture=use_fixture,
+            simulate=simulate,
+            mock_text=mock_text
+        )
+
+        if not asr_res.success:
+            self.send_json(asr_res.payload, asr_res.status_code)
             return
-
-        canon_res = canonicalize_audio(audio_bytes, filename=filename)
-        if not canon_res.success:
-            self.send_json({"error": f"Audio canonicalization failed: {canon_res.error_message}", "code": "CANONICALIZATION_FAILED"}, 422)
-            return
-
-        qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
-
-        round_trip_ms = 0
-        if not simulate:
-            if not client_cloud_consent:
-                self.send_json({"error": "Live cloud ASR requires explicit user consent (cloud_asr_consent=true)", "code": "EXPLICIT_CONSENT_REQUIRED", "adapter_calls": 0}, 403)
-                return
-            if os.environ.get("SEAP_ENABLE_LIVE_ASR", "false").lower() != "true":
-                self.send_json({"error": "Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false)", "code": "SERVER_POLICY_DISABLED", "adapter_calls": 0}, 403)
-                return
-            api_key = os.environ.get("GROQ_API_KEY", "").strip()
-            if not api_key:
-                self.send_json({"error": "GROQ_API_KEY not configured on server", "code": "GROQ_API_KEY_MISSING"}, 400)
-                return
-            if not reserve_server_budget():
-                self.send_json({"error": "Live ASR attempt budget exhausted (0 remaining)", "code": "BUDGET_EXHAUSTED"}, 429)
-                return
-
-            auth = LiveASRAuthorization(
-                cloud_asr_consent=True,
-                server_policy_enabled=True,
-                budget_reserved=True,
-                user_agent="SEAP-PairedAudioEvidence/1.0"
-            )
-            try:
-                res_json, round_trip_ms = make_groq_request(
-                    canon_res.canonical_bytes,
-                    filename=filename,
-                    api_key=api_key,
-                    live_authorized=True,
-                    authorization=auth
-                )
-            except GroqASRError as ge:
-                self.send_json({"error": f"Groq API error: {ge.message}", "code": "PROVIDER_ERROR"}, 502)
-                return
-            model_name = "openai/whisper-large-v3-turbo"
-            provider_name = "Groq Cloud LPU (Whisper Large-v3-Turbo)"
-        else:
-            res_json, round_trip_ms = generate_demo_mock(filename)
-            if mock_text:
-                res_json["text"] = mock_text.strip()
-                res_json["segments"] = [{"id": 0, "start": 0.0, "end": res_json.get("duration", 5.0), "text": mock_text.strip()}]
-            model_name = "openai/whisper-large-v3-turbo (simulation)"
-            provider_name = "SEAP Simulation Fixture"
 
         try:
+            exec_mode = "SIMULATION_FIXTURE" if asr_res.is_simulated else "LIVE_PROVIDER"
             run_data = _verify_store.store_phase_run(
                 case_id=case_id,
                 phase=phase,
                 audio_bytes=audio_bytes,
-                raw_provider_resp=res_json,
-                qa_report=qa_report,
-                provenance=canon_res.provenance,
-                provider_round_trip_ms=round_trip_ms,
-                model=model_name,
-                provider=provider_name,
+                raw_provider_resp=asr_res.raw_provider_resp,
+                qa_report=asr_res.qa_report,
+                provenance=asr_res.canonical_res.provenance if asr_res.canonical_res else None,
+                provider_round_trip_ms=asr_res.provider_round_trip_ms,
+                model=asr_res.model,
+                provider=asr_res.provider,
                 filename=filename,
-                canonical_audio_bytes=canon_res.canonical_bytes
+                canonical_audio_bytes=asr_res.canonical_audio_bytes,
+                adapter_calls=asr_res.adapter_calls,
+                is_simulated=asr_res.is_simulated,
+                execution_mode=exec_mode
             )
-            run_data["is_simulated"] = simulate
             case_data = _verify_store.get_case_data(case_id)
-            self.send_json({"success": True, "is_simulated": simulate, "run": run_data, "case": case_data}, 200)
+            self.send_json({
+                "success": True,
+                "is_simulated": asr_res.is_simulated,
+                "run": run_data,
+                "case": case_data
+            }, 200)
         except FileExistsError as fee:
             self.send_json({"error": str(fee), "code": "PHASE_ALREADY_EXISTS"}, 409)
         except FileNotFoundError as fnf:
@@ -865,15 +982,31 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
 
     def handle_verify00_comparison(self, case_id: str):
+        body = self._read_json_body() or {}
+        notes = body.get("notes", "")
+        before_rev = body.get("before_human_revision")
+        after_rev = body.get("after_human_revision")
+        fb_rev = body.get("feedback_revision")
         try:
-            comp_data = _verify_store.build_comparison(case_id=case_id)
+            comp_data = _verify_store.build_comparison(
+                case_id=case_id,
+                notes=notes,
+                before_human_revision=before_rev,
+                after_human_revision=after_rev,
+                feedback_revision=fb_rev
+            )
             case_data = _verify_store.get_case_data(case_id)
             self.send_json({
                 "success": True,
+                "revision": comp_data.get("revision", 1),
+                "comparison_file": comp_data.get("comparison_file", "before_after_comparison.json"),
                 "before_run_id": comp_data.get("before_run_id"),
                 "after_run_id": comp_data.get("after_run_id"),
+                "before_human_revision": comp_data.get("before_human_revision"),
+                "after_human_revision": comp_data.get("after_human_revision"),
+                "feedback_revision": comp_data.get("feedback_revision"),
                 "paired_status": comp_data.get("paired_status", "COMPLETED"),
-                "target_spans_table": comp_data.get("target_spans_table", []),
+                "target_spans_table": comp_data.get("target_span_outcomes", []),
                 "comparison": comp_data,
                 "case": case_data
             }, 200)

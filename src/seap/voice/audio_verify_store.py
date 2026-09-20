@@ -212,6 +212,38 @@ def audit_provider_probabilities(raw: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def extract_numeric_revision(file_path: Union[str, Path], data: Optional[Dict[str, Any]] = None) -> int:
+    """Extract numeric revision from data dict or filename pattern like *-r{N}.json.
+    
+    Guarantees:
+    - If data has valid int-like 'revision', uses it.
+    - Otherwise parses *-r(\\d+).json from filename.
+    - Defaults to 1 (base revision) if unnumbered.
+    """
+    if data and isinstance(data, dict) and "revision" in data and data["revision"] is not None:
+        try:
+            return int(data["revision"])
+        except (ValueError, TypeError):
+            pass
+    path_str = str(file_path)
+    m = re.search(r"-r(\d+)\.json$", path_str, re.IGNORECASE)
+    if m:
+        return int(m.group(1))
+    return 1
+
+
+def sort_artifacts_by_numeric_revision(artifacts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Sort artifacts strictly by numeric revision so that R10 outranks R2."""
+    return sorted(artifacts, key=lambda a: int(a.get("revision", 1)))
+
+
+def select_latest_revision(artifacts: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Return the artifact with the maximum numeric revision."""
+    if not artifacts:
+        return None
+    return max(artifacts, key=lambda a: int(a.get("revision", 1)))
+
+
 class AudioVerifyStore:
     """Manager for SEAP VERIFY00 paired audio evidence directory structures."""
 
@@ -235,8 +267,22 @@ class AudioVerifyStore:
         status: str = "ACTIVE",
         notes: str = ""
     ) -> Path:
-        """Initialize case directory with manifest and script."""
+        """Initialize case directory with manifest and script.
+        
+        Fail-Closed Invariant (UI-P1-06):
+        Overwriting existing case metadata or intended script is strictly forbidden.
+        Raises FileExistsError (yielding HTTP 409) if case already exists.
+        """
         case_dir = self.get_case_dir(case_id)
+        manifest_path = case_dir / "case_manifest.json"
+        script_path = case_dir / "script.txt"
+
+        if manifest_path.exists() or script_path.exists():
+            raise FileExistsError(
+                f"Case '{case_dir.name}' already exists. Overwriting historical manifest "
+                f"or intended script is strictly forbidden. (CASE_ALREADY_EXISTS)"
+            )
+
         case_dir.mkdir(parents=True, exist_ok=True)
         (case_dir / "before").mkdir(exist_ok=True)
         (case_dir / "feedback").mkdir(exist_ok=True)
@@ -254,10 +300,7 @@ class AudioVerifyStore:
             "notes": notes
         }
 
-        manifest_path = case_dir / "case_manifest.json"
         manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-
-        script_path = case_dir / "script.txt"
         script_path.write_text(intended_script.strip() + "\n", encoding="utf-8")
 
         return case_dir
@@ -279,6 +322,9 @@ class AudioVerifyStore:
         source_audio_store_ref: Optional[str] = None,
         canonical_audio_store_ref: Optional[str] = None,
         canonical_audio_bytes: Optional[bytes] = None,
+        adapter_calls: int = 0,
+        is_simulated: bool = False,
+        execution_mode: Optional[str] = None,
         force: bool = False
     ) -> Dict[str, Any]:
         """Store run artifacts for BEFORE or AFTER phase (or retake revision e.g. BEFORE-R2).
@@ -288,6 +334,8 @@ class AudioVerifyStore:
         - Source audio provenance is strictly separated from canonical audio provenance.
         - CVD is advisory-only (is_shadow is strictly True, resolved_transcript == baseline_transcript).
         - Word probability absence is explicitly recorded, not synthesized.
+        - Canonical playback audio (canonical_audio.wav) contains actual canonical WAV bytes.
+        - Simulation metadata (is_simulated, execution_mode, adapter_calls=0) persisted in run.json.
         """
         norm_phase = phase.strip().upper()
         if not re.match(r"^(BEFORE|AFTER)(-R\d+)?$", norm_phase):
@@ -335,6 +383,7 @@ class AudioVerifyStore:
             duration_sec = segments_parsed[-1].end_sec
 
         run_id = f"RUN-{case_dir.name}-{norm_phase}-{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}"
+        exec_mode = execution_mode or ("SIMULATION_FIXTURE" if is_simulated else "LIVE_PROVIDER")
 
         run_data = {
             "run_id": run_id,
@@ -343,6 +392,8 @@ class AudioVerifyStore:
             "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "git_head": git_head,
             "git_dirty": git_dirty,
+            "is_simulated": is_simulated,
+            "execution_mode": exec_mode,
             "source_audio_sha256": source_audio_sha256,
             "source_audio_store_ref": resolved_source_ref,
             "canonical_audio_sha256": canonical_audio_sha256,
@@ -363,7 +414,7 @@ class AudioVerifyStore:
             "word_probability_present": prob_audit["word_probability_present"],
             "segment_avg_logprob_present": prob_audit["segment_avg_logprob_present"],
             "no_speech_prob_present": prob_audit["no_speech_prob_present"],
-            "adapter_calls": 1,
+            "adapter_calls": adapter_calls,
             "success": True,
             "evidence_store_ref": resolved_canon_ref
         }
@@ -371,10 +422,27 @@ class AudioVerifyStore:
         # 1. Write run.json
         run_path.write_text(json.dumps(run_data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        # 1b. Write audio.wav if provided
+        # 1b. Write canonical_audio.wav strictly using canonical_audio_bytes (UI-P1-01)
+        canon_audio_file = phase_dir / "canonical_audio.wav"
+        if not canon_audio_file.exists():
+            if canonical_audio_bytes:
+                canon_audio_file.write_bytes(canonical_audio_bytes)
+            elif audio_bytes:
+                canon_audio_file.write_bytes(audio_bytes)
+
+        # Legacy audio.wav copy for backwards compatibility
         audio_file = phase_dir / "audio.wav"
-        if not audio_file.exists() and audio_bytes:
-            audio_file.write_bytes(audio_bytes)
+        if not audio_file.exists():
+            if canonical_audio_bytes:
+                audio_file.write_bytes(canonical_audio_bytes)
+            elif audio_bytes:
+                audio_file.write_bytes(audio_bytes)
+
+        # 1c. Write source audio recording with truthful extension (UI-P1-01)
+        src_ext = Path(filename).suffix.lower() if filename and Path(filename).suffix else ".raw"
+        source_file = phase_dir / f"source_audio{src_ext}"
+        if not source_file.exists() and audio_bytes:
+            source_file.write_bytes(audio_bytes)
 
         # 2. Write provider_raw_sanitized.json
         sanitized_raw = sanitize_provider_response(raw_provider_resp)
@@ -549,17 +617,28 @@ class AudioVerifyStore:
         assessment_path.write_text(json.dumps(assessment, indent=2, ensure_ascii=False), encoding="utf-8")
         return assessment
 
-    def build_comparison(self, case_id: str, notes: str = "") -> Dict[str, Any]:
-        """Build before_after_comparison.json referencing exact run IDs and diffs."""
+    def build_comparison(
+        self,
+        case_id: str,
+        notes: str = "",
+        before_human_revision: Optional[int] = None,
+        after_human_revision: Optional[int] = None,
+        feedback_revision: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """Build before_after_comparison.json referencing exact run IDs, diffs, and revision provenance.
+        
+        Guarantees (UI-P1-05 & UI-P2-01):
+        - Explicitly resolves the latest (or targeted) Human Verbatim and Feedback revisions.
+        - Records exact revision IDs and evidence filenames used.
+        - Option B revisioning: Generates append-only before_after_comparison-r{N}.json when revisions exist,
+          never destructively overwriting previous comparisons.
+        """
         case_dir = self.get_case_dir(case_id)
         manifest_file = case_dir / "case_manifest.json"
         before_run_file = case_dir / "before" / "run.json"
         after_run_file = case_dir / "after" / "run.json"
         before_norm_file = case_dir / "before" / "normalized_asr.json"
         after_norm_file = case_dir / "after" / "normalized_asr.json"
-        before_human_file = case_dir / "before" / "human_verbatim.json"
-        after_human_file = case_dir / "after" / "human_verbatim.json"
-        feedback_file = case_dir / "feedback" / "reviewer_assessment.json"
 
         if not manifest_file.exists():
             raise FileNotFoundError(f"Missing case_manifest.json in {case_dir}")
@@ -578,9 +657,58 @@ class AudioVerifyStore:
         if after_norm_file.exists():
             after_asr_text = json.loads(after_norm_file.read_text(encoding="utf-8")).get("text", "")
 
-        before_human = json.loads(before_human_file.read_text(encoding="utf-8")) if before_human_file.exists() else {}
-        after_human = json.loads(after_human_file.read_text(encoding="utf-8")) if after_human_file.exists() else {}
-        feedback = json.loads(feedback_file.read_text(encoding="utf-8")) if feedback_file.exists() else {}
+        # Helper to discover and resolve exact verbatim revision
+        def _resolve_verbatim_revision(p_dir: Path, requested_rev: Optional[int]) -> Tuple[Dict[str, Any], int, str]:
+            if not p_dir.exists():
+                return {}, 1, "human_verbatim.json"
+            files = list(p_dir.glob("human_verbatim*.json"))
+            if not files:
+                return {}, 1, "human_verbatim.json"
+            items = []
+            for f in files:
+                try:
+                    d = json.loads(f.read_text(encoding="utf-8"))
+                    r = extract_numeric_revision(f, d)
+                    items.append((r, f.name, d))
+                except Exception:
+                    pass
+            if not items:
+                return {}, 1, "human_verbatim.json"
+            items.sort(key=lambda x: x[0])
+            if requested_rev is not None:
+                for r, fn, d in items:
+                    if r == requested_rev:
+                        return d, r, fn
+            # Default to highest numeric revision
+            return items[-1][2], items[-1][0], items[-1][1]
+
+        # Helper to discover and resolve exact feedback revision
+        def _resolve_feedback_revision(fb_dir: Path, requested_rev: Optional[int]) -> Tuple[Dict[str, Any], int, str]:
+            if not fb_dir.exists():
+                return {}, 1, "reviewer_assessment.json"
+            files = list(fb_dir.glob("reviewer_assessment*.json"))
+            if not files:
+                return {}, 1, "reviewer_assessment.json"
+            items = []
+            for f in files:
+                try:
+                    d = json.loads(f.read_text(encoding="utf-8"))
+                    r = extract_numeric_revision(f, d)
+                    items.append((r, f.name, d))
+                except Exception:
+                    pass
+            if not items:
+                return {}, 1, "reviewer_assessment.json"
+            items.sort(key=lambda x: x[0])
+            if requested_rev is not None:
+                for r, fn, d in items:
+                    if r == requested_rev:
+                        return d, r, fn
+            return items[-1][2], items[-1][0], items[-1][1]
+
+        before_human, b_rev, b_file = _resolve_verbatim_revision(case_dir / "before", before_human_revision)
+        after_human, a_rev, a_file = _resolve_verbatim_revision(case_dir / "after", after_human_revision)
+        feedback, fb_rev, fb_file = _resolve_feedback_revision(case_dir / "feedback", feedback_revision)
 
         intended = manifest.get("intended_script", "")
         b_human_text = before_human.get("transcript", "")
@@ -614,11 +742,32 @@ class AudioVerifyStore:
                 "improved_in_after": (not in_b_asr and in_a_asr)
             })
 
+        comparison_dir = case_dir / "comparison"
+        comparison_dir.mkdir(parents=True, exist_ok=True)
+
+        # Option B Revision Resolution
+        existing_comps = list(comparison_dir.glob("before_after_comparison*.json"))
+        if not existing_comps:
+            comp_rev = 1
+            target_comp_file = comparison_dir / "before_after_comparison.json"
+        else:
+            rev_nums = [extract_numeric_revision(cf) for cf in existing_comps]
+            comp_rev = max(rev_nums) + 1
+            target_comp_file = comparison_dir / f"before_after_comparison-r{comp_rev}.json"
+
         comparison = {
             "case_id": case_dir.name,
+            "revision": comp_rev,
+            "comparison_file": target_comp_file.name,
             "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "before_run_id": before_run.get("run_id"),
             "after_run_id": after_run.get("run_id"),
+            "before_human_revision": b_rev,
+            "before_human_evidence_file": b_file,
+            "after_human_revision": a_rev,
+            "after_human_evidence_file": a_file,
+            "feedback_revision": fb_rev,
+            "feedback_evidence_file": fb_file,
             "intended_script": intended,
             "before_human_verbatim": b_human_text,
             "before_asr": before_asr_text,
@@ -634,15 +783,17 @@ class AudioVerifyStore:
             "notes": notes or "Automated paired comparison generated by SEAP audio_verify_store."
         }
 
-        comparison_dir = case_dir / "comparison"
-        comparison_dir.mkdir(parents=True, exist_ok=True)
-        comp_file = comparison_dir / "before_after_comparison.json"
-        comp_file.write_text(json.dumps(comparison, indent=2, ensure_ascii=False), encoding="utf-8")
-
+        target_comp_file.write_text(json.dumps(comparison, indent=2, ensure_ascii=False), encoding="utf-8")
         return comparison
 
     def get_case_data(self, case_id: str) -> Dict[str, Any]:
-        """Load complete case bundle with manifest, runs, human reviews, and comparison."""
+        """Load complete case bundle with manifest, runs, human reviews, and comparison.
+        
+        Guarantees (UI-P1-04, UI-P1-05, UI-P2-01):
+        - Deterministic numeric ordering of revisions (R10 outranks R2).
+        - Authoritative latest_human_verbatim and latest_feedback selection.
+        - Multiple comparison revision discovery and latest_comparison resolution.
+        """
         case_dir = self.get_case_dir(case_id)
         if not case_dir.exists():
             raise FileNotFoundError(f"Case directory not found: {case_dir}")
@@ -659,14 +810,20 @@ class AudioVerifyStore:
                 norm_file = p_dir / "normalized_asr.json"
                 cvd_file = p_dir / "cvd_result.json"
 
-                # Human verbatims and revisions
+                # Human verbatims and revisions (Strict Numeric Sorting)
                 verbatims = []
-                hv_files = sorted(p_dir.glob("human_verbatim*.json"))
-                for hvf in hv_files:
+                for hvf in p_dir.glob("human_verbatim*.json"):
                     try:
-                        verbatims.append(json.loads(hvf.read_text(encoding="utf-8")))
+                        v_data = json.loads(hvf.read_text(encoding="utf-8"))
+                        if "revision" not in v_data or v_data["revision"] is None:
+                            v_data["revision"] = extract_numeric_revision(hvf, v_data)
+                        v_data["_filename"] = hvf.name
+                        verbatims.append(v_data)
                     except Exception:
                         pass
+
+                verbatims = sort_artifacts_by_numeric_revision(verbatims)
+                latest_hv = select_latest_revision(verbatims)
 
                 phases_data[phase_name] = {
                     "phase": phase_name,
@@ -674,23 +831,42 @@ class AudioVerifyStore:
                     "normalized_asr": json.loads(norm_file.read_text(encoding="utf-8")) if norm_file.exists() else None,
                     "cvd_result": json.loads(cvd_file.read_text(encoding="utf-8")) if cvd_file.exists() else None,
                     "human_verbatims": verbatims,
-                    "latest_human_verbatim": verbatims[-1] if verbatims else None,
+                    "latest_human_verbatim": latest_hv,
                 }
 
-        # Feedback and revisions
+        # Feedback and revisions (Strict Numeric Sorting)
         feedback_dir = case_dir / "feedback"
         feedbacks = []
         if feedback_dir.exists():
-            fb_files = sorted(feedback_dir.glob("reviewer_assessment*.json"))
-            for fbf in fb_files:
+            for fbf in feedback_dir.glob("reviewer_assessment*.json"):
                 try:
-                    feedbacks.append(json.loads(fbf.read_text(encoding="utf-8")))
+                    f_data = json.loads(fbf.read_text(encoding="utf-8"))
+                    if "revision" not in f_data or f_data["revision"] is None:
+                        f_data["revision"] = extract_numeric_revision(fbf, f_data)
+                    f_data["_filename"] = fbf.name
+                    feedbacks.append(f_data)
                 except Exception:
                     pass
 
-        # Comparison
-        comp_file = case_dir / "comparison" / "before_after_comparison.json"
-        comparison = json.loads(comp_file.read_text(encoding="utf-8")) if comp_file.exists() else None
+        feedbacks = sort_artifacts_by_numeric_revision(feedbacks)
+        latest_feedback = select_latest_revision(feedbacks)
+
+        # Comparisons (Strict Numeric Sorting)
+        comparison_dir = case_dir / "comparison"
+        comparisons = []
+        if comparison_dir.exists():
+            for cf in comparison_dir.glob("before_after_comparison*.json"):
+                try:
+                    c_data = json.loads(cf.read_text(encoding="utf-8"))
+                    if "revision" not in c_data or c_data["revision"] is None:
+                        c_data["revision"] = extract_numeric_revision(cf, c_data)
+                    c_data["_filename"] = cf.name
+                    comparisons.append(c_data)
+                except Exception:
+                    pass
+
+        comparisons = sort_artifacts_by_numeric_revision(comparisons)
+        latest_comparison = select_latest_revision(comparisons)
 
         # Determine workflow status
         has_before_run = "BEFORE" in phases_data and phases_data["BEFORE"]["run"] is not None
@@ -699,7 +875,7 @@ class AudioVerifyStore:
         has_after_run = "AFTER" in phases_data and phases_data["AFTER"]["run"] is not None
         has_after_human = "AFTER" in phases_data and bool(phases_data["AFTER"]["human_verbatims"])
 
-        if comparison is not None:
+        if latest_comparison is not None:
             workflow_status = "COMPARISON READY"
         elif has_after_run and has_after_human:
             workflow_status = "COMPARISON READY"
@@ -720,8 +896,10 @@ class AudioVerifyStore:
             "manifest": manifest,
             "phases": phases_data,
             "feedbacks": feedbacks,
-            "latest_feedback": feedbacks[-1] if feedbacks else None,
-            "comparison": comparison,
+            "latest_feedback": latest_feedback,
+            "comparisons": comparisons,
+            "latest_comparison": latest_comparison,
+            "comparison": latest_comparison,
         }
 
     def list_cases(self) -> List[Dict[str, Any]]:

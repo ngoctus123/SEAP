@@ -699,6 +699,10 @@ if (typeof document !== 'undefined') {
     const generateComparisonBtn = document.getElementById('generateComparisonBtn');
     const comparisonEmptyNotice = document.getElementById('comparisonEmptyNotice');
     const comparisonContentBox = document.getElementById('comparisonContentBox');
+    const compRevisionBadge = document.getElementById('compRevisionBadge');
+    const compBeforeProvenanceBadge = document.getElementById('compBeforeProvenanceBadge');
+    const compAfterProvenanceBadge = document.getElementById('compAfterProvenanceBadge');
+    const compFeedbackProvenanceBadge = document.getElementById('compFeedbackProvenanceBadge');
     const compBeforeRunId = document.getElementById('compBeforeRunId');
     const compBeforeAsrText = document.getElementById('compBeforeAsrText');
     const compBeforeHumanText = document.getElementById('compBeforeHumanText');
@@ -994,15 +998,37 @@ if (typeof document !== 'undefined') {
       comparisonEmptyNotice.classList.add('hidden');
       comparisonContentBox.classList.remove('hidden');
 
+      if (compRevisionBadge) {
+        setTextSafe(compRevisionBadge, `Bản đối chứng: R${comp.revision || 1}`);
+      }
+
       setTextSafe(compBeforeRunId, comp.before_run_id);
       setTextSafe(compBeforeAsrText, comp.before_asr || comp.before_asr_text || '--');
       setTextSafe(compBeforeHumanText, comp.before_human_verbatim || '--');
       setTextSafe(compBeforeClassification, comp.before_classification || comp.reviewer_classification || '--');
 
+      if (compBeforeProvenanceBadge) {
+        const bRev = comp.before_human_revision || 1;
+        const bFile = comp.before_human_evidence_file || 'human_verbatim.json';
+        setTextSafe(compBeforeProvenanceBadge, `Human: R${bRev} (${bFile})`);
+      }
+
       setTextSafe(compAfterRunId, comp.after_run_id);
       setTextSafe(compAfterAsrText, comp.after_asr || comp.after_asr_text || '--');
       setTextSafe(compAfterHumanText, comp.after_human_verbatim || '--');
       setTextSafe(compAfterStatus, comp.paired_status || 'COMPLETED');
+
+      if (compAfterProvenanceBadge) {
+        const aRev = comp.after_human_revision || 1;
+        const aFile = comp.after_human_evidence_file || 'human_verbatim.json';
+        setTextSafe(compAfterProvenanceBadge, `Human: R${aRev} (${aFile})`);
+      }
+
+      if (compFeedbackProvenanceBadge) {
+        const fbRev = comp.feedback_revision || 1;
+        const fbFile = comp.feedback_evidence_file || 'reviewer_assessment.json';
+        setTextSafe(compFeedbackProvenanceBadge, `Đánh giá: R${fbRev} (${fbFile})`);
+      }
 
       if (targetSpansTableBody) {
         targetSpansTableBody.innerHTML = '';

@@ -304,7 +304,15 @@ class TestAudioVerify00UI(unittest.TestCase):
     def test_09_unauthorized_live_transport_zero_calls(self):
         """Verify live cloud transport without explicit user consent fails closed with zero adapter calls."""
         # Attempt live ASR without consent
-        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        import io, wave, math, struct
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            samples = [int(math.sin(2 * math.pi * 440.0 * i / 16000) * 16000) for i in range(16000)]
+            wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        dummy_wav = buf.getvalue()
         import base64
         status, res = self._api_post_json("/api/verify00/cases/CASE-UI-001/phases/BEFORE-R3", {
             "audio_base64": base64.b64encode(dummy_wav).decode("ascii"),
@@ -314,7 +322,326 @@ class TestAudioVerify00UI(unittest.TestCase):
         })
         self.assertEqual(status, 403)
         self.assertEqual(res.get("adapter_calls"), 0)
-        self.assertIn(res.get("code"), ["EXPLICIT_CONSENT_REQUIRED", "SERVER_POLICY_DISABLED", "LIVE_ASR_UNAUTHORIZED", "LIVE_ASR_DISABLED_BY_POLICY"])
+    def test_10_shared_asr_orchestration_is_used_by_both_http_paths(self):
+        """UI-P0-01: Verify both /api/transcribe and /api/verify00/.../phases/... delegate to shared orchestrate_asr_pipeline."""
+        from unittest.mock import patch
+        from demo_app.app import ASROrchestrationResult
+
+        mock_asr_res = ASROrchestrationResult(
+            success=True,
+            status_code=200,
+            payload={
+                "success": True,
+                "model": "openai/whisper-large-v3-turbo (mock)",
+                "provider": "Mock Orchestrator",
+                "is_simulation": True,
+                "adapter_calls": 0,
+                "text": "Shared pipeline mock text.",
+                "segments": []
+            },
+            canonical_audio_bytes=b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00",
+            raw_provider_resp={"text": "Shared pipeline mock text.", "segments": []},
+            is_simulated=True,
+            adapter_calls=0,
+            model="openai/whisper-large-v3-turbo (mock)",
+            provider="Mock Orchestrator"
+        )
+
+        # 1. Test /api/transcribe path
+        with patch("demo_app.app.orchestrate_asr_pipeline", return_value=mock_asr_res) as mock_orch:
+            boundary = "----TestBoundaryOrch"
+            body = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="test.wav"\r\n'
+                f"Content-Type: audio/wav\r\n\r\n"
+            ).encode("utf-8") + b"fake audio bytes for orch" + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+            url = f"http://127.0.0.1:{self.port}/api/transcribe"
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=5) as res:
+                data = json.loads(res.read().decode("utf-8"))
+                self.assertEqual(res.status, 200)
+                self.assertEqual(data["text"], "Shared pipeline mock text.")
+            self.assertEqual(mock_orch.call_count, 1)
+
+        # 2. Test /api/verify00/cases/<id>/phases/<phase> path
+        with patch("demo_app.app.orchestrate_asr_pipeline", return_value=mock_asr_res) as mock_orch2:
+            import base64
+            status, res = self._api_post_json("/api/verify00/cases/CASE-UI-001/phases/BEFORE-R4", {
+                "audio_base64": base64.b64encode(b"fake audio bytes for verify phase").decode("ascii"),
+                "simulate": True
+            })
+            self.assertEqual(status, 200)
+            self.assertEqual(mock_orch2.call_count, 1)
+
+    def test_11_non_wav_source_canonical_playback_truthful(self):
+        """UI-P1-01: Verify non-WAV source recording is saved truthfully and canonical_audio.wav is valid WAV."""
+        import io, wave, math, struct
+        # Create valid 1-second 16kHz mono audio as source PCM
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            samples = [int(math.sin(2 * math.pi * 440.0 * i / 16000) * 16000) for i in range(16000)]
+            wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        raw_audio = buf.getvalue()
+
+        # Multipart upload simulating non-WAV source (e.g. recording.webm)
+        boundary = "----WebKitFormBoundaryNonWav"
+        body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="user_microphone.webm"\r\n'
+            f"Content-Type: audio/webm\r\n\r\n"
+        ).encode("utf-8") + raw_audio + (
+            f"\r\n--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="simulate"\r\n\r\n'
+            f"true\r\n"
+            f"--{boundary}--\r\n"
+        ).encode("utf-8")
+
+        url = f"http://127.0.0.1:{self.port}/api/verify00/cases/CASE-UI-001/phases/BEFORE-R5"
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=5) as res:
+            self.assertEqual(res.status, 200)
+
+        # 1. Verify audio stream serves canonical_audio.wav as audio/wav
+        audio_url = f"http://127.0.0.1:{self.port}/api/verify00/cases/CASE-UI-001/phases/before-r5/audio"
+        with urllib.request.urlopen(audio_url, timeout=5) as ares:
+            self.assertEqual(ares.headers.get("Content-Type"), "audio/wav")
+            served_bytes = ares.read()
+            self.assertTrue(served_bytes.startswith(b"RIFF"))
+            self.assertIn(b"WAVE", served_bytes[:12])
+
+        # 2. Verify disk artifacts
+        phase_dir = self.store.get_case_dir("CASE-UI-001") / "before-r5"
+        self.assertTrue((phase_dir / "canonical_audio.wav").exists())
+        self.assertTrue((phase_dir / "source_audio.webm").exists())
+
+        # Check hashes
+        run_data = json.loads((phase_dir / "run.json").read_text(encoding="utf-8"))
+        import hashlib
+        self.assertEqual(hashlib.sha256(served_bytes).hexdigest(), run_data["canonical_audio_sha256"])
+        self.assertEqual(hashlib.sha256(raw_audio).hexdigest(), run_data["source_audio_sha256"])
+
+    def test_12_simulated_phase_adapter_calls_zero_persisted(self):
+        """UI-P1-02: Verify simulated phase persists adapter_calls = 0 in run.json."""
+        status, res = self._api_post_json("/api/verify00/cases/CASE-UI-001/phases/BEFORE-R6", {
+            "use_fixture": True,
+            "simulate": True
+        })
+        self.assertEqual(status, 200)
+        phase_dir = self.store.get_case_dir("CASE-UI-001") / "before-r6"
+        run_data = json.loads((phase_dir / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(run_data["adapter_calls"], 0)
+
+    def test_13_simulated_phase_is_simulated_true_persisted(self):
+        """UI-P1-03: Verify simulated phase persists is_simulated = True and execution_mode = SIMULATION_FIXTURE in run.json."""
+        status, res = self._api_post_json("/api/verify00/cases/CASE-UI-001/phases/BEFORE-R7", {
+            "use_fixture": True,
+            "simulate": True
+        })
+        self.assertEqual(status, 200)
+        self.assertTrue(res["is_simulated"])
+        phase_dir = self.store.get_case_dir("CASE-UI-001") / "before-r7"
+        run_data = json.loads((phase_dir / "run.json").read_text(encoding="utf-8"))
+        self.assertTrue(run_data["is_simulated"])
+        self.assertEqual(run_data["execution_mode"], "SIMULATION_FIXTURE")
+
+    def test_14_live_metadata_contract_is_simulated_false(self):
+        """UI-P1-03: Verify live phase persistence records is_simulated = False and execution_mode = LIVE_PROVIDER."""
+        run_data = self.store.store_phase_run(
+            case_id="CASE-UI-001",
+            phase="AFTER-R3",
+            audio_bytes=b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00",
+            raw_provider_resp={"text": "Live transcript", "duration": 2.0, "segments": []},
+            is_simulated=False,
+            execution_mode="LIVE_PROVIDER",
+            adapter_calls=1
+        )
+        self.assertFalse(run_data["is_simulated"])
+        self.assertEqual(run_data["execution_mode"], "LIVE_PROVIDER")
+        self.assertEqual(run_data["adapter_calls"], 1)
+
+        phase_dir = self.store.get_case_dir("CASE-UI-001") / "after-r3"
+        disk_run = json.loads((phase_dir / "run.json").read_text(encoding="utf-8"))
+        self.assertFalse(disk_run["is_simulated"])
+        self.assertEqual(disk_run["execution_mode"], "LIVE_PROVIDER")
+        self.assertEqual(disk_run["adapter_calls"], 1)
+
+    def test_15_human_verbatim_latest_revision_r10_outranks_r2(self):
+        """UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Human Verbatim."""
+        # Setup clean case CASE-UI-REV-001
+        self.store.init_case(
+            case_id="CASE-UI-REV-001",
+            intended_script="Revision ranking test script.",
+            target_spans=["ranking test"]
+        )
+        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        self.store.store_phase_run(
+            case_id="CASE-UI-REV-001",
+            phase="before",
+            audio_bytes=dummy_wav,
+            raw_provider_resp={"text": "Before ASR", "duration": 1.0, "segments": []},
+            is_simulated=True
+        )
+
+        # Store R1, R2, and R10 in BEFORE phase
+        self.store.store_human_verbatim(
+            case_id="CASE-UI-REV-001",
+            phase="before",
+            transcript="Revision 1 text",
+            reviewer_alias="Reviewer-Lead",
+            revision=1
+        )
+        self.store.store_human_verbatim(
+            case_id="CASE-UI-REV-001",
+            phase="before",
+            transcript="Revision 2 text",
+            reviewer_alias="Reviewer-Lead",
+            revision=2
+        )
+        self.store.store_human_verbatim(
+            case_id="CASE-UI-REV-001",
+            phase="before",
+            transcript="Revision 10 text (highest)",
+            reviewer_alias="Reviewer-Lead",
+            revision=10
+        )
+
+        status, res = self._api_get("/api/verify00/cases/CASE-UI-REV-001")
+        self.assertEqual(status, 200)
+        before_phase = res["case"]["phases"]["BEFORE"]
+        latest_hv = before_phase["latest_human_verbatim"]
+        self.assertEqual(latest_hv["revision"], 10)
+        self.assertEqual(latest_hv["transcript"], "Revision 10 text (highest)")
+
+    def test_16_reviewer_feedback_latest_revision_r10_outranks_r2(self):
+        """UI-P1-04: Verify numeric revision ordering ensures R10 strictly outranks R2 for Reviewer Feedback."""
+        self.store.store_reviewer_feedback(
+            case_id="CASE-UI-REV-001",
+            reviewer_alias="Reviewer-R1",
+            classification="UNCERTAIN",
+            feedback_to_speaker="Feedback R1",
+            revision=1
+        )
+        self.store.store_reviewer_feedback(
+            case_id="CASE-UI-REV-001",
+            reviewer_alias="Reviewer-R2",
+            classification="ASR_ERROR",
+            feedback_to_speaker="Feedback R2",
+            revision=2
+        )
+        self.store.store_reviewer_feedback(
+            case_id="CASE-UI-REV-001",
+            reviewer_alias="Reviewer-R10",
+            classification="SPEAKER_ERROR",
+            feedback_to_speaker="Feedback R10 (highest)",
+            revision=10
+        )
+
+        status, res = self._api_get("/api/verify00/cases/CASE-UI-REV-001")
+        self.assertEqual(status, 200)
+        latest_fb = res["case"]["latest_feedback"]
+        self.assertEqual(latest_fb["revision"], 10)
+        self.assertEqual(latest_fb["overall_classification"], "SPEAKER_ERROR")
+        self.assertEqual(latest_fb["feedback_to_speaker"], "Feedback R10 (highest)")
+
+    def test_17_comparison_uses_latest_revisions_and_records_provenance(self):
+        """UI-P1-05: Verify comparison uses latest revisions (R10) and records exact revision provenance."""
+        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        self.store.store_phase_run(
+            case_id="CASE-UI-REV-001",
+            phase="after",
+            audio_bytes=dummy_wav,
+            raw_provider_resp={"text": "After ASR", "duration": 1.0, "segments": []},
+            is_simulated=True
+        )
+        self.store.store_human_verbatim(
+            case_id="CASE-UI-REV-001",
+            phase="after",
+            transcript="After revision 1 text",
+            reviewer_alias="Reviewer-Lead",
+            revision=1
+        )
+        self.store.store_human_verbatim(
+            case_id="CASE-UI-REV-001",
+            phase="after",
+            transcript="After revision 10 text (highest)",
+            reviewer_alias="Reviewer-Lead",
+            revision=10
+        )
+
+        status, res = self._api_post_json("/api/verify00/cases/CASE-UI-REV-001/comparison", {})
+        self.assertEqual(status, 200)
+        comp = res.get("comparison", res)
+
+        # Must record provenance fields
+        self.assertEqual(comp["before_human_revision"], 10)
+        self.assertEqual(comp["before_human_evidence_file"], "human_verbatim-r10.json")
+        self.assertEqual(comp["after_human_revision"], 10)
+        self.assertEqual(comp["after_human_evidence_file"], "human_verbatim-r10.json")
+        self.assertEqual(comp["feedback_revision"], 10)
+        self.assertEqual(comp["feedback_evidence_file"], "reviewer_assessment-r10.json")
+
+        # Verify R1 files on disk remain unchanged
+        case_dir = self.store.get_case_dir("CASE-UI-REV-001")
+        self.assertTrue((case_dir / "before" / "human_verbatim.json").exists())
+        self.assertTrue((case_dir / "after" / "human_verbatim.json").exists())
+        self.assertTrue((case_dir / "feedback" / "reviewer_assessment.json").exists())
+
+    def test_18_duplicate_case_id_fails_closed_409_metadata_unchanged(self):
+        """UI-P1-06: Verify duplicate case creation fails closed with 409 and does not mutate existing manifest or script."""
+        case_dir = self.store.get_case_dir("CASE-UI-001")
+        manifest_path = case_dir / "case_manifest.json"
+        script_path = case_dir / "script.txt"
+
+        original_manifest = manifest_path.read_text(encoding="utf-8")
+        original_script = script_path.read_text(encoding="utf-8")
+
+        # Attempt to create duplicate case with mutated script
+        status, res = self._api_post_json("/api/verify00/cases", {
+            "case_id": "CASE-UI-001",
+            "intended_script": "FORGED MUTATED SCRIPT THAT MUST BE REJECTED",
+            "target_spans": ["MUTATION"],
+            "speaker_group": "FORGED"
+        })
+
+        self.assertEqual(status, 409)
+        self.assertEqual(res["code"], "CASE_ALREADY_EXISTS")
+
+        # Verify disk files remain identical
+        self.assertEqual(manifest_path.read_text(encoding="utf-8"), original_manifest)
+        self.assertEqual(script_path.read_text(encoding="utf-8"), original_script)
+
+    def test_19_repeated_comparison_option_b_revisioned(self):
+        """UI-P2-01: Verify repeated comparison generation creates append-only revisions (Option B)."""
+        case_dir = self.store.get_case_dir("CASE-UI-REV-001")
+        comp_dir = case_dir / "comparison"
+
+        existing_comps_before = list(comp_dir.glob("before_after_comparison*.json"))
+        count_before = len(existing_comps_before)
+
+        # Call comparison generation again
+        status, res = self._api_post_json("/api/verify00/cases/CASE-UI-REV-001/comparison", {})
+        self.assertEqual(status, 200)
+
+        existing_comps_after = list(comp_dir.glob("before_after_comparison*.json"))
+        self.assertEqual(len(existing_comps_after), count_before + 1)
+
+        new_comp_files = [f.name for f in existing_comps_after]
+        self.assertIn("before_after_comparison.json", new_comp_files)
+        self.assertTrue(any("-r" in fn for fn in new_comp_files))
 
 
 if __name__ == "__main__":

@@ -395,7 +395,10 @@
           <h2>Section E &bull; So sánh đối chứng BEFORE ↔ AFTER</h2>
           <span class="card-desc">Bảng đối chiếu bằng chứng khoa học hai chiều. Mục đích là so sánh dữ liệu, không phải tự viết lại văn xuôi.</span>
         </div>
-        <button type="button" id="generateComparisonBtn" class="btn btn-primary btn-sm">🔄 Tạo / Cập nhật So sánh đối chứng</button>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span id="compRevisionBadge" class="revision-pill">Bản đối chứng: R1</span>
+          <button type="button" id="generateComparisonBtn" class="btn btn-primary btn-sm">🔄 Tạo / Cập nhật So sánh đối chứng</button>
+        </div>
       </div>
 
       <div id="comparisonEmptyNotice" class="comparison-empty">
@@ -408,7 +411,10 @@
           <!-- Col 1: BEFORE Evidence -->
           <div class="comp-col">
             <div class="comp-col-header before-col-header">
-              <h4>Bằng chứng Lần 1 (BEFORE)</h4>
+              <div>
+                <h4>Bằng chứng Lần 1 (BEFORE)</h4>
+                <span id="compBeforeProvenanceBadge" class="provenance-tag" style="display: inline-block; margin-top: 4px;">Human: R1 (human_verbatim.json)</span>
+              </div>
               <span id="compBeforeRunId" class="run-id-pill">RUN-...</span>
             </div>
             <div class="comp-item">
@@ -420,15 +426,21 @@
               <p id="compBeforeHumanText" class="comp-text">--</p>
             </div>
             <div class="comp-item">
-              <span class="comp-label">Phân loại lỗi Lần 1:</span>
-              <span id="compBeforeClassification" class="badge badge-amber">--</span>
+              <span class="comp-label">Phân loại & Góp ý thẩm định:</span>
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <span id="compBeforeClassification" class="badge badge-amber">--</span>
+                <span id="compFeedbackProvenanceBadge" class="provenance-tag">Đánh giá: R1 (reviewer_assessment.json)</span>
+              </div>
             </div>
           </div>
 
           <!-- Col 2: AFTER Evidence -->
           <div class="comp-col">
             <div class="comp-col-header after-col-header">
-              <h4>Bằng chứng Lần 2 (AFTER)</h4>
+              <div>
+                <h4>Bằng chứng Lần 2 (AFTER)</h4>
+                <span id="compAfterProvenanceBadge" class="provenance-tag" style="display: inline-block; margin-top: 4px;">Human: R1 (human_verbatim.json)</span>
+              </div>
               <span id="compAfterRunId" class="run-id-pill">RUN-...</span>
             </div>
             <div class="comp-item">
