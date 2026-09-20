@@ -102,7 +102,7 @@ def validate_uncertain_span(span: Dict[str, Any], audio_duration: Optional[float
         raise ValueError(f"end_sec ({end_val}) must be strictly greater than start_sec ({start_val})")
 
     if audio_duration is not None:
-        if end_val > (audio_duration + 0.05):
+        if end_val > audio_duration:
             raise ValueError(f"end_sec ({end_val}) exceeds authoritative audio duration ({audio_duration})")
 
     note = span.get("human_note")
@@ -347,7 +347,7 @@ class AudioVerifyStore:
             "source_audio_store_ref": resolved_source_ref,
             "canonical_audio_sha256": canonical_audio_sha256,
             "canonical_audio_store_ref": resolved_canon_ref,
-            "audio_sha256": source_audio_sha256,
+            "audio_sha256": canonical_audio_sha256,
             "duration_sec": round(float(duration_sec), 2),
             "audio_qa_status": qa_report.quality_status if qa_report else "UNKNOWN",
             "audio_qa_issues": qa_report.issues if qa_report else [],
@@ -430,7 +430,8 @@ class AudioVerifyStore:
         uncertain_spans: Optional[List[Dict[str, Any]]] = None,
         unresolved_notes: Optional[List[Union[str, Dict[str, Any]]]] = None,
         audio_duration: Optional[float] = None,
-        notes: str = ""
+        notes: str = "",
+        revision: Optional[int] = None
     ) -> Dict[str, Any]:
         """Store human verbatim transcript, validated uncertain spans, and unresolved notes."""
         norm_phase = phase.strip().upper()
@@ -474,6 +475,7 @@ class AudioVerifyStore:
         human_data = {
             "case_id": case_dir.name,
             "phase": norm_phase,
+            "revision": revision if revision is not None else 1,
             "transcript": transcript.strip(),
             "reviewer_id_or_alias": reviewer_alias.strip(),
             "reviewed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -482,7 +484,18 @@ class AudioVerifyStore:
             "notes": notes
         }
 
-        human_path = phase_dir / "human_verbatim.json"
+        if revision is not None and revision > 1:
+            target_filename = f"human_verbatim-r{revision}.json"
+        else:
+            target_filename = "human_verbatim.json"
+
+        human_path = phase_dir / target_filename
+        if human_path.exists():
+            raise FileExistsError(
+                f"Human verbatim artifact '{target_filename}' already exists for {case_dir.name} in phase '{norm_phase}'. "
+                f"Evidence is strictly immutable and append-only. Use revision (e.g. revision=2) to store a subsequent review."
+            )
+
         human_path.write_text(json.dumps(human_data, indent=2, ensure_ascii=False), encoding="utf-8")
         return human_data
 
@@ -493,7 +506,8 @@ class AudioVerifyStore:
         classification: str,
         feedback_to_speaker: str = "",
         disputed_spans: Optional[List[Dict[str, Any]]] = None,
-        notes: str = ""
+        notes: str = "",
+        revision: Optional[int] = None
     ) -> Dict[str, Any]:
         """Store reviewer assessment and feedback before TAKE-02."""
         norm_cls = classification.strip().upper()
@@ -504,8 +518,21 @@ class AudioVerifyStore:
         feedback_dir = case_dir / "feedback"
         feedback_dir.mkdir(parents=True, exist_ok=True)
 
+        if revision is not None and revision > 1:
+            target_filename = f"reviewer_assessment-r{revision}.json"
+        else:
+            target_filename = "reviewer_assessment.json"
+
+        assessment_path = feedback_dir / target_filename
+        if assessment_path.exists():
+            raise FileExistsError(
+                f"Reviewer assessment artifact '{target_filename}' already exists for {case_dir.name}. "
+                f"Evidence is strictly immutable and append-only. Use revision (e.g. revision=2) to store a subsequent review."
+            )
+
         assessment = {
             "case_id": case_dir.name,
+            "revision": revision if revision is not None else 1,
             "reviewer_id_or_alias": reviewer_alias.strip(),
             "reviewed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "overall_classification": norm_cls,
@@ -514,7 +541,6 @@ class AudioVerifyStore:
             "notes": notes
         }
 
-        assessment_path = feedback_dir / "reviewer_assessment.json"
         assessment_path.write_text(json.dumps(assessment, indent=2, ensure_ascii=False), encoding="utf-8")
         return assessment
 

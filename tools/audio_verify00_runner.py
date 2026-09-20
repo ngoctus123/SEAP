@@ -45,10 +45,34 @@ from seap.voice.audio_verify_store import (
 )
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.contracts import LiveASRAuthorization
-from seap.voice.provider_budget import ProviderCallBudget
+from seap.voice.provider_budget import ProviderCallBudget, PersistentProviderBudget
 from seap.audio.canonicalize import canonicalize_audio
 from seap.voice.quality import analyze_audio_bytes
 import hashlib
+
+
+def resolve_external_budget(args: argparse.Namespace) -> Optional[ProviderCallBudget]:
+    """Resolve authoritative external provider call budget.
+
+    Checks:
+    1. args.budget_file (CLI argument)
+    2. SEAP_LIVE_ASR_BUDGET_FILE (environment variable)
+
+    Returns PersistentProviderBudget if file path is specified and valid, otherwise None.
+    NEVER fabricates positive quota or defaults to positive budget.
+    """
+    budget_file = getattr(args, "budget_file", None)
+    if not budget_file:
+        budget_file = os.environ.get("SEAP_LIVE_ASR_BUDGET_FILE")
+
+    if not budget_file:
+        return None
+
+    path = Path(budget_file)
+    if not path.exists():
+        return None
+
+    return PersistentProviderBudget(path)
 
 
 def resolve_api_key() -> str:
@@ -83,7 +107,7 @@ def cmd_init_case(args: argparse.Namespace, store: AudioVerifyStore) -> None:
     print(f"[OK] Initialized case {case_id} at: {case_dir}")
 
 
-def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
+def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore, budget: Optional[ProviderCallBudget] = None) -> None:
     case_id = args.case_id.strip()
     phase = args.phase.strip().upper()
     audio_path = Path(args.audio_file)
@@ -164,11 +188,17 @@ def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
             print("[ERROR] UNAUTHORIZED: Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false). Fail closed.", file=sys.stderr)
             sys.exit(1)
 
-        # P0-01: Authoritative atomic budget reservation
-        budget = ProviderCallBudget(initial_budget=10)
+        # D-01: Authoritative external budget verification (no self-issuance)
+        if budget is None:
+            budget = resolve_external_budget(args)
+
+        if budget is None:
+            print("[ERROR] UNAUTHORIZED: No authoritative provider budget supplied (--budget-file or SEAP_LIVE_ASR_BUDGET_FILE). Self-issued budget is disallowed. Fail closed.", file=sys.stderr)
+            sys.exit(1)
+
         reserved = budget.reserve_call()
         if not reserved:
-            print("[ERROR] BUDGET_EXHAUSTED: Zero remaining provider transport calls in budget. Fail closed.", file=sys.stderr)
+            print("[ERROR] BUDGET_EXHAUSTED: Zero remaining provider transport calls in authoritative budget. Fail closed.", file=sys.stderr)
             sys.exit(1)
 
         auth = LiveASRAuthorization(
@@ -176,11 +206,11 @@ def cmd_run_phase(args: argparse.Namespace, store: AudioVerifyStore) -> None:
             provider_allowed=True,
             budget_reserved=True,
             budget_remaining=budget.get_remaining(),
-            reason="Explicit operator consent (--consent-live-cloud), SEAP_ENABLE_LIVE_ASR=true, and budget atomically reserved."
+            reason="Explicit operator consent (--consent-live-cloud), SEAP_ENABLE_LIVE_ASR=true, and authoritative budget atomically reserved."
         )
 
         print("[*] Calling Groq Whisper Large-v3-Turbo...")
-        adapter = GroqAdapter(api_key=api_key, authorization=auth, budget=budget)
+        adapter = GroqAdapter(api_key=api_key, authorization=auth)
         start_t = time.time()
         try:
             raw_resp = adapter.transcribe(canon.canonical_bytes, filename="canonical_audio.wav")
@@ -244,6 +274,7 @@ def cmd_enter_human(args: argparse.Namespace, store: AudioVerifyStore) -> None:
             print(f"[ERROR] Failed to parse unresolved_notes JSON: {e}", file=sys.stderr)
             sys.exit(1)
 
+    revision = getattr(args, "revision", None)
     try:
         res = store.store_human_verbatim(
             case_id=case_id,
@@ -252,10 +283,11 @@ def cmd_enter_human(args: argparse.Namespace, store: AudioVerifyStore) -> None:
             reviewer_alias=reviewer,
             uncertain_spans=uncertain_spans,
             unresolved_notes=unresolved_notes,
-            notes=args.notes.strip()
+            notes=args.notes.strip(),
+            revision=revision
         )
         print(f"[OK] Stored human verbatim for {case_id} [{phase}]: \"{res['transcript']}\"")
-    except (ValueError, TypeError) as e:
+    except (ValueError, TypeError, FileExistsError) as e:
         print(f"[ERROR] Failed to store human verbatim: {e}", file=sys.stderr)
         sys.exit(1)
 
@@ -274,15 +306,21 @@ def cmd_enter_feedback(args: argparse.Namespace, store: AudioVerifyStore) -> Non
             print(f"[ERROR] Failed to parse disputed_spans JSON: {e}", file=sys.stderr)
             sys.exit(1)
 
-    res = store.store_reviewer_feedback(
-        case_id=case_id,
-        reviewer_alias=reviewer,
-        classification=classification,
-        feedback_to_speaker=feedback,
-        disputed_spans=disputed,
-        notes=args.notes.strip()
-    )
-    print(f"[OK] Stored reviewer assessment for {case_id}: classification={res['overall_classification']}")
+    revision = getattr(args, "revision", None)
+    try:
+        res = store.store_reviewer_feedback(
+            case_id=case_id,
+            reviewer_alias=reviewer,
+            classification=classification,
+            feedback_to_speaker=feedback,
+            disputed_spans=disputed,
+            notes=args.notes.strip(),
+            revision=revision
+        )
+        print(f"[OK] Stored reviewer assessment for {case_id}: classification={res['overall_classification']}")
+    except (ValueError, TypeError, FileExistsError) as e:
+        print(f"[ERROR] Failed to store reviewer assessment: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 def cmd_compare(args: argparse.Namespace, store: AudioVerifyStore) -> None:
@@ -338,6 +376,7 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
             simulate=False,
             mock_text="",
             consent_live_cloud=consent_granted,
+            budget_file=os.environ.get("SEAP_LIVE_ASR_BUDGET_FILE"),
             force=False
         )
         cmd_run_phase(ns, store)
@@ -416,6 +455,7 @@ def cmd_interactive(store: AudioVerifyStore) -> None:
             simulate=False,
             mock_text="",
             consent_live_cloud=consent_granted,
+            budget_file=os.environ.get("SEAP_LIVE_ASR_BUDGET_FILE"),
             force=False
         )
         cmd_run_phase(ns, store)
@@ -489,6 +529,7 @@ def main() -> None:
     p_run.add_argument("--simulate", action="store_true", help="Run in simulation mode without provider")
     p_run.add_argument("--mock-text", default="", help="Mock text for simulation")
     p_run.add_argument("--consent-live-cloud", action="store_true", default=False, help="Explicit user consent for live cloud ASR transport")
+    p_run.add_argument("--budget-file", default=None, help="Path to authoritative persistent budget state file")
     p_run.add_argument("--force", action="store_true", help="Deprecated; evidence is append-only and immutable")
 
     # enter-human
@@ -499,6 +540,7 @@ def main() -> None:
     p_human.add_argument("--reviewer", default="Human Lead", help="Reviewer alias")
     p_human.add_argument("--uncertain-spans", default="", help="JSON array of uncertain spans with start_sec and end_sec")
     p_human.add_argument("--unresolved-notes", default="", help="JSON array of unresolved notes without timestamps")
+    p_human.add_argument("--revision", type=int, default=None, help="Revision number for append-only revision (e.g. 2 for human_verbatim-r2.json)")
     p_human.add_argument("--notes", default="", help="Review notes")
 
     # enter-feedback
@@ -508,6 +550,7 @@ def main() -> None:
     p_fb.add_argument("--feedback", default="", help="Feedback given to speaker before Take 02")
     p_fb.add_argument("--reviewer", default="Human Lead", help="Reviewer alias")
     p_fb.add_argument("--disputed-spans", default="", help="JSON array of disputed spans")
+    p_fb.add_argument("--revision", type=int, default=None, help="Revision number for append-only revision (e.g. 2 for reviewer_assessment-r2.json)")
     p_fb.add_argument("--notes", default="", help="Assessment notes")
 
     # compare

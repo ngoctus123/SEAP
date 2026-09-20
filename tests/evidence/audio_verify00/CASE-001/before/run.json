@@ -6,8 +6,8 @@
   "timestamp_utc": "2026-09-20T10:15:00Z",
   "git_head": "855ad87083060a5e88bb3e9ad1b444b008d51624",
   "git_dirty": true,
-  "source_audio_sha256": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
-  "source_audio_store_ref": "demo_app/evidence_store/c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9.raw",
+  "source_audio_sha256": null,
+  "source_audio_store_ref": null,
   "canonical_audio_sha256": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
   "canonical_audio_store_ref": "demo_app/evidence_store/c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9.raw",
   "audio_sha256": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
@@ -63,9 +63,9 @@
       "rationale": "Empirically computed from audio bytes persisted in demo_app/evidence_store."
     },
     "source_audio_sha256": {
-      "value": "c3e7ed9519666d808d3aef8d71040257dc641f4a69a0a5c5ba857808a543c6a9",
-      "source": "MACHINE_EVIDENCE",
-      "rationale": "Empirically computed from source audio bytes on disk."
+      "value": null,
+      "source": "UNKNOWN",
+      "rationale": "Original client/mobile source recording bytes were not retained during session; only canonical 16kHz mono audio exists."
     },
     "timestamp_granularities_requested": {
       "value": [

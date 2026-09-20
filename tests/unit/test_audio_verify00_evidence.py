@@ -18,6 +18,7 @@ import sys
 import json
 import hashlib
 import tempfile
+import argparse
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -40,7 +41,7 @@ from seap.voice.audio_verify_store import (
     VALID_ATTRIBUTION_SOURCES
 )
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError, DEFAULT_SEAP_USER_AGENT
-from seap.voice.provider_budget import ProviderCallBudget
+from seap.voice.provider_budget import ProviderCallBudget, PersistentProviderBudget
 from seap.voice.contracts import (
     CVDResult,
     PipelineStatus,
@@ -48,6 +49,7 @@ from seap.voice.contracts import (
     AudioProvenance,
     LiveASRAuthorization
 )
+from tools.audio_verify00_runner import cmd_run_phase
 
 
 class TestAudioVerify00Evidence(unittest.TestCase):
@@ -500,9 +502,11 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 5.0, "end_sec": 2.0, "human_note": "note"})
 
-        # Exceeding authoritative duration
+        # Exceeding authoritative duration (strict: even 0.001s exceeds duration)
         with self.assertRaises(ValueError):
             validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": 15.0, "human_note": "note"}, audio_duration=10.0)
+        with self.assertRaises(ValueError):
+            validate_uncertain_span({"status": "UNCERTAIN", "start_sec": 1.0, "end_sec": 10.001, "human_note": "note"}, audio_duration=10.0)
 
         # Missing or empty note
         with self.assertRaises(ValueError):
@@ -596,6 +600,7 @@ class TestAudioVerify00Evidence(unittest.TestCase):
             "segment_avg_logprob_present",
             "no_speech_prob_present",
             "canonical_audio_sha256",
+            "source_audio_sha256",
             "timestamp_granularities_requested"
         ]
         for field in required_fields:
@@ -605,8 +610,13 @@ class TestAudioVerify00Evidence(unittest.TestCase):
             self.assertIn("source", entry)
             self.assertIn(entry["source"], VALID_ATTRIBUTION_SOURCES)
 
-        # Verify semantics: machine truth vs human observation
+        # Verify semantics: machine truth vs human observation vs unknown source
         self.assertEqual(attrs["canonical_audio_sha256"]["source"], FieldAttributionSource.MACHINE_EVIDENCE.value)
+        self.assertEqual(attrs["source_audio_sha256"]["source"], FieldAttributionSource.UNKNOWN.value)
+        self.assertIsNone(attrs["source_audio_sha256"]["value"])
+        self.assertIsNone(data["source_audio_sha256"])
+        self.assertIsNone(data["source_audio_store_ref"])
+        self.assertEqual(data["audio_sha256"], data["canonical_audio_sha256"])
         self.assertEqual(attrs["duration_sec"]["source"], FieldAttributionSource.HUMAN_OBSERVATION.value)
         self.assertEqual(attrs["segment_count"]["source"], FieldAttributionSource.HUMAN_OBSERVATION.value)
 
@@ -636,6 +646,254 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         self.assertEqual(saved["resolved_transcript"], "spoken words without probability")
         self.assertEqual(saved["resolved_transcript"], saved["baseline_transcript"])
 
+    def test_persistent_provider_budget_lifecycle(self):
+        """21. Verify PersistentProviderBudget atomically decrements quota and fails closed at 0 (D-01)."""
+        budget_path = Path(self.temp_dir.name) / ".session_budget.json"
+        budget = PersistentProviderBudget.create_budget_file(budget_path, total_calls=2)
+        self.assertEqual(budget.get_remaining(), 2)
+
+        # First reservation succeeds
+        self.assertTrue(budget.reserve_call())
+        self.assertEqual(budget.get_remaining(), 1)
+
+        # Second reservation succeeds
+        self.assertTrue(budget.reserve_call())
+        self.assertEqual(budget.get_remaining(), 0)
+
+        # Third reservation fails closed
+        self.assertFalse(budget.reserve_call())
+        self.assertEqual(budget.get_remaining(), 0)
+
+        # On-disk state is synchronized
+        disk_data = json.loads(budget_path.read_text(encoding="utf-8"))
+        self.assertEqual(disk_data["remaining_calls"], 0)
+        self.assertEqual(disk_data["consumed_calls"], 2)
+
+    def test_persistent_provider_budget_missing_file_fails_closed(self):
+        """22. Verify PersistentProviderBudget with missing or corrupt file fails closed with 0 budget (D-01)."""
+        non_existent = Path(self.temp_dir.name) / "does_not_exist_budget.json"
+        budget = PersistentProviderBudget(non_existent)
+        self.assertEqual(budget.get_remaining(), 0)
+        self.assertFalse(budget.reserve_call())
+
+    def test_human_verbatim_immutability_and_revisions(self):
+        """23. Verify human verbatim evidence is immutable; overwrites are rejected and revisions succeed (D-06)."""
+        case_id = "CASE-120"
+        self.store.init_case(case_id=case_id, intended_script="Test human immutability")
+
+        # Initial write
+        res1 = self.store.store_human_verbatim(
+            case_id=case_id,
+            phase="BEFORE",
+            transcript="First heard version",
+            reviewer_alias="Reviewer 1"
+        )
+        self.assertEqual(res1["revision"], 1)
+        human_file = self.store.get_case_dir(case_id) / "before" / "human_verbatim.json"
+        self.assertTrue(human_file.exists())
+        initial_bytes = human_file.read_bytes()
+
+        # Second write with same identity fails closed
+        with self.assertRaises(FileExistsError):
+            self.store.store_human_verbatim(
+                case_id=case_id,
+                phase="BEFORE",
+                transcript="Attempted overwrite version",
+                reviewer_alias="Reviewer 2"
+            )
+
+        # Verify initial file was NOT mutated
+        self.assertEqual(human_file.read_bytes(), initial_bytes)
+
+        # Revision write succeeds and has distinct identity
+        res2 = self.store.store_human_verbatim(
+            case_id=case_id,
+            phase="BEFORE",
+            transcript="Corrected second review version",
+            reviewer_alias="Reviewer 2",
+            revision=2
+        )
+        self.assertEqual(res2["revision"], 2)
+        r2_file = self.store.get_case_dir(case_id) / "before" / "human_verbatim-r2.json"
+        self.assertTrue(r2_file.exists())
+        self.assertEqual(human_file.read_bytes(), initial_bytes)
+
+    def test_reviewer_assessment_immutability_and_revisions(self):
+        """24. Verify reviewer assessment evidence is immutable; overwrites are rejected and revisions succeed (D-06)."""
+        case_id = "CASE-121"
+        self.store.init_case(case_id=case_id, intended_script="Test reviewer immutability")
+
+        res1 = self.store.store_reviewer_feedback(
+            case_id=case_id,
+            reviewer_alias="Reviewer 1",
+            classification="SPEAKER_ERROR",
+            feedback_to_speaker="Speak clearly"
+        )
+        self.assertEqual(res1["revision"], 1)
+        assessment_file = self.store.get_case_dir(case_id) / "feedback" / "reviewer_assessment.json"
+        self.assertTrue(assessment_file.exists())
+        initial_bytes = assessment_file.read_bytes()
+
+        # Second write with same identity fails closed
+        with self.assertRaises(FileExistsError):
+            self.store.store_reviewer_feedback(
+                case_id=case_id,
+                reviewer_alias="Reviewer 2",
+                classification="ASR_ERROR",
+                feedback_to_speaker="New feedback"
+            )
+        self.assertEqual(assessment_file.read_bytes(), initial_bytes)
+
+        # Revision write succeeds
+        res2 = self.store.store_reviewer_feedback(
+            case_id=case_id,
+            reviewer_alias="Reviewer 2",
+            classification="ASR_ERROR",
+            feedback_to_speaker="New feedback",
+            revision=2
+        )
+        self.assertEqual(res2["revision"], 2)
+        r2_file = self.store.get_case_dir(case_id) / "feedback" / "reviewer_assessment-r2.json"
+        self.assertTrue(r2_file.exists())
+        self.assertEqual(assessment_file.read_bytes(), initial_bytes)
+
+    def _create_test_audio_file(self) -> Path:
+        """Helper to create a valid 16kHz mono WAV file on disk."""
+        import wave, struct
+        audio_path = Path(self.temp_dir.name) / "test_valid.wav"
+        with wave.open(str(audio_path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            wf.writeframes(struct.pack("<h", 100) * 16000)
+        return audio_path
+
+    @patch("urllib.request.urlopen")
+    def test_cmd_run_phase_no_consent_fails_closed(self, mock_urlopen):
+        """25. Verify cmd_run_phase rejects live transport when consent is False (D-02)."""
+        audio_file = self._create_test_audio_file()
+        ns = argparse.Namespace(
+            case_id="CASE-122",
+            phase="BEFORE",
+            audio_file=str(audio_file),
+            simulate=False,
+            mock_text="",
+            consent_live_cloud=False,
+            budget_file=None,
+            force=False
+        )
+        with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key", "SEAP_ENABLE_LIVE_ASR": "true"}):
+            with self.assertRaises(SystemExit) as ctx:
+                cmd_run_phase(ns, self.store)
+            self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_cmd_run_phase_policy_disabled_fails_closed(self, mock_urlopen):
+        """26. Verify cmd_run_phase rejects live transport when SEAP_ENABLE_LIVE_ASR is false (D-02)."""
+        audio_file = self._create_test_audio_file()
+        ns = argparse.Namespace(
+            case_id="CASE-123",
+            phase="BEFORE",
+            audio_file=str(audio_file),
+            simulate=False,
+            mock_text="",
+            consent_live_cloud=True,
+            budget_file=None,
+            force=False
+        )
+        with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key", "SEAP_ENABLE_LIVE_ASR": "false"}):
+            with self.assertRaises(SystemExit) as ctx:
+                cmd_run_phase(ns, self.store)
+            self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_cmd_run_phase_budget_unavailable_fails_closed(self, mock_urlopen):
+        """27. Verify cmd_run_phase rejects live transport when no external budget is supplied (D-01, D-02)."""
+        audio_file = self._create_test_audio_file()
+        ns = argparse.Namespace(
+            case_id="CASE-124",
+            phase="BEFORE",
+            audio_file=str(audio_file),
+            simulate=False,
+            mock_text="",
+            consent_live_cloud=True,
+            budget_file=None,
+            force=False
+        )
+        env_vars = {"GROQ_API_KEY": "gsk_test_key", "SEAP_ENABLE_LIVE_ASR": "true"}
+        with patch.dict(os.environ, env_vars, clear=False):
+            if "SEAP_LIVE_ASR_BUDGET_FILE" in os.environ:
+                del os.environ["SEAP_LIVE_ASR_BUDGET_FILE"]
+            with self.assertRaises(SystemExit) as ctx:
+                cmd_run_phase(ns, self.store, budget=None)
+            self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_cmd_run_phase_budget_exhausted_fails_closed(self, mock_urlopen):
+        """28. Verify cmd_run_phase rejects live transport when budget has 0 remaining (D-01, D-02)."""
+        audio_file = self._create_test_audio_file()
+        ns = argparse.Namespace(
+            case_id="CASE-125",
+            phase="BEFORE",
+            audio_file=str(audio_file),
+            simulate=False,
+            mock_text="",
+            consent_live_cloud=True,
+            budget_file=None,
+            force=False
+        )
+        exhausted_budget = ProviderCallBudget(initial_budget=0)
+        with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key", "SEAP_ENABLE_LIVE_ASR": "true"}):
+            with self.assertRaises(SystemExit) as ctx:
+                cmd_run_phase(ns, self.store, budget=exhausted_budget)
+            self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(mock_urlopen.call_count, 0)
+
+    @patch("urllib.request.urlopen")
+    def test_cmd_run_phase_valid_external_budget_invokes_provider_once(self, mock_urlopen):
+        """29. Verify cmd_run_phase with valid consent, policy, and budget invokes provider exactly once (D-01, D-02)."""
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = json.dumps({
+            "text": "Live verified transcript",
+            "segments": [{"id": 0, "start": 0.0, "end": 1.0, "text": "Live verified transcript", "avg_logprob": -0.1, "no_speech_prob": 0.01}],
+            "words": [{"word": "Live", "start": 0.0, "end": 0.3}, {"word": "verified", "start": 0.3, "end": 0.7}]
+        }).encode("utf-8")
+        mock_resp.__enter__.return_value = mock_resp
+        mock_urlopen.return_value = mock_resp
+
+        audio_file = self._create_test_audio_file()
+        case_id = "CASE-126"
+        self.store.init_case(case_id=case_id, intended_script="Live verified transcript")
+
+        budget_path = Path(self.temp_dir.name) / "auth_budget.json"
+        budget = PersistentProviderBudget.create_budget_file(budget_path, total_calls=1)
+
+        ns = argparse.Namespace(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_file=str(audio_file),
+            simulate=False,
+            mock_text="",
+            consent_live_cloud=True,
+            budget_file=str(budget_path),
+            force=False
+        )
+        with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key", "SEAP_ENABLE_LIVE_ASR": "true"}):
+            cmd_run_phase(ns, self.store, budget=budget)
+
+        self.assertEqual(mock_urlopen.call_count, 1)
+        self.assertEqual(budget.get_remaining(), 0)
+
+        # Verify run.json was stored
+        run_file = self.store.get_case_dir(case_id) / "before" / "run.json"
+        self.assertTrue(run_file.exists())
+        run_data = json.loads(run_file.read_text(encoding="utf-8"))
+        self.assertEqual(run_data["audio_sha256"], run_data["canonical_audio_sha256"])
+
 
 if __name__ == "__main__":
     unittest.main()
+
