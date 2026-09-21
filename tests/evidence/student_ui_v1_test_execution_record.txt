@@ -1,0 +1,57 @@
+================================================================================
+SEAP-STUDENT-UI-V1 TEST EXECUTION RECORD
+================================================================================
+Timestamp (UTC): 2026-09-21T01:35:54.357545+00:00
+Completed (UTC): 2026-09-21T01:36:51.141058+00:00
+Total Duration:  56.78s
+Tested Git HEAD: a96c083816b4d89a8290f2e1f26ed5c2a065156b (dirty=False)
+Tested Branch:   master
+Overall Exit:    0 (PASS)
+
+--------------------------------------------------------------------------------
+SUITE SUMMARIES:
+--------------------------------------------------------------------------------
+1. Targeted Student UI (test_student_ui.py):
+   Total: 13 | Passed: 13 | Failed: 0 | Errors: 0 | Skipped: 0
+   Duration: 2.32s | Exit: 0
+
+2. Targeted VERIFY00-UI-C2 (test_audio_verify00_ui.py):
+   Total: 28 | Passed: 28 | Failed: 0 | Errors: 0 | Skipped: 0
+   Duration: 8.23s | Exit: 0
+
+3. Targeted VERIFY00 Evidence (test_audio_verify00_evidence.py):
+   Total: 31 | Passed: 31 | Failed: 0 | Errors: 0 | Skipped: 0
+   Duration: 4.04s | Exit: 0
+
+4. CVD Regression (test_cvd_*.py):
+   Total: 63 | Passed: 63 | Failed: 0 | Errors: 0 | Skipped: 0
+   Duration: 1.61s | Exit: 0
+
+5. Full Discovery Suite (discover tests):
+   Total: 453 | Passed: 385 | Failed: 0 | Errors: 0 | Skipped: 68
+   Duration: 40.58s | Exit: 0
+
+--------------------------------------------------------------------------------
+SKIP REASONS IN FULL DISCOVERY (Runtime-blocked environment dependencies):
+--------------------------------------------------------------------------------
+ - proposed_value = NULL (abstained) and 0 evidence links -> review path accepts abstention. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Review fails closed when AI proposal score is out of bounds, preventing invalid acceptance. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Valid evidence E1 exists, proposal JSON claims [E1], but NO score_proposal_evidence row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Same-tenant unassigned instructor submits review for a FAILED submission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Concurrency Invariant: ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Attempting to insert a child row with a foreign key from another tenant fails with SQLSTATE 23503. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Setting tenant context permits viewing own tenant data and isolates cross-tenant data. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Database CHECK constraint chk_evidence_status rejects invalid status values with SQLSTATE 23514. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Database CHECK constraints enforce anchor requirements on SPAN_DIRECT and ABSENCE_OBSERVED. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Database CHECK constraints prevent invalid review action payloads at row level. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - score_proposal_evidence guarantees that proposals only link to evidence ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - An OVERRIDE decision never modifies the original score_proposals row. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Proposal linking to evidence with status = INVALIDATED must fail closed with 0 writes. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - JSON column says [E1], but score_proposal_evidence links [E2]. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Verify that seap_app_user has strictly SELECT and INSERT permissions. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Verify migration 003 creates all 6 FLR tables with RLS enabled and pipeline_runs column. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - proposed_value = 7.0 and 0 authoritative evidence links -> rejected with UngroundedProposalError. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - pipeline_runs.rubric_revision_id is nullable for legacy schema compatibility, ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - Verify instructor assignment authorization, decision persistence, audit and outbox emission. ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ - When tenant context is unset, queries from seap_app_user must return 0 rows (fail closed). ... skipped 'NOT RUN (BLOCKED BY RUNTIME): Database connection unavailable: OperationalError'
+ ... and 48 more runtime skips.
