@@ -1,0 +1,49 @@
+{
+  "manifest_version": "1.0",
+  "gate": "SEAP-PRONUNCIATION-V0B",
+  "run_id": "RUN-002",
+  "generated_at_utc": "2026-09-21T13:04:28.239026+00:00",
+  "git_head": "5df812b3ac1a76a3aae4b72d9d1b71908c779e67",
+  "environment": {
+    "python_version": "3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "device": "CPU"
+  },
+  "model": {
+    "model_id": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+    "model_revision": "2c733782da5604684829819a5eb744c193fe9398",
+    "execution_mode": "REAL_ACOUSTIC",
+    "is_simulated": false
+  },
+  "audio_fixture": {
+    "path": "demo_app/static/fixtures/seap_intro_fixture.wav",
+    "sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94"
+  },
+  "source_file_hashes": {
+    "src/seap/pronunciation/__init__.py": "63b7cfbecf603074c5b9044ed0e893a1a195ceafffafd4c9a50f10dec258c84d",
+    "src/seap/pronunciation/contracts.py": "ba4c137e284756da9b795d0a0de24c3df4e504fb1e761f2e3c3e8b3fbc7a16b9",
+    "src/seap/pronunciation/phoneme_inventory.py": "3c4fb86a86dacd07679cc32ae918bf4ed0831e792c6f4778335d13d0bdb55f39",
+    "src/seap/pronunciation/canonical_g2p.py": "b59e23c7e8a2d65a70261c52ae6c7d6e98077b06c614a749f51a4564c9da69a8",
+    "src/seap/pronunciation/acoustic_adapter.py": "c7be9c872f89dba1d29a084294cbcdbc50e7decc406e8609407e200843fa1b71",
+    "src/seap/pronunciation/forced_aligner.py": "f3444ba6248f92d4c9e432ec355a031ff0790b3075a7caa498dbddea80a43c30",
+    "src/seap/pronunciation/scorer.py": "61923a6721c9d4fc8a234d445a1fad9fd3db6cf154601d175488b0f228d2d98f",
+    "src/seap/pronunciation/service.py": "1ead9c903a8dbba557eb2ef51221d51bffce9369a1dae18c4dd248e42bac7c42",
+    "demo_app/app.py": "e246ed1f78ce1f1a1ec026e06c51f7151b545983e9fc07b970200edb4d5c98ae",
+    "demo_app/static/student.html": "cd57aeb941900e79b5c38cfd591b083b58673621aff032df0434727f6394fbbf",
+    "demo_app/static/student.css": "7250778be25b8d534e3ee38b73e0f0211f718a9462632ee3cfc1acad5a5eb755",
+    "demo_app/static/student.js": "a4d2103f11c7680eef232d4d06d5b16c3819ce4fe5f454efd031f4e2b7f58753",
+    "pyproject.toml": "c1b9cefbc908bb16de3733c71f4ff2f8b8f24869fcb950bc59514904b7bccdc4",
+    "tests/requirements-test.txt": "6d218a0c936eb54b6b4ecaa9a9bf6e8ff3bc8529ab83493dcf15ea7ffdfa9e49",
+    "tests/unit/test_pronunciation_v0.py": "8394c108c1e197db69627a61fb74f21b0e04aa77ea49a117e9ab67f88bdc0f81",
+    "tests/unit/test_pronunciation_v0b.py": "a8325209ff7faaf74b801b6364dcdc98701013954586139fab64ee27206e1fa9",
+    "tests/unit/test_student_ui.py": "a32649c40d6b3113a66f99ce7f6c9ecccc6fe97f57ed731bbfe7cfb230909053"
+  },
+  "artifact_file_hashes": {
+    "input_audio_reference.json": "fbcce35ff0fbb71ba5727a437cb6eba056a24456b3b8d3eea33cb6e80b13d0e4",
+    "canonical_phonemes.json": "8b880dd54fee8b2a87a3ac61101cfd3ecb1a808efd13986fd13cba701bb5b235",
+    "forced_alignment.json": "b21d34b0c81e803493441b61a041de6f1c63bd086fb6d30ff837ffb56b014cd6",
+    "acoustic_scores.json": "fa021348510d2510a2f83ee564c2e0a0f15d4883050e23ada56d9e194075de7e",
+    "performance_benchmark.json": "530078d5509d6e2755051322d2f10d2b9959d9a403cbed48ce25815f136fcb69",
+    "pronunciation_analysis.json": "debf7d2bd811d4f9ce3d8b700eed8fc158987ef9bf76d960514496afe2f5baf5"
+  }
+}

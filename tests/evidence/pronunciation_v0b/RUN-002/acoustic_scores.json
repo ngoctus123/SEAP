@@ -1,0 +1,698 @@
+{
+  "threshold_profile": "pron-threshold-v0b",
+  "threshold_profile_status": "UNCALIBRATED_RESEARCH_THRESHOLD",
+  "candidate_threshold": -0.75,
+  "score_version": "seap-pron-score-v0b",
+  "execution_mode": "REAL_ACOUSTIC",
+  "is_simulated": false,
+  "words": [
+    {
+      "word_index": 0,
+      "reference_word": "Kính",
+      "word_score_raw": -2.6281,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "sac",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "k",
+          "start_sec": 0.18,
+          "end_sec": 0.2,
+          "alignment_score": -2.9206,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.9084,
+          "token_id": 11
+        },
+        {
+          "phone": "i",
+          "start_sec": 0.22,
+          "end_sec": 0.24,
+          "alignment_score": -1.3587,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.7812,
+          "token_id": 10
+        },
+        {
+          "phone": "ɲ",
+          "start_sec": 0.28,
+          "end_sec": 0.3,
+          "alignment_score": -5.7105,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.1946,
+          "token_id": 78
+        }
+      ]
+    },
+    {
+      "word_index": 1,
+      "reference_word": "chào",
+      "word_score_raw": -2.0399,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "c",
+          "start_sec": 0.38,
+          "end_sec": 0.4,
+          "alignment_score": -3.8951,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.1391,
+          "token_id": 200
+        },
+        {
+          "phone": "a",
+          "start_sec": 0.44,
+          "end_sec": 0.46,
+          "alignment_score": -3.0323,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.3656,
+          "token_id": 9
+        },
+        {
+          "phone": "w",
+          "start_sec": 0.54,
+          "end_sec": 0.56,
+          "alignment_score": -2.8709,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.6148,
+          "token_id": 32
+        }
+      ]
+    },
+    {
+      "word_index": 2,
+      "reference_word": "thầy",
+      "word_score_raw": -6.3683,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "tʰ",
+          "start_sec": 0.64,
+          "end_sec": 0.66,
+          "alignment_score": -9.813,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -9.7771,
+          "token_id": 294
+        },
+        {
+          "phone": "ə",
+          "start_sec": 0.7,
+          "end_sec": 0.72,
+          "alignment_score": -6.3616,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.5444,
+          "token_id": 7
+        },
+        {
+          "phone": "j",
+          "start_sec": 0.78,
+          "end_sec": 0.8,
+          "alignment_score": -3.8621,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -3.7833,
+          "token_id": 24
+        }
+      ]
+    },
+    {
+      "word_index": 3,
+      "reference_word": "cô",
+      "word_score_raw": -1.7928,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "k",
+          "start_sec": 0.88,
+          "end_sec": 0.9,
+          "alignment_score": -0.0607,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 11
+        },
+        {
+          "phone": "o",
+          "start_sec": 0.94,
+          "end_sec": 0.96,
+          "alignment_score": -4.4874,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -3.5855,
+          "token_id": 19
+        }
+      ]
+    },
+    {
+      "word_index": 4,
+      "reference_word": "và",
+      "word_score_raw": -0.4886,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "v",
+          "start_sec": 1.18,
+          "end_sec": 1.2,
+          "alignment_score": -0.0217,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 25
+        },
+        {
+          "phone": "a",
+          "start_sec": 1.24,
+          "end_sec": 1.26,
+          "alignment_score": -2.1061,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.9773,
+          "token_id": 9
+        }
+      ]
+    },
+    {
+      "word_index": 5,
+      "reference_word": "các",
+      "word_score_raw": -1.6773,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "sac",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "k",
+          "start_sec": 1.46,
+          "end_sec": 1.48,
+          "alignment_score": -0.2833,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 11
+        },
+        {
+          "phone": "a",
+          "start_sec": 1.5,
+          "end_sec": 1.52,
+          "alignment_score": -1.4034,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 9
+        },
+        {
+          "phone": "k",
+          "start_sec": 1.58,
+          "end_sec": 1.6,
+          "alignment_score": -5.0842,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.032,
+          "token_id": 11
+        }
+      ]
+    },
+    {
+      "word_index": 6,
+      "reference_word": "bạn.",
+      "word_score_raw": -1.3451,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "nang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "b",
+          "start_sec": 1.62,
+          "end_sec": 1.64,
+          "alignment_score": -1.0363,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.5372,
+          "token_id": 26
+        },
+        {
+          "phone": "a",
+          "start_sec": 1.7,
+          "end_sec": 1.72,
+          "alignment_score": -1.8675,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.7214,
+          "token_id": 9
+        },
+        {
+          "phone": "n",
+          "start_sec": 1.86,
+          "end_sec": 1.88,
+          "alignment_score": -2.8752,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.7766,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 7,
+      "reference_word": "Hôm",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "h",
+          "start_sec": 2.82,
+          "end_sec": 2.86,
+          "alignment_score": -0.22,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 39
+        },
+        {
+          "phone": "o",
+          "start_sec": 2.88,
+          "end_sec": 2.9,
+          "alignment_score": -1.5071,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 19
+        },
+        {
+          "phone": "m",
+          "start_sec": 2.96,
+          "end_sec": 2.98,
+          "alignment_score": -0.0482,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 8,
+      "reference_word": "nay",
+      "word_score_raw": -3.0319,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "n",
+          "start_sec": 3.0,
+          "end_sec": 3.02,
+          "alignment_score": -0.0085,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        },
+        {
+          "phone": "a",
+          "start_sec": 3.06,
+          "end_sec": 3.08,
+          "alignment_score": -3.8796,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -3.5274,
+          "token_id": 9
+        },
+        {
+          "phone": "j",
+          "start_sec": 3.24,
+          "end_sec": 3.26,
+          "alignment_score": -6.0382,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.5685,
+          "token_id": 24
+        }
+      ]
+    },
+    {
+      "word_index": 9,
+      "reference_word": "em",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "ɛ",
+          "start_sec": 3.52,
+          "end_sec": 3.54,
+          "alignment_score": -0.4396,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 14
+        },
+        {
+          "phone": "m",
+          "start_sec": 3.62,
+          "end_sec": 3.64,
+          "alignment_score": -0.1096,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 10,
+      "reference_word": "xin",
+      "word_score_raw": -0.6659,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "s",
+          "start_sec": 3.7,
+          "end_sec": 3.72,
+          "alignment_score": -0.132,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 5
+        },
+        {
+          "phone": "i",
+          "start_sec": 3.74,
+          "end_sec": 3.76,
+          "alignment_score": -2.6255,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.9978,
+          "token_id": 10
+        },
+        {
+          "phone": "n",
+          "start_sec": 3.82,
+          "end_sec": 3.84,
+          "alignment_score": -0.2486,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 11,
+      "reference_word": "trình",
+      "word_score_raw": -5.1633,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "ʈ",
+          "start_sec": 3.88,
+          "end_sec": 3.9,
+          "alignment_score": -7.4084,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -7.2555,
+          "token_id": 213
+        },
+        {
+          "phone": "i",
+          "start_sec": 3.92,
+          "end_sec": 3.94,
+          "alignment_score": -3.2122,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.1827,
+          "token_id": 10
+        },
+        {
+          "phone": "ɲ",
+          "start_sec": 4.0,
+          "end_sec": 4.02,
+          "alignment_score": -6.4117,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.0518,
+          "token_id": 78
+        }
+      ]
+    },
+    {
+      "word_index": 12,
+      "reference_word": "bày",
+      "word_score_raw": -1.7391,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "b",
+          "start_sec": 4.06,
+          "end_sec": 4.08,
+          "alignment_score": -0.0202,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 26
+        },
+        {
+          "phone": "a",
+          "start_sec": 4.1,
+          "end_sec": 4.12,
+          "alignment_score": -5.3509,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.2172,
+          "token_id": 9
+        },
+        {
+          "phone": "j",
+          "start_sec": 4.46,
+          "end_sec": 4.48,
+          "alignment_score": -0.3274,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 24
+        }
+      ]
+    },
+    {
+      "word_index": 13,
+      "reference_word": "về",
+      "word_score_raw": -0.9901,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "v",
+          "start_sec": 5.3,
+          "end_sec": 5.32,
+          "alignment_score": -0.0194,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 25
+        },
+        {
+          "phone": "e",
+          "start_sec": 5.52,
+          "end_sec": 5.54,
+          "alignment_score": -2.3521,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.9803,
+          "token_id": 16
+        }
+      ]
+    },
+    {
+      "word_index": 14,
+      "reference_word": "bài",
+      "word_score_raw": -3.2681,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "huyen",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "b",
+          "start_sec": 6.12,
+          "end_sec": 6.14,
+          "alignment_score": -6.8352,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.8256,
+          "token_id": 26
+        },
+        {
+          "phone": "a",
+          "start_sec": 6.68,
+          "end_sec": 6.7,
+          "alignment_score": -3.4742,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.9787,
+          "token_id": 9
+        },
+        {
+          "phone": "j",
+          "start_sec": 7.06,
+          "end_sec": 7.08,
+          "alignment_score": -0.3015,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 24
+        }
+      ]
+    },
+    {
+      "word_index": 15,
+      "reference_word": "nói",
+      "word_score_raw": -0.4433,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "sac",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "n",
+          "start_sec": 7.56,
+          "end_sec": 7.58,
+          "alignment_score": -0.0454,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        },
+        {
+          "phone": "w",
+          "start_sec": 7.66,
+          "end_sec": 7.68,
+          "alignment_score": -0.118,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 32
+        },
+        {
+          "phone": "i",
+          "start_sec": 7.7,
+          "end_sec": 7.72,
+          "alignment_score": -1.7869,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.3299,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 16,
+      "reference_word": "dự",
+      "word_score_raw": -5.0834,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "nang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "z",
+          "start_sec": 7.82,
+          "end_sec": 7.84,
+          "alignment_score": -5.9195,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.9033,
+          "token_id": 21
+        },
+        {
+          "phone": "ɨ",
+          "start_sec": 7.96,
+          "end_sec": 7.98,
+          "alignment_score": -6.0543,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -4.2635,
+          "token_id": 93
+        }
+      ]
+    },
+    {
+      "word_index": 17,
+      "reference_word": "án",
+      "word_score_raw": -0.7078,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "sac",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 8.14,
+          "end_sec": 8.16,
+          "alignment_score": -0.8733,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 9
+        },
+        {
+          "phone": "n",
+          "start_sec": 11.02,
+          "end_sec": 11.04,
+          "alignment_score": -1.6826,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.4155,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 18,
+      "reference_word": "của",
+      "word_score_raw": -2.3297,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "hoi",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "k",
+          "start_sec": 12.54,
+          "end_sec": 12.56,
+          "alignment_score": -0.4919,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 11
+        },
+        {
+          "phone": "uo",
+          "start_sec": 12.6,
+          "end_sec": 12.62,
+          "alignment_score": -7.2217,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -4.6593,
+          "token_id": 293
+        }
+      ]
+    },
+    {
+      "word_index": 19,
+      "reference_word": "em.",
+      "word_score_raw": -3.1173,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "ɛ",
+          "start_sec": 12.8,
+          "end_sec": 12.82,
+          "alignment_score": -0.3879,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 14
+        },
+        {
+          "phone": "m",
+          "start_sec": 14.48,
+          "end_sec": 14.5,
+          "alignment_score": -6.2596,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.2346,
+          "token_id": 13
+        }
+      ]
+    }
+  ]
+}
