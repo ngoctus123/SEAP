@@ -111,7 +111,7 @@ class TestCanonicalG2PV0(unittest.TestCase):
 
         for idx, (w, exp_tone, exp_code) in enumerate(zip(words, expected_tones, expected_codes)):
             self.assertEqual(w.syllables[0].tone, exp_tone, f"Mismatch on {w.reference_word}")
-            self.assertIn(exp_code, w.canonical_phones, f"Missing tone code {exp_code} in phones")
+            self.assertEqual(w.tone, exp_tone, f"Mismatch tone on {w.reference_word}")
 
     def test_03_initial_nucleus_coda_extraction(self):
         """Verify decomposition into initial consonant, nucleus vowel, and coda."""

@@ -1,10 +1,13 @@
-"""Data contracts and schemas for SEAP-PRONUNCIATION-V0.
+"""Data contracts and schemas for SEAP-PRONUNCIATION-V0B.
 
-Strictly follows ASTRA_ANTI_SEAP_PRONUNCIATION_V0_ASSIGNMENT_20260921.md:
+Strictly follows ASTRA_SEAP_PRONUNCIATION_V0_AUDIT_AND_V0B_ASSIGNMENT_20260921.md:
 - Deterministic, versioned schemas
+- Explicit separation between SEGMENTAL_PHONES and TONE
+- Tone is PRESERVED_NOT_SCORED (suprasegmental, not mapped to blank)
 - Append-only evidence representation
 - Explicit verification_status = "UNVERIFIED"
 - No fabricated timestamps or probabilities
+- Provenance and audio store reference tracking
 """
 
 from __future__ import annotations
@@ -75,7 +78,12 @@ class SyllableStructure:
     nucleus: str
     coda: Optional[str]
     tone: str  # ngang, huyen, hoi, nga, sac, nang
-    phones: List[str]
+    segmental_phones: List[str]
+    tone_status: str = "PRESERVED_NOT_SCORED"
+
+    @property
+    def phones(self) -> List[str]:
+        return self.segmental_phones
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -83,27 +91,54 @@ class SyllableStructure:
             "nucleus": self.nucleus,
             "coda": self.coda,
             "tone": self.tone,
-            "phones": list(self.phones),
+            "tone_status": self.tone_status,
+            "segmental_phones": list(self.segmental_phones),
         }
 
 
 @dataclass
 class CanonicalWord:
-    """Canonical representation of an orthographic word/token in the reference text."""
-    word_index: int
-    reference_word: str
-    syllables: List[SyllableStructure]
-    canonical_phones: List[str]
-    status: str = "SUPPORTED"  # SUPPORTED or UNSUPPORTED
-    pronunciation_profile_id: str = "vi_reference_v0"
-    g2p_version: str = "seap-vi-g2p-v0"
+    """Canonical representation of an orthographic word/token in reference text."""
+    def __init__(
+        self,
+        word_index: int,
+        reference_word: str,
+        syllables: Optional[List[SyllableStructure]] = None,
+        segmental_phones: Optional[List[str]] = None,
+        canonical_phones: Optional[List[str]] = None,
+        tone: str = "",
+        tone_status: str = "PRESERVED_NOT_SCORED",
+        status: str = "SUPPORTED",
+        pronunciation_profile_id: str = "vi_reference_v0",
+        g2p_version: str = "seap-vi-g2p-v0b",
+    ):
+        self.word_index = word_index
+        self.reference_word = reference_word
+        self.syllables = syllables if syllables is not None else []
+        self.segmental_phones = list(segmental_phones) if segmental_phones is not None else (list(canonical_phones) if canonical_phones is not None else [])
+        self.tone = tone
+        self.tone_status = tone_status
+        self.status = status
+        self.pronunciation_profile_id = pronunciation_profile_id
+        self.g2p_version = g2p_version
+
+    @property
+    def canonical_phones(self) -> List[str]:
+        return self.segmental_phones
+
+    @canonical_phones.setter
+    def canonical_phones(self, val: List[str]):
+        self.segmental_phones = val
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "word_index": self.word_index,
             "reference_word": self.reference_word,
             "syllables": [s.to_dict() for s in self.syllables],
-            "canonical_phones": list(self.canonical_phones),
+            "segmental_phones": list(self.segmental_phones),
+            "canonical_phones": list(self.segmental_phones),
+            "tone": self.tone,
+            "tone_status": self.tone_status,
             "status": self.status,
             "pronunciation_profile_id": self.pronunciation_profile_id,
             "g2p_version": self.g2p_version,
@@ -119,6 +154,7 @@ class AlignedPhone:
     alignment_score: Optional[float] = None
     alignment_granularity: str = "PHONE"
     phone_score_raw: Optional[float] = None
+    token_id: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d: Dict[str, Any] = {
@@ -130,38 +166,68 @@ class AlignedPhone:
         }
         if self.phone_score_raw is not None:
             d["phone_score_raw"] = round(self.phone_score_raw, 4)
+        if self.token_id is not None:
+            d["token_id"] = self.token_id
         return d
 
 
-# Alias for compatibility
+# Alias for backward compatibility
 PhonemeToken = AlignedPhone
 
 
-@dataclass
 class AlignedWord:
     """Word-level alignment evidence aggregated from aligned phone sequence."""
-    word_index: int
-    reference_word: str
-    canonical_phones: List[str]
-    start_sec: Optional[float]
-    end_sec: Optional[float]
-    alignment_status: str  # ALIGNED or UNRESOLVED
-    word_score_raw: Optional[float] = None
-    decision: str = PronunciationDecision.NO_FLAG.value
-    verification_status: str = VerificationStatus.UNVERIFIED.value
-    phones: List[AlignedPhone] = field(default_factory=list)
+    def __init__(
+        self,
+        word_index: int,
+        reference_word: str,
+        segmental_phones: Optional[List[str]] = None,
+        canonical_phones: Optional[List[str]] = None,
+        start_sec: Optional[float] = None,
+        end_sec: Optional[float] = None,
+        alignment_status: str = AlignmentStatus.ALIGNED.value,
+        word_score_raw: Optional[float] = None,
+        decision: str = PronunciationDecision.NO_FLAG.value,
+        verification_status: str = VerificationStatus.UNVERIFIED.value,
+        tone: str = "",
+        tone_status: str = "PRESERVED_NOT_SCORED",
+        phones: Optional[List[AlignedPhone]] = None,
+    ):
+        self.word_index = word_index
+        self.reference_word = reference_word
+        self.segmental_phones = list(segmental_phones) if segmental_phones is not None else (list(canonical_phones) if canonical_phones is not None else [])
+        self.start_sec = start_sec
+        self.end_sec = end_sec
+        self.alignment_status = alignment_status
+        self.word_score_raw = word_score_raw
+        self.decision = decision
+        self.verification_status = verification_status
+        self.tone = tone
+        self.tone_status = tone_status
+        self.phones = list(phones) if phones is not None else []
+
+    @property
+    def canonical_phones(self) -> List[str]:
+        return self.segmental_phones
+
+    @canonical_phones.setter
+    def canonical_phones(self, val: List[str]):
+        self.segmental_phones = val
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "word_index": self.word_index,
             "reference_word": self.reference_word,
-            "canonical_phones": list(self.canonical_phones),
+            "segmental_phones": list(self.segmental_phones),
+            "canonical_phones": list(self.segmental_phones),
             "start_sec": round(self.start_sec, 3) if self.start_sec is not None else None,
             "end_sec": round(self.end_sec, 3) if self.end_sec is not None else None,
             "alignment_status": self.alignment_status,
             "word_score_raw": round(self.word_score_raw, 4) if self.word_score_raw is not None else None,
             "decision": self.decision,
             "verification_status": self.verification_status,
+            "tone": self.tone,
+            "tone_status": self.tone_status,
             "phones": [p.to_dict() for p in self.phones],
         }
 
@@ -193,7 +259,7 @@ class AcousticEmissionResult:
 
 @dataclass
 class PronunciationAnalysisResult:
-    """Full top-level append-only evidence contract for SEAP-PRONUNCIATION-V0."""
+    """Full top-level append-only evidence contract for SEAP-PRONUNCIATION-V0B."""
     pronunciation_analysis_id: str
     created_at_utc: str
     audio: Dict[str, Optional[str]]
@@ -203,9 +269,12 @@ class PronunciationAnalysisResult:
     scoring: Dict[str, Any]
     words: List[AlignedWord]
     summary: Dict[str, Any] = field(default_factory=dict)
+    source_audio_store_ref: Optional[str] = None
+    canonical_audio_store_ref: Optional[str] = None
+    audio_sha256: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        d: Dict[str, Any] = {
             "pronunciation_analysis_id": self.pronunciation_analysis_id,
             "created_at_utc": self.created_at_utc,
             "audio": dict(self.audio),
@@ -216,3 +285,10 @@ class PronunciationAnalysisResult:
             "words": [w.to_dict() for w in self.words],
             "summary": dict(self.summary),
         }
+        if self.source_audio_store_ref is not None:
+            d["source_audio_store_ref"] = self.source_audio_store_ref
+        if self.canonical_audio_store_ref is not None:
+            d["canonical_audio_store_ref"] = self.canonical_audio_store_ref
+        if self.audio_sha256 is not None:
+            d["audio_sha256"] = self.audio_sha256
+        return d

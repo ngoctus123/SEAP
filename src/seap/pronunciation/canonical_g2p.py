@@ -1,13 +1,14 @@
 """Deterministic Vietnamese Canonical G2P Engine.
 
-Version: seap-vi-g2p-v0
+Version: seap-vi-g2p-v0b
 Profile: vi_reference_v0
 
 Performs auditable, deterministic Grapheme-to-Phoneme conversion:
 - Unicode normalization (NFC/NFD)
-- Tone decomposition & preservation
-- Initial / Medial / Nucleus / Coda extraction
-- Punctuation stripping & preservation of exact word indices
+- Strict separation of SEGMENTAL_PHONES and TONE (F02)
+- Tone is PRESERVED_NOT_SCORED on syllable/word, not appended to the phone stream
+- Initial / Medial / Nucleus / Coda extraction into IPA units
+- Punctuation stripping & preservation of exact word indices (0, 1, 2, ...)
 - Explicit status = "UNSUPPORTED" for foreign words, acronyms, or unsupported tokens
 """
 
@@ -30,7 +31,7 @@ from seap.pronunciation.phoneme_inventory import (
     CODAS,
 )
 
-G2P_VERSION = "seap-vi-g2p-v0"
+G2P_VERSION = "seap-vi-g2p-v0b"
 
 # Unicode tone combining characters in NFD
 TONE_COMBINING_MAP = {
@@ -54,7 +55,7 @@ DIPHTHONG_VOWELS = {"ia", "ya", "ua", "ưa", "iê", "yê", "uô", "ươ"}
 
 
 class CanonicalG2P:
-    """Deterministic Vietnamese G2P Converter."""
+    """Deterministic Vietnamese G2P Converter (V0B)."""
 
     def __init__(self, profile_id: str = PROFILE_ID):
         self.profile_id = profile_id
@@ -66,6 +67,8 @@ class CanonicalG2P:
         Guarantees:
         - Preserves exact occurrence word_index (0, 1, 2, ...).
         - Separates punctuation cleanly without corrupting phonetic tokens.
+        - Segmental phones contain only IPA units (no tone tags).
+        - Tone is retained as a separate suprasegmental property.
         - Unsupported tokens receive status='UNSUPPORTED' with zero fake phonemes.
         """
         if not text or not text.strip():
@@ -89,7 +92,9 @@ class CanonicalG2P:
                         word_index=idx,
                         reference_word=raw_tok,
                         syllables=[],
-                        canonical_phones=[],
+                        segmental_phones=[],
+                        tone="",
+                        tone_status="PRESERVED_NOT_SCORED",
                         status="UNSUPPORTED",
                         pronunciation_profile_id=self.profile_id,
                         g2p_version=self.g2p_version,
@@ -106,7 +111,9 @@ class CanonicalG2P:
                         word_index=idx,
                         reference_word=raw_tok,
                         syllables=[syllable],
-                        canonical_phones=syllable.phones,
+                        segmental_phones=syllable.segmental_phones,
+                        tone=syllable.tone,
+                        tone_status="PRESERVED_NOT_SCORED",
                         status="SUPPORTED",
                         pronunciation_profile_id=self.profile_id,
                         g2p_version=self.g2p_version,
@@ -119,7 +126,9 @@ class CanonicalG2P:
                         word_index=idx,
                         reference_word=raw_tok,
                         syllables=[],
-                        canonical_phones=[],
+                        segmental_phones=[],
+                        tone="",
+                        tone_status="PRESERVED_NOT_SCORED",
                         status="UNSUPPORTED",
                         pronunciation_profile_id=self.profile_id,
                         g2p_version=self.g2p_version,
@@ -154,7 +163,7 @@ class CanonicalG2P:
 
         # 2. Extract Initial Consonant (Âm đầu)
         initial_ortho = ""
-        initial_phone = "_"
+        initial_phone = ""
         remainder = base_word
 
         # Check multi-character initials first
@@ -179,7 +188,7 @@ class CanonicalG2P:
         elif initial_ortho in INITIAL_CONSONANTS:
             initial_phone = INITIAL_CONSONANTS[initial_ortho]
         else:
-            initial_phone = "_"
+            initial_phone = ""
 
         # 3. Extract Medial Glide (Âm đệm) if present
         medial_phone: Optional[str] = None
@@ -191,7 +200,7 @@ class CanonicalG2P:
 
         # 4. Extract Coda (Âm cuối)
         coda_ortho = ""
-        coda_phone = "_"
+        coda_phone = ""
 
         # Check multi-char coda first
         for coda in MULTI_CODAS:
@@ -230,23 +239,24 @@ class CanonicalG2P:
         nucleus_phone = NUCLEI[nucleus_ortho]
         tone_code = TONES.get(detected_tone, "T1")
 
-        # Assemble full phone list: Initial, (Medial), Nucleus, (Coda), Tone
-        phones: List[str] = []
-        if initial_phone != "_":
-            phones.append(initial_phone)
+        # Assemble pure segmental phones: Initial, (Medial), Nucleus, (Coda)
+        # Note: Tone is intentionally NOT included here (P0 - F02 fix)
+        segmental_phones: List[str] = []
+        if initial_phone:
+            segmental_phones.append(initial_phone)
         if medial_phone:
-            phones.append(medial_phone)
-        phones.append(nucleus_phone)
-        if coda_phone != "_":
-            phones.append(coda_phone)
-        phones.append(tone_code)
+            segmental_phones.append(medial_phone)
+        segmental_phones.append(nucleus_phone)
+        if coda_phone:
+            segmental_phones.append(coda_phone)
 
         syllable = SyllableStructure(
             initial=initial_ortho if initial_ortho else None,
             nucleus=nucleus_ortho,
             coda=coda_ortho if coda_ortho else None,
             tone=detected_tone,
-            phones=phones,
+            segmental_phones=segmental_phones,
+            tone_status="PRESERVED_NOT_SCORED",
         )
 
         return syllable, "SUPPORTED"

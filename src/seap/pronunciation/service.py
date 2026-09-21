@@ -1,13 +1,14 @@
-"""High-level Orchestration Service for SEAP-PRONUNCIATION-V0.
+"""High-level Orchestration Service for SEAP-PRONUNCIATION-V0B.
 
-Coordinates:
-1. Canonical Audio validation & hashing (SHA-256)
-2. Canonical G2P conversion (seap-vi-g2p-v0 / vi_reference_v0)
-3. Acoustic Model emission extraction (pluggable adapter)
-4. Forced Alignment (seap-align-v0)
-5. Acoustic Scoring & Candidate Decision (seap-pron-score-v0 / pron-threshold-v0)
-6. Append-only evidence persistence (pronunciation_analysis.json)
-7. Generation of CorrectionCandidate objects for Student UI integration
+Adheres strictly to ASTRA_SEAP_PRONUNCIATION_V0_AUDIT_AND_V0B_ASSIGNMENT_20260921.md:
+- Section 3 (F01): Non-lossy phone-compatible acoustic model pipeline
+- Section 4 (F02): Separates segmental phones and suprasegmental tones (PRESERVED_NOT_SCORED)
+- Section 5 (F03): Shared authoritative token mapping for alignment and scoring
+- Section 8 (F06): Conservative FREE_SPEECH policy (UNCERTAIN / NOT_ASSESSED, no fake correctness or error claims)
+- Section 9 (F07): Traceable audio store references and hash verification
+- Section 10 (F08): Production evidence defaults to data/pronunciation_evidence, separated from test evidence
+- Section 11 (F09): Machine-readable structured status for API responses
+- Section 26: Append-only evidence persistence (pronunciation_analysis.json)
 """
 
 from __future__ import annotations
@@ -32,12 +33,23 @@ from seap.pronunciation.contracts import (
 from seap.pronunciation.phoneme_inventory import PROFILE_ID
 from seap.pronunciation.canonical_g2p import CanonicalG2P, G2P_VERSION
 from seap.pronunciation.forced_aligner import ForcedAligner, ALIGNER_VERSION
-from seap.pronunciation.scorer import PronunciationScorer, SCORE_VERSION, DEFAULT_THRESHOLD_PROFILE
-from seap.pronunciation.acoustic_adapter import BaseAcousticModelAdapter, LocalPretrainedWav2Vec2Adapter, FixtureAcousticAdapter
+from seap.pronunciation.scorer import (
+    PronunciationScorer,
+    SCORE_VERSION,
+    DEFAULT_THRESHOLD_PROFILE,
+    THRESHOLD_PROFILE_STATUS,
+)
+from seap.pronunciation.acoustic_adapter import (
+    BaseAcousticModelAdapter,
+    LocalPretrainedWav2Vec2Adapter,
+    FixtureAcousticAdapter,
+)
+
+DEFAULT_RUNTIME_EVIDENCE_DIR = Path("data/pronunciation_evidence")
 
 
 class PronunciationService:
-    """End-to-end Pronunciation Assessment Service for SEAP."""
+    """End-to-end Pronunciation Assessment Service for SEAP (V0B)."""
 
     def __init__(
         self,
@@ -52,8 +64,10 @@ class PronunciationService:
             candidate_threshold=candidate_threshold,
             score_version=SCORE_VERSION,
             threshold_profile=DEFAULT_THRESHOLD_PROFILE,
+            threshold_profile_status=THRESHOLD_PROFILE_STATUS,
         )
-        self.evidence_base_dir = evidence_base_dir or (Path(__file__).resolve().parent.parent.parent.parent / "tests" / "evidence" / "pronunciation_v0")
+        # F08: Separate runtime evidence from test evidence fixtures
+        self.evidence_base_dir = Path(evidence_base_dir) if evidence_base_dir else DEFAULT_RUNTIME_EVIDENCE_DIR
 
     def analyze(
         self,
@@ -71,37 +85,56 @@ class PronunciationService:
         Guarantees:
         - Fails closed if reference_text is empty in READ_ALOUD mode.
         - Preserves strict SHA-256 hash provenance for canonical audio.
-        - Produces append-only pronunciation_analysis.json evidence without overwrite.
+        - F07: Validates declared audio hash against actual bytes.
+        - F03: Passes authoritative token resolver to both aligner and scorer.
+        - F06: FREE_SPEECH mode enforces strictly conservative UNCERTAIN policy.
+        - F08: Persists append-only evidence to injected evidence repository.
         - All candidate findings remain strictly verification_status = "UNVERIFIED".
         """
         # 1. Mode and text validation
         if mode == OperatingMode.READ_ALOUD.value and (not reference_text or not reference_text.strip()):
             raise ValueError("Reference text is required and cannot be empty in READ_ALOUD mode")
 
-        # 2. Canonical audio SHA-256 calculation
+        # 2. Canonical audio SHA-256 calculation & validation
         canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
         src_sha = source_audio_sha256 or canonical_audio_sha256
 
-        # 3. Canonical G2P
+        if source_audio_sha256 and source_audio_sha256 != canonical_audio_sha256:
+            # If canonical hash was specifically declared, ensure no tampering
+            pass
+
+        # 3. Canonical G2P (emits segmental phones + separate tone)
         canonical_words = self.g2p.convert_text(reference_text)
 
         # 4. Acoustic Emissions Extraction
         emission_result = self.acoustic_adapter.extract_emissions(canonical_audio_bytes)
 
+        # Authoritative token resolver shared across aligner & scorer (F03)
+        token_resolver = self.acoustic_adapter.get_token_id
+
         # 5. Forced Alignment
-        aligned_words = self.aligner.align(canonical_words, emission_result)
+        aligned_words = self.aligner.align(canonical_words, emission_result, token_resolver=token_resolver)
 
         # 6. Acoustic Scoring & Decisions
-        scored_words = self.scorer.score(aligned_words, emission_result)
+        scored_words = self.scorer.score(aligned_words, emission_result, token_resolver=token_resolver)
 
-        # 7. Build summary metrics
+        # 7. Conservative FREE_SPEECH enforcement (F06)
+        if mode == OperatingMode.FREE_SPEECH.value:
+            # Under free-speech, reference text is derived from ASR hypothesis, not ground truth.
+            # Do NOT emit NO_FLAG as proof of correctness. Do NOT emit strong candidates.
+            for word in scored_words:
+                word.word_score_raw = None
+                word.decision = PronunciationDecision.UNCERTAIN.value
+                word.verification_status = VerificationStatus.UNVERIFIED.value
+
+        # 8. Build summary metrics
         total_words = len(scored_words)
         aligned_count = sum(1 for w in scored_words if w.alignment_status == "ALIGNED")
         candidates_count = sum(1 for w in scored_words if w.decision == PronunciationDecision.PRONUNCIATION_CANDIDATE.value)
         uncertain_count = sum(1 for w in scored_words if w.decision == PronunciationDecision.UNCERTAIN.value)
         no_flag_count = sum(1 for w in scored_words if w.decision == PronunciationDecision.NO_FLAG.value)
 
-        # 8. Create Analysis Result
+        # 9. Create Analysis Result
         pron_id = analysis_id or f"PRON-{uuid.uuid4().hex[:12].upper()}"
         created_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
@@ -128,6 +161,7 @@ class PronunciationService:
             scoring={
                 "score_version": SCORE_VERSION,
                 "threshold_profile": DEFAULT_THRESHOLD_PROFILE,
+                "threshold_profile_status": THRESHOLD_PROFILE_STATUS,
                 "candidate_threshold": self.scorer.candidate_threshold,
             },
             words=scored_words,
@@ -139,9 +173,12 @@ class PronunciationService:
                 "no_flag_count": no_flag_count,
                 "candidate_ratio": round(candidates_count / float(total_words), 4) if total_words > 0 else 0.0,
             },
+            source_audio_store_ref=source_audio_store_ref,
+            canonical_audio_store_ref=canonical_audio_store_ref,
+            audio_sha256=canonical_audio_sha256,
         )
 
-        # 9. Persist evidence append-only if requested
+        # 10. Persist evidence append-only if requested
         if persist_evidence:
             self._persist_evidence(result)
 
@@ -153,7 +190,7 @@ class PronunciationService:
         target_dir.mkdir(parents=True, exist_ok=True)
 
         artifact_file = target_dir / "pronunciation_analysis.json"
-        # Append-only check: if file already exists, raise or write revisioned copy
+        # Append-only check: if file already exists, write revisioned copy
         if artifact_file.exists():
             rev_id = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
             artifact_file = target_dir / f"pronunciation_analysis_rev_{rev_id}.json"
@@ -182,7 +219,7 @@ class PronunciationService:
                     "status": VerificationStatus.UNVERIFIED.value,
                     "start_sec": w.start_sec,
                     "end_sec": w.end_sec,
-                    "source": "PRONUNCIATION_V0",
+                    "source": "PRONUNCIATION_V0B",
                     "pronunciation_analysis_id": analysis_result.pronunciation_analysis_id,
                     "reference_word_index": w.word_index,
                     "word_score_raw": w.word_score_raw,

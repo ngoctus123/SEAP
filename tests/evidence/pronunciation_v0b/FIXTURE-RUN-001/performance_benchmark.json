@@ -1,0 +1,14 @@
+{
+  "audio_duration_sec": 15.792,
+  "g2p_duration_sec": 0.003,
+  "model_inference_duration_sec": 51.141,
+  "alignment_duration_sec": 0.0576,
+  "scoring_duration_sec": 0.002,
+  "total_pronunciation_analysis_duration_sec": 51.2036,
+  "real_time_factor_rtf": 3.2424,
+  "hardware": {
+    "device": "CPU",
+    "sample_rate": 16000,
+    "frame_stride_ms": 20.0
+  }
+}

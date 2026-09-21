@@ -1,0 +1,9 @@
+{
+  "source_audio_store_ref": "fixture://seap_intro_fixture.wav",
+  "canonical_audio_store_ref": "fixture://seap_intro_fixture.wav",
+  "source_audio_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "canonical_audio_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "sample_rate": 16000,
+  "channels": 1,
+  "duration_sec": 15.792
+}

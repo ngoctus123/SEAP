@@ -1,10 +1,13 @@
-"""Acoustic Forced Alignment Engine for SEAP-PRONUNCIATION-V0.
+"""Acoustic Forced Alignment Engine for SEAP-PRONUNCIATION-V0B.
 
-Version: seap-align-v0
+Version: seap-align-v0b
 
-Implements real CTC Viterbi forced alignment:
-- Aligns canonical phoneme tokens to frame-level acoustic emissions.
-- Strictly monotonic timings (start/end never go backwards; end_sec > start_sec for resolved spans).
+Implements real CTC Viterbi forced alignment with strict scientific integrity:
+- Section 3 (F01): No lossy phone collapsing. Uses authoritative token mapping.
+- Section 4 (F02): Aligns only model-compatible segmental units (no tones mapped to blank).
+- Section 5 (F03): Aligner and scorer share one authoritative token map.
+- Strictly monotonic timings (start/end never go backwards; end_sec > start_sec).
+- Detects timestamp inversion and fails closed to UNRESOLVED.
 - Preserves exact occurrence identity for repeated words via word_index.
 - Impossibility or failure results in alignment_status = "UNRESOLVED" with null timestamps (no timestamp fabrication).
 """
@@ -12,7 +15,7 @@ Implements real CTC Viterbi forced alignment:
 from __future__ import annotations
 
 import math
-from typing import List, Dict, Any, Optional, Tuple, Union
+from typing import List, Dict, Any, Optional, Tuple, Union, Callable
 
 from seap.pronunciation.contracts import (
     CanonicalWord,
@@ -23,12 +26,13 @@ from seap.pronunciation.contracts import (
     G2PTokenNotRepresentableError,
     ForcedAlignmentImpossibleError,
 )
+from seap.pronunciation.phoneme_inventory import CANONICAL_TO_MODEL_PHONES
 
-ALIGNER_VERSION = "seap-align-v0"
+ALIGNER_VERSION = "seap-align-v0b"
 
 
 class ForcedAligner:
-    """Viterbi CTC forced aligner anchoring canonical phonemes to acoustic frames."""
+    """Viterbi CTC forced aligner anchoring canonical segmental phonemes to acoustic frames."""
 
     def __init__(self, aligner_version: str = ALIGNER_VERSION):
         self.aligner_version = aligner_version
@@ -36,11 +40,18 @@ class ForcedAligner:
     def align(
         self,
         canonical_words: List[CanonicalWord],
-        emission_result: AcousticEmissionResult
+        emission_result: AcousticEmissionResult,
+        token_resolver: Optional[Callable[[str], Optional[int]]] = None
     ) -> List[AlignedWord]:
         """Aligns an ordered sequence of CanonicalWords to frame-level acoustic emissions.
         
-        Returns a list of AlignedWord instances preserving exact word_index.
+        Args:
+            canonical_words: Ordered sequence of canonical words with segmental_phones.
+            emission_result: Frame-level emissions from acoustic model.
+            token_resolver: Authoritative phone -> token_id resolver (from acoustic adapter).
+        
+        Returns:
+            List of AlignedWord instances preserving exact word_index.
         """
         if not canonical_words:
             return []
@@ -51,15 +62,15 @@ class ForcedAligner:
         token_inventory = emission_result.token_inventory
         vocab_map = {tok: idx for idx, tok in enumerate(token_inventory)}
 
-        # Find blank token index
-        blank_idx = vocab_map.get("<pad>", vocab_map.get("<s>", vocab_map.get("<blank>", 0)))
+        # Find blank token index (<pad> is index 0 in XLSR-53)
+        blank_idx = vocab_map.get("<pad>", vocab_map.get("<s>", 0))
 
-        # Flatten phones while maintaining mapping to word index and phone index
+        # Flatten segmental phones while maintaining mapping to word index and phone index
         flat_phone_specs: List[Dict[str, Any]] = []
         for word in canonical_words:
-            if word.status != "SUPPORTED" or not word.canonical_phones:
+            if word.status != "SUPPORTED" or not word.segmental_phones:
                 continue
-            for p_idx, phone in enumerate(word.canonical_phones):
+            for p_idx, phone in enumerate(word.segmental_phones):
                 flat_phone_specs.append({
                     "word_index": word.word_index,
                     "phone_index": p_idx,
@@ -70,14 +81,18 @@ class ForcedAligner:
         if not flat_phone_specs:
             return self._build_all_unresolved_words(canonical_words)
 
-        # Map canonical phones to emission token indices
+        # Map canonical phones to emission token indices using authoritative resolver
         target_token_indices: List[int] = []
         for spec in flat_phone_specs:
             phone_str = spec["phone"]
-            tok_idx = self._resolve_token_index(phone_str, vocab_map)
+            if token_resolver is not None:
+                tok_idx = token_resolver(phone_str)
+            else:
+                tok_idx = self._resolve_token_index(phone_str, vocab_map)
+
             if tok_idx is None:
                 raise G2PTokenNotRepresentableError(
-                    f"Canonical phone '{phone_str}' cannot be mapped to acoustic model inventory (vocab size {len(vocab_map)})"
+                    f"Canonical phone '{phone_str}' cannot be mapped to acoustic model inventory without lossy collapse."
                 )
             target_token_indices.append(tok_idx)
 
@@ -101,9 +116,6 @@ class ForcedAligner:
         L = len(state_tokens)
 
         # Run Viterbi trellis: V[t, s]
-        # To avoid memory overhead, we keep previous column and track backpointers
-        # Matrix B[t, s] records best predecessor state for backtracking
-        # B is shape [num_frames, L]
         V_prev = [-float("inf")] * L
         # Initialize t = 0
         V_prev[0] = emissions[0][blank_idx]
@@ -180,6 +192,7 @@ class ForcedAligner:
             spec = flat_phone_specs[k]
             w_idx = spec["word_index"]
             phone_str = spec["phone"]
+            tok_idx = target_token_indices[k]
             frames_for_phone = phone_frames[k]
 
             if not frames_for_phone:
@@ -191,12 +204,12 @@ class ForcedAligner:
                         end_sec=None,
                         alignment_score=None,
                         alignment_granularity="PHONE",
+                        token_id=tok_idx,
                     )
                 )
             else:
                 t_start = frames_for_phone[0]
                 t_end = frames_for_phone[-1]
-                tok_idx = target_token_indices[k]
 
                 # Monotonic boundaries: end_sec > start_sec strictly
                 start_sec = t_start * frame_stride_sec
@@ -213,11 +226,14 @@ class ForcedAligner:
                         end_sec=round(end_sec, 3),
                         alignment_score=round(avg_align_score, 4),
                         alignment_granularity="PHONE",
+                        token_id=tok_idx,
                     )
                 )
 
         # Assemble AlignedWord results
         aligned_words: List[AlignedWord] = []
+        last_word_end = 0.0
+
         for word in canonical_words:
             w_idx = word.word_index
             phones = aligned_phones_by_word.get(w_idx, [])
@@ -227,10 +243,12 @@ class ForcedAligner:
                     AlignedWord(
                         word_index=w_idx,
                         reference_word=word.reference_word,
-                        canonical_phones=list(word.canonical_phones),
+                        segmental_phones=list(word.segmental_phones),
                         start_sec=None,
                         end_sec=None,
                         alignment_status=AlignmentStatus.UNRESOLVED.value,
+                        tone=word.tone,
+                        tone_status="PRESERVED_NOT_SCORED",
                         phones=phones,
                     )
                 )
@@ -243,38 +261,55 @@ class ForcedAligner:
                     AlignedWord(
                         word_index=w_idx,
                         reference_word=word.reference_word,
-                        canonical_phones=list(word.canonical_phones),
+                        segmental_phones=list(word.segmental_phones),
                         start_sec=None,
                         end_sec=None,
                         alignment_status=AlignmentStatus.UNRESOLVED.value,
+                        tone=word.tone,
+                        tone_status="PRESERVED_NOT_SCORED",
                         phones=phones,
                     )
                 )
             else:
                 word_start = phones[0].start_sec
                 word_end = phones[-1].end_sec
+
                 # Safety check: non-inverted monotonic word boundaries
-                if word_start is not None and word_end is not None and word_end > word_start:
+                # end_sec > start_sec AND start_sec >= last_word_end
+                is_valid_monotonic = (
+                    word_start is not None
+                    and word_end is not None
+                    and word_end > word_start
+                    and word_start >= last_word_end - 0.05  # Allow minor boundary overlap
+                )
+
+                if is_valid_monotonic:
+                    last_word_end = word_end
                     aligned_words.append(
                         AlignedWord(
                             word_index=w_idx,
                             reference_word=word.reference_word,
-                            canonical_phones=list(word.canonical_phones),
+                            segmental_phones=list(word.segmental_phones),
                             start_sec=round(word_start, 3),
                             end_sec=round(word_end, 3),
                             alignment_status=AlignmentStatus.ALIGNED.value,
+                            tone=word.tone,
+                            tone_status="PRESERVED_NOT_SCORED",
                             phones=phones,
                         )
                     )
                 else:
+                    # Timestamp inversion detected -> Fail-closed UNRESOLVED
                     aligned_words.append(
                         AlignedWord(
                             word_index=w_idx,
                             reference_word=word.reference_word,
-                            canonical_phones=list(word.canonical_phones),
+                            segmental_phones=list(word.segmental_phones),
                             start_sec=None,
                             end_sec=None,
                             alignment_status=AlignmentStatus.UNRESOLVED.value,
+                            tone=word.tone,
+                            tone_status="PRESERVED_NOT_SCORED",
                             phones=phones,
                         )
                     )
@@ -282,49 +317,9 @@ class ForcedAligner:
         return aligned_words
 
     def _resolve_token_index(self, phone: str, vocab_map: Dict[str, int]) -> Optional[int]:
-        """Resolves a canonical phone to an emission token index in the model vocabulary."""
-        # 1. Direct match
-        if phone in vocab_map:
-            return vocab_map[phone]
-
-        # 2. Lowercase match
-        if phone.lower() in vocab_map:
-            return vocab_map[phone.lower()]
-
-        # 3. Tone code mapping (T1..T6) -> attach to previous or map to null/blank if not explicitly modeled
-        if phone in ("T1", "T2", "T3", "T4", "T5", "T6"):
-            # If the acoustic model does not have explicit tone tokens, map to first token or silence
-            # For character CTC models, tones are diacritics on vowels, so tone token maps to vowel
-            return vocab_map.get(phone, vocab_map.get("<pad>", 0))
-
-        # 4. Phonetic to orthographic mapping for character-based Vietnamese Wav2Vec2 models
-        ortho_map = {
-            "ŋ": "n",
-            "ɲ": "n",
-            "c": "c",
-            "z": "d",
-            "ɣ": "g",
-            "x": "k",
-            "tʰ": "t",
-            "tʂ": "t",
-            "a_short": "a",
-            "ə_short": "a",
-            "əː": "o",
-            "iə": "i",
-            "uə": "u",
-            "ɨə": "u",
-            "ɨ": "u",
-            "ɛ": "e",
-            "ɔ": "o",
-            "j": "i",
-            "w": "u",
-            "_": "<pad>",
-        }
-        fallback_char = ortho_map.get(phone)
-        if fallback_char and fallback_char in vocab_map:
-            return vocab_map[fallback_char]
-
-        return None
+        """Resolves a canonical phone using explicit CANONICAL_TO_MODEL_PHONES mapping without lossy collapse."""
+        model_token = CANONICAL_TO_MODEL_PHONES.get(phone, phone)
+        return vocab_map.get(model_token)
 
     def _build_all_unresolved_words(self, canonical_words: List[CanonicalWord]) -> List[AlignedWord]:
         """Helper to create fail-closed UNRESOLVED words when global alignment fails."""
@@ -338,16 +333,18 @@ class ForcedAligner:
                     alignment_score=None,
                     alignment_granularity="PHONE"
                 )
-                for p in word.canonical_phones
+                for p in word.segmental_phones
             ]
             results.append(
                 AlignedWord(
                     word_index=word.word_index,
                     reference_word=word.reference_word,
-                    canonical_phones=list(word.canonical_phones),
+                    segmental_phones=list(word.segmental_phones),
                     start_sec=None,
                     end_sec=None,
                     alignment_status=AlignmentStatus.UNRESOLVED.value,
+                    tone=word.tone,
+                    tone_status="PRESERVED_NOT_SCORED",
                     phones=unresolved_phones,
                 )
             )

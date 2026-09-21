@@ -128,6 +128,10 @@
       audioDurationText.textContent = 'Thời lượng: 00:15';
 
       recordStatusText.textContent = 'Đã chọn file mẫu đối chứng SEAP (15.79s) • Sẵn sàng phân tích';
+      const intendedScriptEl = document.getElementById('intendedScriptInput');
+      if (intendedScriptEl) {
+        intendedScriptEl.value = 'Kính chào thầy cô và các bạn. Hôm nay em xin trình bày về bài nói dự án của em.';
+      }
       if (startRecordBtnLabel) {
         startRecordBtnLabel.textContent = 'Thu âm trực tiếp';
       }
@@ -161,7 +165,8 @@
       };
 
       mediaRecorder.onstop = function () {
-        recordedBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        const mime = mediaRecorder.mimeType || 'audio/webm';
+        recordedBlob = new Blob(audioChunks, { type: mime });
         const audioUrl = URL.createObjectURL(recordedBlob);
         studentAudio.src = audioUrl;
         studentAudio.load();
@@ -301,12 +306,20 @@
     clearAnalyzeError();
 
     const formData = new FormData();
-    const filename = recordedBlobIsFixture ? 'seap_intro_fixture.wav' : (recordedBlob.name || 'student_recording.wav');
+    const isWav = recordedBlob.type && recordedBlob.type.includes('wav');
+    const ext = isWav ? '.wav' : (recordedBlob.type && recordedBlob.type.includes('webm') ? '.webm' : '.wav');
+    const filename = recordedBlobIsFixture ? 'seap_intro_fixture.wav' : (recordedBlob.name || `student_recording${ext}`);
     formData.append('file', recordedBlob, filename);
     formData.append('cloud_asr_consent', 'true');
 
     if (recordedBlobIsFixture) {
       formData.append('is_fixture', 'true');
+    }
+
+    // P0 - F05: Propagate real intended_script from UI
+    const intendedScriptEl = document.getElementById('intendedScriptInput');
+    if (intendedScriptEl && intendedScriptEl.value && intendedScriptEl.value.trim()) {
+      formData.append('intended_script', intendedScriptEl.value.trim());
     }
 
     // Check if simulate is needed via URL or test runner

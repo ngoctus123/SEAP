@@ -1,6 +1,9 @@
-"""Pluggable Acoustic Model Adapters for SEAP-PRONUNCIATION-V0.
+"""Pluggable Acoustic Model Adapters for SEAP-PRONUNCIATION-V0B.
 
-Adheres strictly to ASTRA_ANTI_SEAP_PRONUNCIATION_V0_ASSIGNMENT_20260921.md:
+Adheres strictly to ASTRA_SEAP_PRONUNCIATION_V0_AUDIT_AND_V0B_ASSIGNMENT_20260921.md:
+- Section 3 (F01): Phone-compatible acoustic model (facebook/wav2vec2-xlsr-53-espeak-cv-ft)
+- Section 3 (F01): Explicit canonical-phone ↔ model-phone mapping (no lossy collapsing)
+- Section 5 (F03): Authoritative unit mapping shared by aligner and scorer via get_token_id
 - Section 8: Pluggable adapter interface
 - Section 8: Fail-closed on missing model (PRONUNCIATION_MODEL_UNAVAILABLE)
 - Section 9: Local-first execution without new third-party cloud APIs
@@ -16,15 +19,25 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union, Tuple
 
+import numpy as np
+
+try:
+    import torch
+    from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer
+    TRANSFORMERS_AVAILABLE = True
+except Exception:
+    TRANSFORMERS_AVAILABLE = False
+
 from seap.pronunciation.contracts import (
     AcousticEmissionResult,
     PronunciationModelUnavailableError,
     UnsupportedAcousticTokenError,
     InvalidCanonicalAudioError,
 )
+from seap.pronunciation.phoneme_inventory import CANONICAL_TO_MODEL_PHONES
 
-DEFAULT_WAV2VEC2_MODEL_ID = "nguyenvulebinh/wav2vec2-base-vietnamese-250h"
-DEFAULT_WAV2VEC2_REVISION = "69e9000591623e5a4fc2f502407860bcdc0de0b2"
+DEFAULT_WAV2VEC2_MODEL_ID = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
+DEFAULT_WAV2VEC2_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
 
 
 class BaseAcousticModelAdapter(ABC):
@@ -33,6 +46,14 @@ class BaseAcousticModelAdapter(ABC):
     def __init__(self, sample_rate: int = 16000, frame_stride_ms: float = 20.0):
         self.sample_rate = sample_rate
         self.frame_stride_ms = frame_stride_ms
+
+    @abstractmethod
+    def get_token_id(self, phone: str) -> Optional[int]:
+        """Resolves a canonical phone to its authoritative acoustic model token ID.
+        
+        Returns None if the phone cannot be represented without lossy collapse.
+        """
+        pass
 
     @abstractmethod
     def extract_emissions(self, canonical_audio: Union[bytes, str, Path]) -> AcousticEmissionResult:
@@ -72,7 +93,13 @@ class BaseAcousticModelAdapter(ABC):
 
 
 class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
-    """Local acoustic adapter using pretrained Vietnamese Wav2Vec2 CTC model."""
+    """Local acoustic adapter using pretrained multilingual phoneme Wav2Vec2 CTC model."""
+
+    _shared_model = None
+    _shared_feature_extractor = None
+    _shared_tokenizer = None
+    _shared_vocab = None
+    _shared_token_inventory = None
 
     def __init__(
         self,
@@ -87,41 +114,81 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
         self.device = device
         self.model_source = "huggingface"
         self._model = None
-        self._processor = None
+        self._feature_extractor = None
+        self._tokenizer = None
+        self._vocab: Optional[Dict[str, int]] = None
         self._token_inventory: Optional[List[str]] = None
 
         if not lazy_load:
             self._ensure_loaded()
 
+    def _get_local_snapshot_dir(self) -> Optional[Path]:
+        """Checks if a local snapshot is present in HuggingFace cache."""
+        import os
+        cache_home = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface" / "hub"))
+        escaped_id = f"models--{self.model_id.replace('/', '--')}"
+        snapshot_dir = cache_home / escaped_id / "snapshots" / self.revision
+        if snapshot_dir.exists() and (snapshot_dir / "pytorch_model.bin").exists():
+            return snapshot_dir
+        return None
+
     def _ensure_loaded(self):
-        """Loads torch, transformers and the pretrained model weights. Fails closed if unavailable."""
-        if self._model is not None and self._processor is not None:
+        """Loads torch, transformers and the pretrained phoneme model weights."""
+        if self._model is not None and self._feature_extractor is not None and self._vocab is not None:
             return
 
-        try:
-            import torch
-            from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
-        except ImportError as e:
+        is_default = (self.model_id == DEFAULT_WAV2VEC2_MODEL_ID and self.revision == DEFAULT_WAV2VEC2_REVISION)
+        if (
+            is_default
+            and LocalPretrainedWav2Vec2Adapter._shared_model is not None
+            and LocalPretrainedWav2Vec2Adapter._shared_feature_extractor is not None
+            and LocalPretrainedWav2Vec2Adapter._shared_vocab is not None
+        ):
+            self._model = LocalPretrainedWav2Vec2Adapter._shared_model
+            self._feature_extractor = LocalPretrainedWav2Vec2Adapter._shared_feature_extractor
+            self._tokenizer = LocalPretrainedWav2Vec2Adapter._shared_tokenizer
+            self._vocab = LocalPretrainedWav2Vec2Adapter._shared_vocab
+            self._token_inventory = LocalPretrainedWav2Vec2Adapter._shared_token_inventory
+            return
+
+        if not TRANSFORMERS_AVAILABLE:
             raise PronunciationModelUnavailableError(
-                f"Required ML packages (torch, transformers) not available: {e}"
+                "Required ML packages (torch, transformers) not available"
             )
 
         try:
-            self._processor = Wav2Vec2Processor.from_pretrained(
-                self.model_id,
-                revision=self.revision,
+            snapshot_dir = self._get_local_snapshot_dir()
+            load_target = str(snapshot_dir) if snapshot_dir else self.model_id
+
+            self._feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(
+                load_target,
+                revision=self.revision if not snapshot_dir else None,
+            )
+            self._tokenizer = Wav2Vec2CTCTokenizer.from_pretrained(
+                load_target,
+                revision=self.revision if not snapshot_dir else None,
             )
             self._model = Wav2Vec2ForCTC.from_pretrained(
-                self.model_id,
-                revision=self.revision,
+                load_target,
+                revision=self.revision if not snapshot_dir else None,
+                use_safetensors=False,
             )
             self._model.to(self.device)
             self._model.eval()
 
-            # Extract token inventory
-            vocab = self._processor.tokenizer.get_vocab()
-            sorted_tokens = [tok for tok, _ in sorted(vocab.items(), key=lambda x: x[1])]
+            # Extract token inventory & vocab dictionary
+            self._vocab = self._tokenizer.get_vocab()
+            sorted_tokens = [tok for tok, _ in sorted(self._vocab.items(), key=lambda x: x[1])]
             self._token_inventory = sorted_tokens
+
+            # Store in shared class-level cache if default model
+            if is_default:
+                LocalPretrainedWav2Vec2Adapter._shared_model = self._model
+                LocalPretrainedWav2Vec2Adapter._shared_feature_extractor = self._feature_extractor
+                LocalPretrainedWav2Vec2Adapter._shared_tokenizer = self._tokenizer
+                LocalPretrainedWav2Vec2Adapter._shared_vocab = self._vocab
+                LocalPretrainedWav2Vec2Adapter._shared_token_inventory = self._token_inventory
+
 
         except Exception as e:
             raise PronunciationModelUnavailableError(
@@ -133,8 +200,27 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
         self._ensure_loaded()
         return self._token_inventory or []
 
+    def get_token_id(self, phone: str) -> Optional[int]:
+        """Resolves a canonical IPA phone to its token ID in the model vocabulary.
+        
+        Guarantees:
+        - Non-lossy mapping via CANONICAL_TO_MODEL_PHONES.
+        - Tone tokens (T1..T6) are NOT in the acoustic inventory and return None.
+        - Unknown or unrepresentable phones return None.
+        """
+        self._ensure_loaded()
+        assert self._vocab is not None
+
+        # Look up mapped IPA token
+        model_token = CANONICAL_TO_MODEL_PHONES.get(phone)
+        if model_token is None:
+            # Check if phone is directly present in vocab
+            model_token = phone
+
+        return self._vocab.get(model_token)
+
     def extract_emissions(self, canonical_audio: Union[bytes, str, Path]) -> AcousticEmissionResult:
-        """Extract frame-level acoustic log-probabilities using Wav2Vec2 CTC model."""
+        """Extract frame-level acoustic log-probabilities using phoneme Wav2Vec2 model."""
         # 1. Read bytes
         if isinstance(canonical_audio, (str, Path)):
             audio_path = Path(canonical_audio)
@@ -152,15 +238,13 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
         self._ensure_loaded()
 
         import torch
-        import soundfile as sf
 
-        with io.BytesIO(audio_bytes) as bio:
-            speech, sr = sf.read(bio)
+        # Read audio samples as float32 in [-1.0, 1.0] using standard wave module
+        with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
+            frames_raw = wf.readframes(num_frames)
+            speech = np.frombuffer(frames_raw, dtype=np.int16).astype(np.float32) / 32768.0
 
-        if len(speech.shape) > 1:
-            speech = speech.mean(axis=1)
-
-        inputs = self._processor(
+        inputs = self._feature_extractor(
             speech,
             sampling_rate=self.sample_rate,
             return_tensors="pt"
@@ -192,27 +276,31 @@ class FixtureAcousticAdapter(BaseAcousticModelAdapter):
         token_inventory: Optional[List[str]] = None,
         frame_stride_ms: float = 20.0,
         synthetic_emissions: Optional[List[List[float]]] = None,
-        model_id: str = "seap-fixture-acoustic-v0",
-        model_revision: str = "fixture-rev-0"
+        model_id: str = "seap-fixture-phoneme-v0b",
+        model_revision: str = "fixture-v0b-rev-0"
     ):
         super().__init__(sample_rate=16000, frame_stride_ms=frame_stride_ms)
         self.model_id = model_id
         self.model_revision = model_revision
         self.model_source = "fixture"
+
+        # Standard IPA inventory subset for testing
         self._token_inventory = token_inventory or [
             "<pad>", "<s>", "</s>", "<unk>", "|",
-            "a", "b", "c", "d", "đ", "e", "ê", "g", "h", "i", "k", "l", "m",
-            "n", "o", "ô", "ơ", "p", "q", "r", "s", "t", "u", "ư", "v", "x", "y",
-            "à", "á", "ả", "ã", "ạ", "è", "é", "ẻ", "ẽ", "ẹ", "ề", "ế", "ể", "ễ", "ệ",
-            "ì", "í", "ỉ", "ĩ", "ị", "ò", "ó", "ỏ", "õ", "ọ", "ồ", "ố", "ổ", "ỗ", "ộ",
-            "ờ", "ớ", "ở", "ỡ", "ợ", "ù", "ú", "ủ", "ũ", "ụ", "ừ", "ứ", "ử", "ữ", "ự",
-            "ỳ", "ý", "ỷ", "ỹ", "ỵ"
+            "b", "k", "c", "z", "d", "ɣ", "h", "x", "l", "m", "n", "ŋ", "ɲ", "p", "f", "s", "t", "tʰ", "ʈ", "v", "w", "j",
+            "a", "ɐ", "ə", "ɛ", "e", "i", "ɔ", "o", "ɜ", "u", "ɨ", "iə", "uo"
         ]
+        self._vocab = {tok: idx for idx, tok in enumerate(self._token_inventory)}
         self._synthetic_emissions = synthetic_emissions
 
     @property
     def token_inventory(self) -> List[str]:
         return self._token_inventory
+
+    def get_token_id(self, phone: str) -> Optional[int]:
+        """Resolves phone to fixture token ID, returning None for unmapped phones."""
+        model_token = CANONICAL_TO_MODEL_PHONES.get(phone, phone)
+        return self._vocab.get(model_token)
 
     def set_synthetic_emissions(self, emissions: List[List[float]]):
         self._synthetic_emissions = emissions
@@ -236,7 +324,7 @@ class FixtureAcousticAdapter(BaseAcousticModelAdapter):
             # Generate uniform baseline emissions corresponding to duration
             frames_count = max(1, int(round((duration_sec * 1000.0) / self.frame_stride_ms)))
             vocab_size = len(self._token_inventory)
-            uniform_logprob = -float(vocab_size)  # Low base logprob
+            uniform_logprob = -float(vocab_size)
             emissions = [[uniform_logprob] * vocab_size for _ in range(frames_count)]
 
         return AcousticEmissionResult(

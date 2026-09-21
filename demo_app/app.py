@@ -35,7 +35,12 @@ from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.provider_budget import ProviderCallBudget
 from seap.voice.audio_verify_store import AudioVerifyStore, DEFAULT_VERIFY00_DIR, VALID_CLASSIFICATIONS
 from seap.voice.student_corrector import StudentCorrector
-from seap.pronunciation import PronunciationService, OperatingMode, FixtureAcousticAdapter
+from seap.pronunciation import (
+    PronunciationService,
+    OperatingMode,
+    FixtureAcousticAdapter,
+    PronunciationModelUnavailableError,
+)
 
 _verify_store = AudioVerifyStore()
 
@@ -788,6 +793,8 @@ class SEAPHandler(BaseHTTPRequestHandler):
         pron_candidates = []
         pron_analysis_id = None
         pron_summary = None
+        pron_status = "NOT_APPLICABLE"
+        pron_reason = None
 
         if intended_script and intended_script.strip() and canon_bytes:
             try:
@@ -806,7 +813,14 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 pron_candidates = pron_service.to_correction_candidates(pron_res)
                 pron_analysis_id = pron_res.pronunciation_analysis_id
                 pron_summary = pron_res.summary
+                pron_status = "COMPLETED"
+            except PronunciationModelUnavailableError as p_unavail:
+                pron_status = "UNAVAILABLE"
+                pron_reason = getattr(p_unavail, "code", "PRONUNCIATION_MODEL_UNAVAILABLE")
+                print(f"[!] Pronunciation model unavailable: {p_unavail}")
             except Exception as pron_err:
+                pron_status = "FAILED"
+                pron_reason = str(pron_err)
                 print(f"[!] Pronunciation analysis notice: {pron_err}")
 
         corrector = StudentCorrector()
@@ -824,7 +838,12 @@ class SEAPHandler(BaseHTTPRequestHandler):
             },
             "raw_transcript": raw_t,
             "corrected_transcript": corr_t,
-            "corrections": [c.to_dict() for c in candidates]
+            "corrections": [c.to_dict() for c in candidates],
+            "pronunciation": {
+                "status": pron_status,
+                "analysis_id": pron_analysis_id,
+                "reason_code": pron_reason,
+            }
         }
         if pron_analysis_id:
             response_payload["pronunciation_analysis_id"] = pron_analysis_id
