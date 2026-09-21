@@ -1,3 +1,9 @@
 # CVD Test Dependencies (isolated from deploy/requirements.lock)
 # Python: 3.11+ / 3.14+
 jsonschema==4.26.0
+
+# Pronunciation V0B Dependencies (optional extra: [project.optional-dependencies] pronunciation)
+# Pinned for Python 3.11 CPU testing:
+#   pip install torch>=2.0.0 transformers>=4.30.0
+# Requires offline local snapshot:
+#   facebook/wav2vec2-xlsr-53-espeak-cv-ft @ rev 2c733782da5604684829819a5eb744c193fe9398

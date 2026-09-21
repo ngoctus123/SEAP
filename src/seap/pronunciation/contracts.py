@@ -71,6 +71,13 @@ class InvalidCanonicalAudioError(PronunciationError):
     pass
 
 
+class InvalidProvenanceError(PronunciationError):
+    """Raised when audio provenance verification fails (hash mismatch, forged hash, missing refs)."""
+    def __init__(self, message: str = "Audio provenance validation failed", code: str = "PROVENANCE_VALIDATION_FAILED"):
+        super().__init__(message)
+        self.code = code
+
+
 @dataclass
 class SyllableStructure:
     """Detailed phonological representation of a single Vietnamese syllable."""
@@ -271,7 +278,13 @@ class PronunciationAnalysisResult:
     summary: Dict[str, Any] = field(default_factory=dict)
     source_audio_store_ref: Optional[str] = None
     canonical_audio_store_ref: Optional[str] = None
+    source_audio_sha256: Optional[str] = None
+    canonical_audio_sha256: Optional[str] = None
     audio_sha256: Optional[str] = None
+    provenance_status: str = "VERIFIED"
+    execution_mode: str = "REAL_ACOUSTIC"
+    is_simulated: bool = False
+    conversion_applied: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         d: Dict[str, Any] = {
@@ -284,11 +297,19 @@ class PronunciationAnalysisResult:
             "scoring": dict(self.scoring),
             "words": [w.to_dict() for w in self.words],
             "summary": dict(self.summary),
+            "provenance_status": self.provenance_status,
+            "execution_mode": self.execution_mode,
+            "is_simulated": self.is_simulated,
+            "conversion_applied": self.conversion_applied,
         }
         if self.source_audio_store_ref is not None:
             d["source_audio_store_ref"] = self.source_audio_store_ref
         if self.canonical_audio_store_ref is not None:
             d["canonical_audio_store_ref"] = self.canonical_audio_store_ref
+        if self.source_audio_sha256 is not None:
+            d["source_audio_sha256"] = self.source_audio_sha256
+        if self.canonical_audio_sha256 is not None:
+            d["canonical_audio_sha256"] = self.canonical_audio_sha256
         if self.audio_sha256 is not None:
             d["audio_sha256"] = self.audio_sha256
         return d

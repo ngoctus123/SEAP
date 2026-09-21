@@ -1,13 +1,13 @@
-"""SEAP Test Evidence Recorder - SEAP-PRONUNCIATION-V0B Gate.
+"""SEAP Test Evidence Recorder - SEAP-PRONUNCIATION-V0B Gate (Remediation RUN-002).
 
 Executes:
-1. Targeted Pronunciation V0B: tests/unit/test_pronunciation_v0b.py (15 tests)
+1. Targeted Pronunciation V0B: tests/unit/test_pronunciation_v0b.py (22 tests)
 2. Backward-compatible Pronunciation V0: tests/unit/test_pronunciation_v0.py (18 tests)
-3. Targeted Student UI tests: tests/unit/test_student_ui.py (13 tests)
+3. Targeted Student UI tests: tests/unit/test_student_ui.py (15 tests)
 4. Targeted VERIFY00-UI-C2 unit tests: tests/unit/test_audio_verify00_ui.py (28 tests)
 5. Targeted VERIFY00 evidence tests: tests/unit/test_audio_verify00_evidence.py (31 tests)
 6. CVD regression tests: tests/unit/test_cvd_provider_hardening.py tests/unit/test_cvd_contracts.py tests/unit/test_cvd_policy.py (63 tests)
-7. Full test suite discovery: unittest discover tests (486+ tests)
+7. Full test suite discovery: unittest discover tests (490+ tests)
 
 Outputs:
 - tests/evidence/pronunciation_v0b_test_execution_record.json

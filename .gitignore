@@ -41,6 +41,7 @@ audio_testbed/benchmark_results.json
 *.log
 temp/
 tmp/
+data/
 
 # OS & Editor metadata
 .DS_Store

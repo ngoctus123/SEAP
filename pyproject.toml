@@ -43,6 +43,10 @@ asr = [
     "faster-whisper==1.1.1",
     "soundfile==0.12.1",
 ]
+pronunciation = [
+    "torch>=2.0.0",
+    "transformers>=4.30.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

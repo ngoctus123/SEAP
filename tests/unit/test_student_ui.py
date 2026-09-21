@@ -341,6 +341,42 @@ class TestStudentUIV1(unittest.TestCase):
         self.assertIn("grid-template-columns: 1fr;", css_content)
         self.assertIn(".transcript-comparison-grid", css_content)
 
+    # --- Test 14: Endpoint Simulated Pronunciation Metadata & Provenance ---
+    def test_14_endpoint_simulated_pronunciation_metadata(self):
+        fields = {
+            "simulate": "true",
+            "intended_script": "Kính chào thầy cô và các bạn.",
+        }
+        files = {
+            "file": ("seap_intro_fixture.wav", self.fixture_bytes)
+        }
+        status, data = self._api_post_multipart("/api/student/analyze", fields, files)
+        self.assertEqual(status, 200)
+        self.assertTrue(data.get("success"))
+
+        pron = data.get("pronunciation", {})
+        self.assertEqual(pron.get("status"), "COMPLETED")
+        self.assertEqual(pron.get("execution_mode"), "FIXTURE_SIMULATION")
+        self.assertTrue(pron.get("is_simulated"))
+        self.assertEqual(pron.get("provenance_status"), "VERIFIED")
+        self.assertIsNotNone(pron.get("source_audio_store_ref"))
+        self.assertIsNotNone(pron.get("canonical_audio_store_ref"))
+
+    # --- Test 15: Simulation Badge Contract in HTML, CSS and JS ---
+    def test_15_simulation_badge_presence_in_html_css_and_js(self):
+        html_path = Path(_REPO_ROOT / "demo_app" / "static" / "student.html")
+        css_path = Path(_REPO_ROOT / "demo_app" / "static" / "student.css")
+        js_path = Path(_REPO_ROOT / "demo_app" / "static" / "student.js")
+
+        html_content = html_path.read_text(encoding="utf-8")
+        css_content = css_path.read_text(encoding="utf-8")
+        js_content = js_path.read_text(encoding="utf-8")
+
+        self.assertIn('id="pronSimulationBadge"', html_content)
+        self.assertIn('.pron-simulation-badge', css_content)
+        self.assertIn("pronSimulationBadge", js_content)
+        self.assertIn("is_simulated", js_content)
+
 
 if __name__ == "__main__":
     unittest.main()

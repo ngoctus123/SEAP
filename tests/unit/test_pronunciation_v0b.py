@@ -42,6 +42,8 @@ from seap.pronunciation.contracts import (
     AcousticEmissionResult,
     G2PTokenNotRepresentableError,
     InvalidCanonicalAudioError,
+    InvalidProvenanceError,
+    PronunciationModelUnavailableError,
 )
 from seap.pronunciation.phoneme_inventory import (
     PROFILE_ID,
@@ -414,6 +416,142 @@ class TestPronunciationV0B(unittest.TestCase):
 
         evidence_file = self.test_evidence_dir / "FIXTURE-V0B-RUN-001" / "pronunciation_analysis.json"
         self.assertTrue(evidence_file.exists(), "Analysis evidence file must be persisted append-only")
+
+    # 16. Valid non-identity source -> canonical conversion (P1 Provenance, Section 18)
+    def test_16_valid_non_identity_source_canonical_conversion(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(
+            acoustic_adapter=adapter,
+            evidence_base_dir=self.test_evidence_dir,
+        )
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+        fake_original_mp3_bytes = b"ID3\x03\x00\x00\x00\x00\x00\x00dummy_mp3_content_for_provenance"
+        source_sha = hashlib.sha256(fake_original_mp3_bytes).hexdigest()
+
+        # Non-identity conversion declared and bound
+        res = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="xin chào bạn",
+            mode=OperatingMode.READ_ALOUD.value,
+            canonical_audio_sha256=actual_canon_sha,
+            source_audio_sha256=source_sha,
+            source_audio_store_ref="store://audio/raw_uploads/student_record.mp3",
+            canonical_audio_store_ref="store://audio/canonical/student_record_16k.wav",
+            conversion_applied=True,
+            persist_evidence=False,
+        )
+
+        self.assertEqual(res.audio["source_audio_sha256"], source_sha)
+        self.assertEqual(res.audio["canonical_audio_sha256"], actual_canon_sha)
+        self.assertTrue(res.conversion_applied)
+        self.assertEqual(res.provenance_status, "VERIFIED")
+
+    # 17. Forged source hash (all zeroes) is strictly rejected (P1 Provenance, Section 18)
+    def test_17_forged_source_hash_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(
+            acoustic_adapter=adapter,
+            evidence_base_dir=self.test_evidence_dir,
+        )
+        wav_bytes = make_clean_wav_bytes(1.0)
+        forged_sha = "0" * 64
+
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                source_audio_sha256=forged_sha,
+                source_audio_store_ref="store://source.wav",
+                canonical_audio_store_ref="store://source.wav",
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "SOURCE_HASH_FORGED")
+
+    # 18. Wrong canonical hash rejected (P1 Provenance, Section 18)
+    def test_18_wrong_canonical_hash_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(
+            acoustic_adapter=adapter,
+            evidence_base_dir=self.test_evidence_dir,
+        )
+        wav_bytes = make_clean_wav_bytes(1.0)
+        wrong_canon_sha = "f" * 64
+
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                canonical_audio_sha256=wrong_canon_sha,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "CANONICAL_HASH_MISMATCH")
+
+    # 19. Identity provenance violation rejected when no conversion was declared (P1 Provenance)
+    def test_19_identity_provenance_hash_mismatch_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(
+            acoustic_adapter=adapter,
+            evidence_base_dir=self.test_evidence_dir,
+        )
+        wav_bytes = make_clean_wav_bytes(1.0)
+        mismatched_sha = "1234567890abcdef" * 4
+
+        # source_audio_store_ref == canonical_audio_store_ref (identity claim) but hash differs
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                source_audio_sha256=mismatched_sha,
+                source_audio_store_ref="store://audio/same.wav",
+                canonical_audio_store_ref="store://audio/same.wav",
+                conversion_applied=False,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "PROVENANCE_IDENTITY_MISMATCH")
+
+    # 20. Simulation mode flagged explicitly on Fixture adapter (P1 Simulation Safety)
+    def test_20_simulated_mode_flagged_on_fixture_adapter(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter)
+        wav_bytes = make_clean_wav_bytes(1.0)
+
+        res = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="bài nói dự án",
+            mode=OperatingMode.READ_ALOUD.value,
+            persist_evidence=False,
+        )
+
+        self.assertEqual(res.execution_mode, "FIXTURE_SIMULATION")
+        self.assertTrue(res.is_simulated)
+        res_dict = res.to_dict()
+        self.assertEqual(res_dict["execution_mode"], "FIXTURE_SIMULATION")
+        self.assertTrue(res_dict["is_simulated"])
+
+    # 21. Real acoustic mode flagged on pretrained adapter (P1 Simulation Safety)
+    def test_21_real_mode_flagged_on_pretrained_adapter(self):
+        adapter = LocalPretrainedWav2Vec2Adapter()
+        service = PronunciationService(acoustic_adapter=adapter)
+        self.assertEqual(adapter.execution_mode, "REAL_ACOUSTIC")
+        self.assertFalse(adapter.is_simulated)
+
+    # 22. Strict offline failure when local model snapshot is absent (P1 Model Dependencies)
+    def test_22_offline_strict_failure_when_snapshot_missing(self):
+        missing_adapter = LocalPretrainedWav2Vec2Adapter(
+            model_id="nonexistent-offline-model-xyz",
+            revision="offline-rev-000",
+            lazy_load=True,
+        )
+        wav_bytes = make_clean_wav_bytes(1.0)
+        with self.assertRaises(PronunciationModelUnavailableError) as ctx:
+            missing_adapter.extract_emissions(wav_bytes)
+
+        self.assertEqual(ctx.exception.code, "PRONUNCIATION_MODEL_UNAVAILABLE_OFFLINE")
+        self.assertIn("SEAP operates in strict local offline mode", str(ctx.exception))
 
 
 if __name__ == "__main__":

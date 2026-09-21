@@ -377,6 +377,16 @@
     const count = currentCorrections.length;
     summaryCountText.textContent = `${count} đề xuất hiệu đính (chưa kiểm chứng)`;
 
+    // Update simulation badge
+    const simBadge = document.getElementById('pronSimulationBadge');
+    if (simBadge) {
+      if (data.pronunciation && data.pronunciation.is_simulated) {
+        simBadge.style.display = 'block';
+      } else {
+        simBadge.style.display = 'none';
+      }
+    }
+
     // Render Raw Transcript with immutable highlights
     rawTranscriptContent.innerHTML = buildAnnotatedTranscript(rawTranscript, currentCorrections, 'raw');
 

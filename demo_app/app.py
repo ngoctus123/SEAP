@@ -40,6 +40,7 @@ from seap.pronunciation import (
     OperatingMode,
     FixtureAcousticAdapter,
     PronunciationModelUnavailableError,
+    InvalidProvenanceError,
 )
 
 _verify_store = AudioVerifyStore()
@@ -789,12 +790,21 @@ class SEAPHandler(BaseHTTPRequestHandler):
             duration = res.payload["audio_metadata"].get("duration_seconds", 0.0)
         segments = res.payload.get("segments", [])
         canon_bytes = getattr(res, "canonical_audio_bytes", None) or audio_bytes
+        source_sha256 = hashlib.sha256(audio_bytes).hexdigest()
+        canonical_sha256 = hashlib.sha256(canon_bytes).hexdigest()
+        source_store_ref = getattr(res, "source_audio_store_ref", None) or f"demo_app/evidence_store/{source_sha256}.raw"
+        canonical_store_ref = getattr(res, "canonical_audio_store_ref", None) or f"demo_app/evidence_store/{canonical_sha256}.raw"
+        conversion_applied = bool(source_sha256 != canonical_sha256)
 
         pron_candidates = []
         pron_analysis_id = None
         pron_summary = None
         pron_status = "NOT_APPLICABLE"
         pron_reason = None
+        pron_exec_mode = "NOT_RUN"
+        pron_is_sim = False
+        pron_model_id = None
+        pron_provenance_status = "UNVERIFIED"
 
         if intended_script and intended_script.strip() and canon_bytes:
             try:
@@ -808,12 +818,25 @@ class SEAPHandler(BaseHTTPRequestHandler):
                     canonical_audio_bytes=canon_bytes,
                     reference_text=intended_script.strip(),
                     mode=OperatingMode.READ_ALOUD.value,
+                    canonical_audio_sha256=canonical_sha256,
+                    source_audio_sha256=source_sha256,
+                    source_audio_store_ref=source_store_ref,
+                    canonical_audio_store_ref=canonical_store_ref,
+                    conversion_applied=conversion_applied,
                     persist_evidence=True,
                 )
                 pron_candidates = pron_service.to_correction_candidates(pron_res)
                 pron_analysis_id = pron_res.pronunciation_analysis_id
                 pron_summary = pron_res.summary
                 pron_status = "COMPLETED"
+                pron_exec_mode = pron_res.execution_mode
+                pron_is_sim = pron_res.is_simulated
+                pron_model_id = pron_res.acoustic_model.get("model_id")
+                pron_provenance_status = pron_res.provenance_status
+            except InvalidProvenanceError as p_prov:
+                pron_status = "FAILED"
+                pron_reason = f"PROVENANCE_ERROR: {p_prov}"
+                print(f"[!] Pronunciation provenance violation: {p_prov}")
             except PronunciationModelUnavailableError as p_unavail:
                 pron_status = "UNAVAILABLE"
                 pron_reason = getattr(p_unavail, "code", "PRONUNCIATION_MODEL_UNAVAILABLE")
@@ -843,6 +866,12 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 "status": pron_status,
                 "analysis_id": pron_analysis_id,
                 "reason_code": pron_reason,
+                "execution_mode": pron_exec_mode,
+                "is_simulated": pron_is_sim,
+                "model_id": pron_model_id,
+                "provenance_status": pron_provenance_status,
+                "source_audio_store_ref": source_store_ref,
+                "canonical_audio_store_ref": canonical_store_ref,
             }
         }
         if pron_analysis_id:

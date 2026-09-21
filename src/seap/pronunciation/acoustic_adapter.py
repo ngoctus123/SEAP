@@ -113,6 +113,8 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
         self.revision = revision
         self.device = device
         self.model_source = "huggingface"
+        self.execution_mode = "REAL_ACOUSTIC"
+        self.is_simulated = False
         self._model = None
         self._feature_extractor = None
         self._tokenizer = None
@@ -133,7 +135,7 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
         return None
 
     def _ensure_loaded(self):
-        """Loads torch, transformers and the pretrained phoneme model weights."""
+        """Loads torch, transformers and the pretrained phoneme model weights in strict offline mode."""
         if self._model is not None and self._feature_extractor is not None and self._vocab is not None:
             return
 
@@ -153,24 +155,32 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
 
         if not TRANSFORMERS_AVAILABLE:
             raise PronunciationModelUnavailableError(
-                "Required ML packages (torch, transformers) not available"
+                "Required ML packages (torch, transformers) not available",
+                code="PRONUNCIATION_MODEL_DEPENDENCY_MISSING"
             )
 
         try:
             snapshot_dir = self._get_local_snapshot_dir()
-            load_target = str(snapshot_dir) if snapshot_dir else self.model_id
+            if not snapshot_dir:
+                raise PronunciationModelUnavailableError(
+                    f"Pinned local snapshot for '{self.model_id}' (revision {self.revision}) is missing from HuggingFace cache. "
+                    f"SEAP operates in strict local offline mode and will not silently fetch weights from the internet. "
+                    f"Please acquire the local snapshot under ~/.cache/huggingface/hub/models--facebook--wav2vec2-xlsr-53-espeak-cv-ft/snapshots/{self.revision}.",
+                    code="PRONUNCIATION_MODEL_UNAVAILABLE_OFFLINE"
+                )
+            load_target = str(snapshot_dir)
 
             self._feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(
                 load_target,
-                revision=self.revision if not snapshot_dir else None,
+                local_files_only=True,
             )
             self._tokenizer = Wav2Vec2CTCTokenizer.from_pretrained(
                 load_target,
-                revision=self.revision if not snapshot_dir else None,
+                local_files_only=True,
             )
             self._model = Wav2Vec2ForCTC.from_pretrained(
                 load_target,
-                revision=self.revision if not snapshot_dir else None,
+                local_files_only=True,
                 use_safetensors=False,
             )
             self._model.to(self.device)
@@ -190,9 +200,13 @@ class LocalPretrainedWav2Vec2Adapter(BaseAcousticModelAdapter):
                 LocalPretrainedWav2Vec2Adapter._shared_token_inventory = self._token_inventory
 
 
+        except PronunciationModelUnavailableError:
+            raise
         except Exception as e:
+            code = "PRONUNCIATION_MODEL_UNAVAILABLE_OFFLINE" if any(w in str(e).lower() for w in ["offline", "local", "snapshot", "not found", "cannot find"]) else "PRONUNCIATION_MODEL_UNAVAILABLE"
             raise PronunciationModelUnavailableError(
-                f"Failed to load pretrained model '{self.model_id}' (revision {self.revision}): {e}"
+                f"Failed to load pretrained model '{self.model_id}' (revision {self.revision}): {e}",
+                code=code
             )
 
     @property
@@ -283,6 +297,8 @@ class FixtureAcousticAdapter(BaseAcousticModelAdapter):
         self.model_id = model_id
         self.model_revision = model_revision
         self.model_source = "fixture"
+        self.execution_mode = "FIXTURE_SIMULATION"
+        self.is_simulated = True
 
         # Standard IPA inventory subset for testing
         self._token_inventory = token_inventory or [
