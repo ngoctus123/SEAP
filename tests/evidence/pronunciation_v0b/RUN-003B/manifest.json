@@ -1,0 +1,155 @@
+{
+  "manifest_version": "3.0",
+  "gate": "SEAP-PRONUNCIATION-V0B",
+  "run_id": "RUN-003B",
+  "generated_at_utc": "2026-09-21T14:54:58.082462+00:00",
+  "commit_chain": {
+    "tested_source_commit": "b0631ada51c866ba7da602495dfac9306b686e74",
+    "evidence_commit": "e5c17b6cfc65ea3eaf938ab35e6e27ddbba97523",
+    "reviewed_head": "PENDING",
+    "current_working_head": "ced4a28fc7ec7c299fc0aa0e7510ec5e7a8806bb",
+    "git_diff_name_status_S_to_E1": [
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/BENCHMARK-RUN-003B-CANON.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/acoustic_scores.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/canonical_phonemes.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/endpoint_fixture_test.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/endpoint_real_model_test.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/environment.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/environment.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/focused_tests.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/forced_alignment.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/input_audio_reference.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/isolated_install.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/performance_benchmark.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pip_check.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pip_freeze.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation-py311-cpu.lock",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_analysis.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_v0b_test_execution_record.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_v0b_test_execution_record.txt",
+      "M\ttests/evidence/pronunciation_v0b_test_execution_record.json",
+      "M\ttests/evidence/pronunciation_v0b_test_execution_record.txt"
+    ],
+    "git_diff_name_status_E1_to_HEAD": [
+      "A\tdocs/handoffs/ANTI_SEAP_PRONUNCIATION_V0B_RUN003B_20260921.md",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/manifest.json"
+    ],
+    "git_diff_name_status_S_to_HEAD": [
+      "A\tdocs/handoffs/ANTI_SEAP_PRONUNCIATION_V0B_RUN003B_20260921.md",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/BENCHMARK-RUN-003B-CANON.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/acoustic_scores.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/canonical_phonemes.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/endpoint_fixture_test.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/endpoint_real_model_test.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/environment.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/environment.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/focused_tests.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/forced_alignment.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/input_audio_reference.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/isolated_install.log",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/manifest.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/performance_benchmark.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pip_check.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pip_freeze.txt",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation-py311-cpu.lock",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_analysis.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_v0b_test_execution_record.json",
+      "A\ttests/evidence/pronunciation_v0b/RUN-003B/pronunciation_v0b_test_execution_record.txt",
+      "M\ttests/evidence/pronunciation_v0b_test_execution_record.json",
+      "M\ttests/evidence/pronunciation_v0b_test_execution_record.txt"
+    ],
+    "source_code_untouched_since_S": true,
+    "git_status_porcelain": [],
+    "workspace_is_clean": true
+  },
+  "model_snapshot": {
+    "model_id": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+    "revision": "2c733782da5604684829819a5eb744c193fe9398",
+    "cache_directory": "C:\\Users\\WINDOWS\\.cache\\huggingface\\hub\\models--facebook--wav2vec2-xlsr-53-espeak-cv-ft\\snapshots\\2c733782da5604684829819a5eb744c193fe9398",
+    "files": {
+      "config.json": {
+        "size_bytes": 1856,
+        "sha256": "4609fb49b7e1d28aecb2840da1926c40bd915bc6f1120a940afacf7159bbfb13"
+      },
+      "preprocessor_config.json": {
+        "size_bytes": 212,
+        "sha256": "a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335"
+      },
+      "pytorch_model.bin": {
+        "size_bytes": 1263535127,
+        "sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+      },
+      "special_tokens_map.json": {
+        "size_bytes": 85,
+        "sha256": "bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675"
+      },
+      "tokenizer_config.json": {
+        "size_bytes": 412,
+        "sha256": "d663833dacef7d29f563e23029d448fe41415dbe5e8e6d5a98b598a5258c18d8"
+      },
+      "vocab.json": {
+        "size_bytes": 4637,
+        "sha256": "d732ab2456c0c017930001dc9af0b41b3b93d25b2eb9740bf9d925508d7d87d0"
+      }
+    }
+  },
+  "hashes": {
+    "source_files": {
+      "src/seap/pronunciation/__init__.py": "2be23a01de37eae6ef69aa2a4b95496100478db40cd58d087c712a81dc4dfe89",
+      "src/seap/pronunciation/contracts.py": "bab0d2c448e89b1d333b698a906f1fe79e1a230460b8f722abfe9881c34bf62e",
+      "src/seap/pronunciation/phoneme_inventory.py": "3c4fb86a86dacd07679cc32ae918bf4ed0831e792c6f4778335d13d0bdb55f39",
+      "src/seap/pronunciation/canonical_g2p.py": "b59e23c7e8a2d65a70261c52ae6c7d6e98077b06c614a749f51a4564c9da69a8",
+      "src/seap/pronunciation/acoustic_adapter.py": "c7be9c872f89dba1d29a084294cbcdbc50e7decc406e8609407e200843fa1b71",
+      "src/seap/pronunciation/forced_aligner.py": "f3444ba6248f92d4c9e432ec355a031ff0790b3075a7caa498dbddea80a43c30",
+      "src/seap/pronunciation/scorer.py": "61923a6721c9d4fc8a234d445a1fad9fd3db6cf154601d175488b0f228d2d98f",
+      "src/seap/pronunciation/service.py": "9b4e47948d5cf5e59d3f7bae49b2abc150a31d9218e3b9683571298db1decc62",
+      "demo_app/app.py": "d7dc0373dbc4403298cbc9b95a92643828df536a71069d7fccf66e433c9f45c8",
+      "demo_app/static/student.html": "cd57aeb941900e79b5c38cfd591b083b58673621aff032df0434727f6394fbbf",
+      "demo_app/static/student.css": "7250778be25b8d534e3ee38b73e0f0211f718a9462632ee3cfc1acad5a5eb755",
+      "demo_app/static/student.js": "a4d2103f11c7680eef232d4d06d5b16c3819ce4fe5f454efd031f4e2b7f58753"
+    },
+    "test_files": {
+      "tests/unit/test_pronunciation_v0.py": "8394c108c1e197db69627a61fb74f21b0e04aa77ea49a117e9ab67f88bdc0f81",
+      "tests/unit/test_pronunciation_v0b.py": "7781949a35547d6437b4b00ca832edc4f561865f55fb60edea1a228302a134fe",
+      "tests/unit/test_student_ui.py": "9c80f1cdd49723de160ca385746ad52db8cc2b8135e1f6caeed58b7b421191c0",
+      "tests/unit/test_audio_verify00_ui.py": "c974865618d9a520a15ffd388ecaded7e363a8b061e54959a2b70bf34322c69a",
+      "tests/unit/test_audio_verify00_evidence.py": "a7b6a276d4cc7bd3498eb9d13e151bb72f0c88ca302cd6a3597c1bc09c81665b",
+      "tests/unit/test_cvd_provider_hardening.py": "6780806641e9374e2e78f5b91aa96fe06d3ec0aa82519dbe077ae8341c705e84",
+      "tests/unit/test_cvd_contracts.py": "0e03f355088b73cff5b6e470a2bf34111d9648080023f4e60e2ee2543248ca8d",
+      "tests/unit/test_cvd_policy.py": "0d7a3dda25e4503663e1ef4828822cb9da0a3b5b29180e1c7754d66ce58e07a8"
+    },
+    "dependency_manifests": {
+      "pyproject.toml": "c1b9cefbc908bb16de3733c71f4ff2f8b8f24869fcb950bc59514904b7bccdc4",
+      "tests/requirements-test.txt": "4c4dd9ba5b11de8b2ef99aac8304fe4b8277b81ce900a8c8d67f1834b076bba8",
+      "tests/runtime/pronunciation-py311-cpu.lock": "275bdb52ec5bef5936bd57f2270d8b7de2e37a7825fb821e43b075187fbd5a07"
+    },
+    "benchmark_artifacts": {
+      "input_audio_reference.json": "9c716862a8b27326fa743c7db7c7afaa37225ad15efbd763e026df02862de749",
+      "canonical_phonemes.json": "8b880dd54fee8b2a87a3ac61101cfd3ecb1a808efd13986fd13cba701bb5b235",
+      "forced_alignment.json": "b21d34b0c81e803493441b61a041de6f1c63bd086fb6d30ff837ffb56b014cd6",
+      "acoustic_scores.json": "fa021348510d2510a2f83ee564c2e0a0f15d4883050e23ada56d9e194075de7e",
+      "performance_benchmark.json": "f02369452c991df9265a80c17744528569cc28d3eca4193ad83a6b87b7068267",
+      "pronunciation_analysis.json": "c5b61caa9dc8987c881ee3a5042f21cff2435edeee9bffcac1bf0c5d444a70ae",
+      "BENCHMARK-RUN-003B-CANON.json": "60cece3822631fd6a209f1f44355e2775d8d308fdb6a57d3ebc1214d6c05a5d6"
+    },
+    "test_execution_records": {
+      "pronunciation_v0b_test_execution_record.json": "df1492433248275a0d5429553c593a77182191f0c31197e4776b62e86182df1c",
+      "pronunciation_v0b_test_execution_record.txt": "2a0a530d8a068b8cd5b5f061bf296fbc6183d0909b6a79bb949485b5049c4bab"
+    },
+    "environment_and_isolated_runtime_artifacts": {
+      "environment.json": "acb8033063e9279a69f5a017af592c7bd08533dba8d20bd52584aa2261dfcd11",
+      "environment.txt": "7c798186eb2e69895c9c365dbc7c2f4a29ad2e0bf43b3a9b7418ca77db2ef117",
+      "pronunciation-py311-cpu.lock": "275bdb52ec5bef5936bd57f2270d8b7de2e37a7825fb821e43b075187fbd5a07",
+      "isolated_install.log": "e3af026fa08a4829fc8e9941371704248bfc260aec6ef3950b3107f104e97d85",
+      "pip_freeze.txt": "fe51e4ed941183bdd82a8b807d94cd8c2c3105107f1aaba0f9fde1ba066c9e68",
+      "pip_check.txt": "70185c99f68b2b13021941533536bdaff59aad5e10ff8d825c6dff1ca4e2a3ee",
+      "focused_tests.log": "347329f4569a9cf0c1184f61fd640aefaeafcedf602c7748bd9f85b956dee7c5",
+      "endpoint_fixture_test.log": "802537a54f27fb50b31318ac1b3b52750b6833af11f2d8ced193f94c87530932",
+      "endpoint_real_model_test.log": "9551cff05230657eb32025c1d6f80918986b8295f96d3122ca43b233b30c335f"
+    },
+    "handoff_document": {
+      "file": "docs/handoffs/ANTI_SEAP_PRONUNCIATION_V0B_RUN003B_20260921.md",
+      "sha256": "bf75625ea41148f1a136598ec664f2608030f060cf3d9e40add56d93b1775916"
+    }
+  }
+}
