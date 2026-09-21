@@ -375,7 +375,8 @@
 
     // Show Results area and smoothly reveal it
     areaResults.style.display = 'block';
-    areaResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const isHeadless = new URLSearchParams(window.location.search).has('state');
+    areaResults.scrollIntoView({ behavior: isHeadless ? 'auto' : 'smooth', block: 'start' });
   }
 
   function buildAnnotatedTranscript(text, corrections, columnType) {
@@ -395,8 +396,11 @@
       const categoryLabel = getCategoryLabel(corr.category);
       const startSec = (corr.start_sec !== null && corr.start_sec !== undefined) ? corr.start_sec : '';
       const endSec = (corr.end_sec !== null && corr.end_sec !== undefined) ? corr.end_sec : '';
+      const pronAnalysisId = corr.pronunciation_analysis_id || '';
+      const refWordIndex = (corr.reference_word_index !== null && corr.reference_word_index !== undefined) ? corr.reference_word_index : '';
+      const tooltip = (corr.category === 'PRONUNCIATION_CANDIDATE') ? 'Phát âm cần kiểm tra (Chưa kiểm chứng)' : 'Đề xuất hiệu đính (Chưa kiểm chứng)';
 
-      const spanHtml = `<span class="highlight-span ${categoryClass}" data-correction-id="${id}" data-start-sec="${startSec}" data-end-sec="${endSec}" tabindex="0" role="button" aria-label="Đoạn âm thanh ${id} tại ${startSec || 'chưa rõ'} giây"><span class="highlight-text">${escapeHtml(targetWord)}</span><span class="highlight-category-tag">${categoryLabel}</span></span>`;
+      const spanHtml = `<span class="highlight-span ${categoryClass}" data-correction-id="${id}" data-start-sec="${startSec}" data-end-sec="${endSec}" data-pronunciation-analysis-id="${escapeHtml(pronAnalysisId)}" data-word-index="${refWordIndex}" title="${tooltip}" tabindex="0" role="button" aria-label="Đoạn âm thanh ${id} tại ${startSec || 'chưa rõ'} giây"><span class="highlight-text">${escapeHtml(targetWord)}</span><span class="highlight-category-tag">${categoryLabel}</span></span>`;
 
       // Safe replacement of exact word boundary
       const escapedTarget = escapeRegex(targetWord);
@@ -410,6 +414,7 @@
   function getCategoryClass(category) {
     switch (category) {
       case 'REPETITION': return 'highlight-repetition';
+      case 'NORMALIZATION_CANDIDATE': return 'highlight-normalization';
       case 'PRONUNCIATION_CANDIDATE': return 'highlight-pronunciation';
       case 'LEXICAL': return 'highlight-asr';
       case 'UNCERTAIN': return 'highlight-uncertain';
@@ -420,7 +425,8 @@
   function getCategoryLabel(category) {
     switch (category) {
       case 'REPETITION': return 'LẶP';
-      case 'PRONUNCIATION_CANDIDATE': return 'PHÁT ÂM';
+      case 'NORMALIZATION_CANDIDATE': return 'CHUẨN HÓA';
+      case 'PRONUNCIATION_CANDIDATE': return 'PHÁT ÂM?';
       case 'LEXICAL': return 'ASR?';
       case 'UNCERTAIN': return 'CẦN NGHE LẠI';
       default: return 'ĐỀ XUẤT';
@@ -537,7 +543,8 @@
             original: 'em',
             suggested: '',
             category: 'REPETITION',
-            status: 'UNVERIFIED'
+            status: 'UNVERIFIED',
+            source: 'STUTTER_DETECTOR'
           },
           {
             correction_id: 'C002',
@@ -545,17 +552,23 @@
             end_sec: 6.8,
             original: 'bài lói',
             suggested: 'bài nói',
-            category: 'PRONUNCIATION_CANDIDATE',
-            status: 'UNVERIFIED'
+            category: 'NORMALIZATION_CANDIDATE',
+            status: 'UNVERIFIED',
+            source: 'TEXT_DICTIONARY'
           },
           {
             correction_id: 'C003',
             start_sec: 11.4,
             end_sec: 12.2,
-            original: 'nghiên kíu',
+            original: 'nghiên cứu',
             suggested: 'nghiên cứu',
             category: 'PRONUNCIATION_CANDIDATE',
-            status: 'UNVERIFIED'
+            status: 'UNVERIFIED',
+            source: 'PRONUNCIATION_V0',
+            pronunciation_analysis_id: 'PRON-SEAP-FIXTURE-001',
+            reference_word_index: 12,
+            word_score_raw: -0.91,
+            score_version: 'seap-pron-score-v0'
           }
         ]
       };

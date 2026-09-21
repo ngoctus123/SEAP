@@ -1,0 +1,10 @@
+{
+  "filename": "seap_intro_fixture.wav",
+  "source_path": "demo_app/static/fixtures/seap_intro_fixture.wav",
+  "sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "size_bytes": 505422,
+  "sample_rate": 16000,
+  "channels": 1,
+  "duration_sec": 15.792,
+  "created_at_utc": "2026-09-21T02:24:02.043094+00:00"
+}

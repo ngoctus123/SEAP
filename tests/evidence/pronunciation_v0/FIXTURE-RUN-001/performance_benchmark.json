@@ -1,0 +1,9 @@
+{
+  "audio_duration_sec": 15.792,
+  "g2p_duration_sec": 0.001,
+  "model_inference_duration_sec": 15.8165,
+  "alignment_duration_sec": 0.043,
+  "scoring_duration_sec": 0.0,
+  "total_pronunciation_duration_sec": 15.8605,
+  "real_time_factor": 1.0043
+}

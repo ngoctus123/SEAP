@@ -35,6 +35,7 @@ from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.provider_budget import ProviderCallBudget
 from seap.voice.audio_verify_store import AudioVerifyStore, DEFAULT_VERIFY00_DIR, VALID_CLASSIFICATIONS
 from seap.voice.student_corrector import StudentCorrector
+from seap.pronunciation import PronunciationService, OperatingMode, FixtureAcousticAdapter
 
 _verify_store = AudioVerifyStore()
 
@@ -782,12 +783,38 @@ class SEAPHandler(BaseHTTPRequestHandler):
         if not duration and "audio_metadata" in res.payload:
             duration = res.payload["audio_metadata"].get("duration_seconds", 0.0)
         segments = res.payload.get("segments", [])
+        canon_bytes = getattr(res, "canonical_audio_bytes", None) or audio_bytes
+
+        pron_candidates = []
+        pron_analysis_id = None
+        pron_summary = None
+
+        if intended_script and intended_script.strip() and canon_bytes:
+            try:
+                # In simulation mode, use FixtureAcousticAdapter to avoid downloading model weights
+                if simulate:
+                    pron_adapter = FixtureAcousticAdapter()
+                else:
+                    pron_adapter = None
+                pron_service = PronunciationService(acoustic_adapter=pron_adapter)
+                pron_res = pron_service.analyze(
+                    canonical_audio_bytes=canon_bytes,
+                    reference_text=intended_script.strip(),
+                    mode=OperatingMode.READ_ALOUD.value,
+                    persist_evidence=True,
+                )
+                pron_candidates = pron_service.to_correction_candidates(pron_res)
+                pron_analysis_id = pron_res.pronunciation_analysis_id
+                pron_summary = pron_res.summary
+            except Exception as pron_err:
+                print(f"[!] Pronunciation analysis notice: {pron_err}")
 
         corrector = StudentCorrector()
         raw_t, corr_t, candidates = corrector.analyze(
             raw_transcript=raw_transcript,
             segments=segments,
-            intended_script=intended_script
+            intended_script=intended_script,
+            pronunciation_candidates=pron_candidates
         )
 
         response_payload = {
@@ -799,6 +826,11 @@ class SEAPHandler(BaseHTTPRequestHandler):
             "corrected_transcript": corr_t,
             "corrections": [c.to_dict() for c in candidates]
         }
+        if pron_analysis_id:
+            response_payload["pronunciation_analysis_id"] = pron_analysis_id
+        if pron_summary:
+            response_payload["pronunciation_summary"] = pron_summary
+
         self.send_json(response_payload, 200)
 
 

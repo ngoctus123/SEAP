@@ -248,17 +248,18 @@ class TestStudentUIV1(unittest.TestCase):
         # Corrected transcript removes the stutter
         self.assertNotIn(f"{rep.original} {rep.original}", corr_t)
 
-    # --- Test 9: Replacement Highlighted in Corrected View ---
+    # --- Test 9: Replacement Highlighted in Corrected View (NORMALIZATION_CANDIDATE & PRONUNCIATION_CANDIDATE) ---
     def test_09_replacement_highlighted_in_corrected(self):
         mock_raw = "Mục tiêu là làm nghiên kíu chánh xác."
         corrector = StudentCorrector()
+        
+        # Test 9A: Text dictionary emits NORMALIZATION_CANDIDATE (not acoustic PRONUNCIATION_CANDIDATE per Section 15)
         raw_t, corr_t, candidates = corrector.analyze(mock_raw)
-
         self.assertEqual(raw_t, mock_raw)
-        pron_candidates = [c for c in candidates if c.category == "PRONUNCIATION_CANDIDATE"]
-        self.assertGreaterEqual(len(pron_candidates), 1)
+        norm_candidates = [c for c in candidates if c.category == "NORMALIZATION_CANDIDATE"]
+        self.assertGreaterEqual(len(norm_candidates), 1)
 
-        nghien_kiu = next((c for c in pron_candidates if c.original == "nghiên kíu"), None)
+        nghien_kiu = next((c for c in norm_candidates if c.original == "nghiên kíu"), None)
         self.assertIsNotNone(nghien_kiu)
         self.assertEqual(nghien_kiu.suggested, "nghiên cứu")
         self.assertEqual(nghien_kiu.status, "UNVERIFIED")
@@ -266,6 +267,26 @@ class TestStudentUIV1(unittest.TestCase):
         # Corrected transcript contains the suggestion
         self.assertIn("nghiên cứu", corr_t)
         self.assertNotIn("nghiên kíu", corr_t)
+
+        # Test 9B: Genuine acoustic candidates emit PRONUNCIATION_CANDIDATE with full provenance
+        acoustic_cands = [{
+            "original": "nghiên cứu",
+            "suggested": "nghiên cứu",
+            "category": "PRONUNCIATION_CANDIDATE",
+            "status": "UNVERIFIED",
+            "start_sec": 1.2,
+            "end_sec": 1.8,
+            "source": "PRONUNCIATION_V0",
+            "pronunciation_analysis_id": "PRON-TEST-001",
+            "reference_word_index": 4,
+            "word_score_raw": -0.85,
+            "score_version": "seap-pron-score-v0"
+        }]
+        _, _, all_cands = corrector.analyze(mock_raw, pronunciation_candidates=acoustic_cands)
+        pron_cands = [c for c in all_cands if c.category == "PRONUNCIATION_CANDIDATE"]
+        self.assertEqual(len(pron_cands), 1)
+        self.assertEqual(pron_cands[0].source, "PRONUNCIATION_V0")
+        self.assertEqual(pron_cands[0].pronunciation_analysis_id, "PRON-TEST-001")
 
     # --- Test 10: Timing Preservation and No Fake Timestamps ---
     def test_10_timing_preservation_and_no_fake_timestamps(self):

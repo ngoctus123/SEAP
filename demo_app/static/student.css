@@ -642,6 +642,12 @@ body {
   border-color: #FECDD3;
 }
 
+.highlight-normalization {
+  background-color: #F3E8FF;
+  color: #6B21A8;
+  border-color: #E9D5FF;
+}
+
 .highlight-pronunciation {
   background-color: var(--warning-subtle);
   color: #92400E;

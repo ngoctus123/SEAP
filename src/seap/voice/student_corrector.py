@@ -10,7 +10,7 @@ Adheres strictly to ASTRA_ANTI_SEAP_STUDENT_UI_V1_ASSIGNMENT_20260921.md:
 
 import re
 from dataclasses import dataclass, asdict
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any, Tuple, Union
 
 
 # Common spoken/pronunciation/regional variants in Vietnamese speech
@@ -40,11 +40,16 @@ class CorrectionCandidate:
     end_sec: Optional[float]
     original: str
     suggested: str
-    category: str  # REPETITION, PRONUNCIATION_CANDIDATE, LEXICAL, UNCERTAIN
+    category: str  # REPETITION, NORMALIZATION_CANDIDATE, PRONUNCIATION_CANDIDATE, LEXICAL, UNCERTAIN
     status: str = "UNVERIFIED"
+    source: Optional[str] = None
+    pronunciation_analysis_id: Optional[str] = None
+    reference_word_index: Optional[int] = None
+    word_score_raw: Optional[float] = None
+    score_version: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        d = {
             "correction_id": self.correction_id,
             "start_sec": self.start_sec,
             "end_sec": self.end_sec,
@@ -53,6 +58,17 @@ class CorrectionCandidate:
             "category": self.category,
             "status": self.status,
         }
+        if self.source is not None:
+            d["source"] = self.source
+        if self.pronunciation_analysis_id is not None:
+            d["pronunciation_analysis_id"] = self.pronunciation_analysis_id
+        if self.reference_word_index is not None:
+            d["reference_word_index"] = self.reference_word_index
+        if self.word_score_raw is not None:
+            d["word_score_raw"] = self.word_score_raw
+        if self.score_version is not None:
+            d["score_version"] = self.score_version
+        return d
 
 
 class StudentCorrector:
@@ -67,7 +83,8 @@ class StudentCorrector:
         self,
         raw_transcript: str,
         segments: Optional[List[Dict[str, Any]]] = None,
-        intended_script: Optional[str] = None
+        intended_script: Optional[str] = None,
+        pronunciation_candidates: Optional[List[Union[CorrectionCandidate, Dict[str, Any]]]] = None,
     ) -> Tuple[str, str, List[CorrectionCandidate]]:
         """Analyzes raw ASR transcript and returns (raw_transcript, corrected_transcript, corrections).
 
@@ -75,7 +92,9 @@ class StudentCorrector:
         - raw_transcript is returned completely unmodified.
         - corrected_transcript is synthesized separately.
         - Every difference is represented by a CorrectionCandidate.
-        - Timings are extracted from segments; if unavailable, start_sec and end_sec are None or 0.0 without fabrication.
+        - Text-only dictionary replacements emit NORMALIZATION_CANDIDATE (never PRONUNCIATION_CANDIDATE).
+        - PRONUNCIATION_CANDIDATE originates strictly from Pronunciation V0 acoustic evidence.
+        - Timings are extracted from segments or acoustic alignment without fabrication.
         """
         if not raw_transcript or not raw_transcript.strip():
             return "", "", []
@@ -89,7 +108,7 @@ class StudentCorrector:
         corrections: List[CorrectionCandidate] = []
         corr_counter = 1
 
-        # 1. Detect multi-word pronunciation variants first
+        # 1. Detect multi-word text normalization variants first (NORMALIZATION_CANDIDATE)
         consumed_indices = set()
         for phrase, target in sorted(self.pronunciation_dict.items(), key=lambda x: -len(x[0])):
             phrase_tokens = phrase.split()
@@ -113,15 +132,16 @@ class StudentCorrector:
                         end_sec=round(end_t, 2) if end_t is not None else None,
                         original=orig_span,
                         suggested=target,
-                        category="PRONUNCIATION_CANDIDATE",
+                        category="NORMALIZATION_CANDIDATE",
                         status="UNVERIFIED",
+                        source="TEXT_DICTIONARY",
                     )
                     corrections.append(candidate)
                     corr_counter += 1
                     for k in range(phrase_len):
                         consumed_indices.add(i + k)
 
-        # 2. Token-level pass: Repetitions (stutter) and single-word pronunciation variants
+        # 2. Token-level pass: Repetitions (stutter) and single-word normalization variants
         i = 0
         while i < len(word_records):
             if i in consumed_indices:
@@ -146,6 +166,7 @@ class StudentCorrector:
                         suggested="",  # Deletion in corrected transcript
                         category="REPETITION",
                         status="UNVERIFIED",
+                        source="STUTTER_DETECTOR",
                     )
                     corrections.append(candidate)
                     corr_counter += 1
@@ -153,7 +174,7 @@ class StudentCorrector:
                     i += 2
                     continue
 
-            # Check for single-word pronunciation variant
+            # Check for single-word text normalization variant
             if w_clean in self.pronunciation_dict:
                 target = self.pronunciation_dict[w_clean]
                 start_t = current_rec["start"]
@@ -164,8 +185,9 @@ class StudentCorrector:
                     end_sec=round(end_t, 2) if end_t is not None else None,
                     original=current_rec["word_raw"],
                     suggested=target,
-                    category="PRONUNCIATION_CANDIDATE",
+                    category="NORMALIZATION_CANDIDATE",
                     status="UNVERIFIED",
+                    source="TEXT_DICTIONARY",
                 )
                 corrections.append(candidate)
                 corr_counter += 1
@@ -185,6 +207,7 @@ class StudentCorrector:
                     suggested=current_rec["word_raw"],  # Speech-preserving: keep original
                     category="UNCERTAIN",
                     status="UNVERIFIED",
+                    source="ASR_CONFIDENCE",
                 )
                 corrections.append(candidate)
                 corr_counter += 1
@@ -194,7 +217,46 @@ class StudentCorrector:
 
             i += 1
 
-        # 3. Synthesize corrected_transcript using applied corrections
+        # 3. Integrate genuine acoustic PRONUNCIATION_CANDIDATE objects
+        if pronunciation_candidates:
+            for p_cand in pronunciation_candidates:
+                if isinstance(p_cand, dict):
+                    corr_obj = CorrectionCandidate(
+                        correction_id=f"C{corr_counter:03d}",
+                        start_sec=p_cand.get("start_sec"),
+                        end_sec=p_cand.get("end_sec"),
+                        original=p_cand.get("original", ""),
+                        suggested=p_cand.get("suggested", p_cand.get("original", "")),
+                        category="PRONUNCIATION_CANDIDATE",
+                        status="UNVERIFIED",
+                        source=p_cand.get("source", "PRONUNCIATION_V0"),
+                        pronunciation_analysis_id=p_cand.get("pronunciation_analysis_id"),
+                        reference_word_index=p_cand.get("reference_word_index"),
+                        word_score_raw=p_cand.get("word_score_raw"),
+                        score_version=p_cand.get("score_version"),
+                    )
+                elif isinstance(p_cand, CorrectionCandidate):
+                    corr_obj = CorrectionCandidate(
+                        correction_id=f"C{corr_counter:03d}",
+                        start_sec=p_cand.start_sec,
+                        end_sec=p_cand.end_sec,
+                        original=p_cand.original,
+                        suggested=p_cand.suggested,
+                        category="PRONUNCIATION_CANDIDATE",
+                        status="UNVERIFIED",
+                        source=p_cand.source or "PRONUNCIATION_V0",
+                        pronunciation_analysis_id=p_cand.pronunciation_analysis_id,
+                        reference_word_index=p_cand.reference_word_index,
+                        word_score_raw=p_cand.word_score_raw,
+                        score_version=p_cand.score_version,
+                    )
+                else:
+                    continue
+
+                corrections.append(corr_obj)
+                corr_counter += 1
+
+        # 4. Synthesize corrected_transcript using applied corrections
         corrected_transcript = self._synthesize_corrected(clean_raw, corrections)
 
         return clean_raw, corrected_transcript, corrections
