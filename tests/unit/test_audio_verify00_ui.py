@@ -14,6 +14,8 @@ Verifies:
 
 import os
 import sys
+import io
+import wave
 import json
 import time
 import shutil
@@ -842,6 +844,205 @@ class TestAudioVerify00UI(unittest.TestCase):
 
         # Legacy contract
         self.assertEqual(run_res["evidence_store_ref"], run_res["canonical_audio_store_ref"])
+
+    def test_24_canonical_validation_rejects_riff_non_wave(self):
+        """UI-C2-01: Reject audio that starts with RIFF but is not WAVE, ensuring fail-closed behavior."""
+        case_id = "CASE-UI-NON-WAVE-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing RIFF non-WAVE rejection")
+        case_dir = self.store.get_case_dir(case_id)
+
+        # RIFF container but with non-WAVE form type (e.g. AVI )
+        riff_avi = b"RIFF\x24\x00\x00\x00AVI LIST\x10\x00\x00\x00hdrlavih8\x00\x00\x00" + b"\x00" * 40
+
+        # (a) Supplied as canonical_audio_bytes -> ValueError
+        with self.assertRaises(ValueError) as ctx:
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=riff_avi,
+                canonical_audio_bytes=riff_avi,
+                raw_provider_resp={"text": "Should fail", "segments": []}
+            )
+        self.assertIn("WAVE", str(ctx.exception))
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not exist on RIFF non-WAVE rejection")
+
+        # (b) Supplied as audio_bytes with no canonical bytes -> fails closed because it cannot be decoded/canonicalized
+        with self.assertRaises(ValueError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=riff_avi,
+                raw_provider_resp={"text": "Should fail", "segments": []}
+            )
+        self.assertFalse((case_dir / "before" / "run.json").exists())
+
+    def test_25_valid_wav_44k_not_accepted_directly_as_canonical(self):
+        """UI-C2-02: Valid WAV at 44.1 kHz is rejected as canonical_audio_bytes and canonicalized when passed as source."""
+        case_id = "CASE-UI-44K-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing 44.1kHz non-canonical handling")
+        case_dir = self.store.get_case_dir(case_id)
+
+        # Generate valid 44.1kHz mono 16-bit WAV
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(44100)
+            wf.writeframes(b"\x00\x05" * 441)
+        wav_44k = buf.getvalue()
+
+        # (a) If passed as canonical_audio_bytes -> rejected with ValueError
+        with self.assertRaises(ValueError) as ctx:
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=wav_44k,
+                canonical_audio_bytes=wav_44k,
+                raw_provider_resp={"text": "Should fail", "segments": []}
+            )
+        self.assertIn("16000", str(ctx.exception))
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not exist when 44.1kHz is passed as canonical")
+
+        # (b) If passed as audio_bytes without canonical bytes -> canonicalized into 16kHz WAV
+        run_res = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=wav_44k,
+            raw_provider_resp={"text": "Resampled success", "segments": []}
+        )
+        self.assertTrue((case_dir / "before" / "run.json").exists())
+        self.assertNotEqual(run_res["source_audio_sha256"], run_res["canonical_audio_sha256"])
+
+        # Verify saved canonical WAV is genuinely 16kHz mono 16-bit
+        canon_file = case_dir / "before" / "canonical_audio.wav"
+        with wave.open(str(canon_file), "rb") as wf:
+            self.assertEqual(wf.getframerate(), 16000)
+            self.assertEqual(wf.getnchannels(), 1)
+            self.assertEqual(wf.getsampwidth(), 2)
+
+    def test_26_stereo_wav_not_accepted_directly_as_canonical(self):
+        """UI-C2-02: Stereo WAV (2 channels) is rejected as canonical_audio_bytes and downmixed when passed as source."""
+        case_id = "CASE-UI-STEREO-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing stereo non-canonical handling")
+        case_dir = self.store.get_case_dir(case_id)
+
+        # Generate valid 16kHz stereo 16-bit WAV
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(2)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            wf.writeframes(b"\x00\x05\x00\x05" * 160)
+        wav_stereo = buf.getvalue()
+
+        # (a) If passed as canonical_audio_bytes -> rejected with ValueError
+        with self.assertRaises(ValueError) as ctx:
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=wav_stereo,
+                canonical_audio_bytes=wav_stereo,
+                raw_provider_resp={"text": "Should fail", "segments": []}
+            )
+        self.assertIn("mono", str(ctx.exception))
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not exist when stereo is passed as canonical")
+
+        # (b) If passed as audio_bytes without canonical bytes -> canonicalized into mono WAV
+        run_res = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=wav_stereo,
+            raw_provider_resp={"text": "Downmixed success", "segments": []}
+        )
+        self.assertTrue((case_dir / "before" / "run.json").exists())
+        self.assertNotEqual(run_res["source_audio_sha256"], run_res["canonical_audio_sha256"])
+
+        canon_file = case_dir / "before" / "canonical_audio.wav"
+        with wave.open(str(canon_file), "rb") as wf:
+            self.assertEqual(wf.getnchannels(), 1)
+            self.assertEqual(wf.getframerate(), 16000)
+            self.assertEqual(wf.getsampwidth(), 2)
+
+    def test_27_non_16bit_wav_not_accepted_directly_as_canonical(self):
+        """UI-C2-02: Non-16-bit WAV (8-bit) is rejected as canonical_audio_bytes and converted when passed as source."""
+        case_id = "CASE-UI-8BIT-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing 8-bit non-canonical handling")
+        case_dir = self.store.get_case_dir(case_id)
+
+        # Generate valid 16kHz mono 8-bit WAV (sample width = 1)
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(1)
+            wf.setframerate(16000)
+            wf.writeframes(b"\x80" * 160)
+        wav_8bit = buf.getvalue()
+
+        # (a) If passed as canonical_audio_bytes -> rejected with ValueError
+        with self.assertRaises(ValueError) as ctx:
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=wav_8bit,
+                canonical_audio_bytes=wav_8bit,
+                raw_provider_resp={"text": "Should fail", "segments": []}
+            )
+        self.assertIn("16-bit", str(ctx.exception))
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not exist when 8-bit is passed as canonical")
+
+        # (b) If passed as audio_bytes without canonical bytes -> converted to 16-bit PCM WAV
+        run_res = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=wav_8bit,
+            raw_provider_resp={"text": "Bit-depth converted", "segments": []}
+        )
+        self.assertTrue((case_dir / "before" / "run.json").exists())
+        self.assertNotEqual(run_res["source_audio_sha256"], run_res["canonical_audio_sha256"])
+
+        canon_file = case_dir / "before" / "canonical_audio.wav"
+        with wave.open(str(canon_file), "rb") as wf:
+            self.assertEqual(wf.getsampwidth(), 2)
+            self.assertEqual(wf.getnchannels(), 1)
+            self.assertEqual(wf.getframerate(), 16000)
+
+    def test_28_divergent_evidence_store_ref_with_identical_bytes_rejected(self):
+        """UI-C2-03: Divergent evidence_store_ref is rejected even if both files have identical bytes and SHA-256."""
+        case_id = "CASE-UI-DIVERGENT-REF-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing divergent ref rejection")
+        case_dir = self.store.get_case_dir(case_id)
+
+        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        canon_sha = hashlib.sha256(dummy_wav).hexdigest()
+
+        # Create two separate files with IDENTICAL bytes in evidence store
+        file_a = self.store.evidence_store_dir / f"canonical_ref_a_{canon_sha[:8]}.raw"
+        file_b = self.store.evidence_store_dir / f"canonical_ref_b_{canon_sha[:8]}.raw"
+        file_a.write_bytes(dummy_wav)
+        file_b.write_bytes(dummy_wav)
+
+        ref_a = f"demo_app/evidence_store/{file_a.name}"
+        ref_b = f"demo_app/evidence_store/{file_b.name}"
+
+        try:
+            # Pass canonical_audio_store_ref = ref_a and evidence_store_ref = ref_b
+            with self.assertRaises(ValueError) as ctx:
+                self.store.store_phase_run(
+                    case_id=case_id,
+                    phase="BEFORE",
+                    audio_bytes=dummy_wav,
+                    canonical_audio_bytes=dummy_wav,
+                    canonical_audio_store_ref=ref_a,
+                    evidence_store_ref=ref_b,
+                    raw_provider_resp={"text": "Contract test", "segments": []}
+                )
+            self.assertIn("Strict contract violation", str(ctx.exception))
+            self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not exist when evidence_store_ref diverges")
+        finally:
+            if file_a.exists():
+                file_a.unlink()
+            if file_b.exists():
+                file_b.unlink()
 
 
 if __name__ == "__main__":

@@ -15,6 +15,8 @@ Verifies:
 
 import os
 import sys
+import io
+import wave
 import json
 import hashlib
 import tempfile
@@ -57,7 +59,13 @@ class TestAudioVerify00Evidence(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.store = AudioVerifyStore(root_dir=Path(self.temp_dir.name))
-        self.sample_audio = b"RIFF....WAVEfmt ....data" + b"\x00\x01" * 100
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            wf.writeframes(b"\x00\x01" * 100)
+        self.sample_audio = buf.getvalue()
         self.sample_audio_sha256 = hashlib.sha256(self.sample_audio).hexdigest()
 
     def tearDown(self):
@@ -424,7 +432,13 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         self.store.init_case(case_id=case_id, intended_script="Testing provenance")
 
         source_bytes = b"SOURCE_RAW_WEBM_OPUS_CONTAINER_12345"
-        canon_bytes = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00" + b"CANONICAL_PCM_16K_MONO_AUDIO_67890"
+        canon_buf = io.BytesIO()
+        with wave.open(canon_buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(16000)
+            wf.writeframes(b"\x00\x02" * 160)
+        canon_bytes = canon_buf.getvalue()
 
         source_sha = hashlib.sha256(source_bytes).hexdigest()
         canon_sha = hashlib.sha256(canon_bytes).hexdigest()

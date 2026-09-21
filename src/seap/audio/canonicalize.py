@@ -36,6 +36,53 @@ class CanonicalAudioResult:
     error_message: Optional[str] = None
 
 
+def validate_canonical_wav(audio_bytes: bytes) -> None:
+    """Validate that audio_bytes strictly adheres to SEAP Canonical WAV specifications:
+    - Container: RIFF
+    - Format: WAVE
+    - Compression: PCM (uncompressed, comptype == 'NONE')
+    - Channels: 1 (mono)
+    - Sample Width: 2 bytes (16-bit PCM)
+    - Sample Rate: 16000 Hz
+    
+    Raises:
+        ValueError: If audio_bytes is not a valid SEAP canonical WAV.
+    """
+    if not isinstance(audio_bytes, (bytes, bytearray)):
+        raise ValueError(f"Canonical audio must be bytes, got {type(audio_bytes).__name__}")
+    if len(audio_bytes) < 44:
+        raise ValueError(f"Canonical audio bytes too small for WAV header: {len(audio_bytes)} bytes (minimum 44)")
+    if audio_bytes[:4] != b"RIFF" or audio_bytes[8:12] != b"WAVE":
+        raise ValueError("Canonical audio must start with RIFF header and WAVE container format")
+
+    try:
+        with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
+            channels = wf.getnchannels()
+            width = wf.getsampwidth()
+            framerate = wf.getframerate()
+            comptype = wf.getcomptype()
+    except Exception as e:
+        raise ValueError(f"Canonical audio could not be parsed as valid WAV: {e}") from e
+
+    if comptype != "NONE":
+        raise ValueError(f"Canonical audio must be uncompressed PCM (comptype 'NONE'), got '{comptype}'")
+    if channels != 1:
+        raise ValueError(f"Canonical audio must be mono (1 channel), got {channels} channels")
+    if width != 2:
+        raise ValueError(f"Canonical audio must be 16-bit PCM (sample width 2 bytes), got width {width} bytes ({width * 8}-bit)")
+    if framerate != 16000:
+        raise ValueError(f"Canonical audio must have sample rate 16000 Hz, got {framerate} Hz")
+
+
+def is_canonical_seap_wav(audio_bytes: bytes) -> bool:
+    """Check whether audio_bytes conforms strictly to SEAP Canonical WAV specification."""
+    try:
+        validate_canonical_wav(audio_bytes)
+        return True
+    except Exception:
+        return False
+
+
 def get_ffmpeg_executable() -> Optional[str]:
     """Find a usable ffmpeg executable from env var, imageio_ffmpeg, or PATH."""
     env_path = os.environ.get("FFMPEG_PATH")

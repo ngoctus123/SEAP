@@ -35,7 +35,11 @@ from seap.voice.contracts import (
     TimestampCoordinate
 )
 from seap.voice.groq_adapter import parse_words_from_groq, parse_segments_from_groq
-from seap.audio.canonicalize import canonicalize_audio
+from seap.audio.canonicalize import (
+    canonicalize_audio,
+    validate_canonical_wav,
+    is_canonical_seap_wav
+)
 
 # Authoritative repository and evidence root directories
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -387,23 +391,25 @@ class AudioVerifyStore:
             raise ValueError("audio_bytes is required and cannot be empty")
         source_audio_sha256 = hashlib.sha256(audio_bytes).hexdigest()
 
-        # Authentic canonical bytes handling (C-04)
+        # Authentic canonical bytes handling (C-04, C2-01, C2-02)
         if canonical_audio_bytes is not None:
-            if not canonical_audio_bytes.startswith(b"RIFF"):
-                raise ValueError("canonical_audio_bytes must be authentic WAV starting with RIFF header")
+            # Caller supplied explicit canonical bytes -> MUST validate strict SEAP canonical format
+            validate_canonical_wav(canonical_audio_bytes)
             canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
-        elif audio_bytes.startswith(b"RIFF"):
+        elif is_canonical_seap_wav(audio_bytes):
+            # Source audio is ALREADY a valid SEAP canonical WAV (16kHz mono 16-bit PCM)
             canonical_audio_bytes = audio_bytes
             canonical_audio_sha256 = source_audio_sha256
         else:
-            # Source is non-WAV (e.g. WebM/Opus) and canonical bytes not provided -> attempt canonicalization
+            # Source audio is non-canonical (e.g. WebM/Opus, 44.1kHz WAV, stereo WAV, 24-bit WAV)
+            # Perform canonicalization to produce authentic 16kHz mono 16-bit PCM WAV
             canon_res = canonicalize_audio(audio_bytes, filename=filename)
-            if canon_res.success and canon_res.canonical_bytes and canon_res.canonical_bytes.startswith(b"RIFF"):
+            if canon_res.success and canon_res.canonical_bytes and is_canonical_seap_wav(canon_res.canonical_bytes):
                 canonical_audio_bytes = canon_res.canonical_bytes
                 canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
             else:
                 raise ValueError(
-                    f"Non-WAV source audio ('{filename}') requires authentic canonical WAV bytes. "
+                    f"Audio input ('{filename}') is not canonical SEAP WAV and could not be canonicalized. "
                     "Refusing dangerous fallback of relabeling arbitrary source bytes as canonical."
                 )
 
@@ -442,13 +448,13 @@ class AudioVerifyStore:
             if not can_disk_path.exists() or hashlib.sha256(can_disk_path.read_bytes()).hexdigest() != canonical_audio_sha256:
                 raise RuntimeError(f"Failed to persist or verify canonical audio artifact at {can_disk_path}")
 
-        # 3. Contract: evidence_store_ref == canonical_audio_store_ref (C-02)
-        if evidence_store_ref and evidence_store_ref != resolved_canon_ref:
-            ev_disk_path = self.resolve_evidence_ref(evidence_store_ref)
-            if not ev_disk_path.exists():
-                raise FileNotFoundError(f"Supplied evidence_store_ref does not exist: {evidence_store_ref} (checked: {ev_disk_path})")
-            if hashlib.sha256(ev_disk_path.read_bytes()).hexdigest() != canonical_audio_sha256:
-                raise ValueError(f"Supplied evidence_store_ref hash mismatch: expected {canonical_audio_sha256}")
+        # 3. Contract: evidence_store_ref == canonical_audio_store_ref (C-02, C2-03)
+        if evidence_store_ref is not None and evidence_store_ref != resolved_canon_ref:
+            raise ValueError(
+                f"Strict contract violation: evidence_store_ref ('{evidence_store_ref}') must strictly equal "
+                f"canonical_audio_store_ref ('{resolved_canon_ref}'). Divergent references are forbidden, "
+                f"even if pointing to identical content."
+            )
         resolved_evidence_ref = resolved_canon_ref
 
         # Phase audio files written BEFORE run.json (C-01, C-04)
