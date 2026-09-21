@@ -41,6 +41,7 @@ from seap.pronunciation import (
     FixtureAcousticAdapter,
     PronunciationModelUnavailableError,
     InvalidProvenanceError,
+    CanonicalizationProvenance,
 )
 
 _verify_store = AudioVerifyStore()
@@ -795,6 +796,16 @@ class SEAPHandler(BaseHTTPRequestHandler):
         source_store_ref = getattr(res, "source_audio_store_ref", None) or f"demo_app/evidence_store/{source_sha256}.raw"
         canonical_store_ref = getattr(res, "canonical_audio_store_ref", None) or f"demo_app/evidence_store/{canonical_sha256}.raw"
         conversion_applied = bool(source_sha256 != canonical_sha256)
+        canon_run_id = getattr(res, "analysis_id", None) or f"ASR-CANON-{canonical_sha256[:12]}"
+        upstream_provenance = CanonicalizationProvenance(
+            source_sha256=source_sha256,
+            canonical_sha256=canonical_sha256,
+            source_store_ref=source_store_ref,
+            canonical_store_ref=canonical_store_ref,
+            conversion_applied=conversion_applied,
+            canonicalization_run_id=canon_run_id,
+            provenance_state="VERIFIED" if res.success else "UNVERIFIED",
+        )
 
         pron_candidates = []
         pron_analysis_id = None
@@ -818,11 +829,7 @@ class SEAPHandler(BaseHTTPRequestHandler):
                     canonical_audio_bytes=canon_bytes,
                     reference_text=intended_script.strip(),
                     mode=OperatingMode.READ_ALOUD.value,
-                    canonical_audio_sha256=canonical_sha256,
-                    source_audio_sha256=source_sha256,
-                    source_audio_store_ref=source_store_ref,
-                    canonical_audio_store_ref=canonical_store_ref,
-                    conversion_applied=conversion_applied,
+                    provenance=upstream_provenance,
                     persist_evidence=True,
                 )
                 pron_candidates = pron_service.to_correction_candidates(pron_res)

@@ -30,6 +30,7 @@ from seap.pronunciation.contracts import (
     OperatingMode,
     InvalidCanonicalAudioError,
     InvalidProvenanceError,
+    CanonicalizationProvenance,
 )
 from seap.pronunciation.phoneme_inventory import PROFILE_ID
 from seap.pronunciation.canonical_g2p import CanonicalG2P, G2P_VERSION
@@ -75,6 +76,7 @@ class PronunciationService:
         canonical_audio_bytes: bytes,
         reference_text: str,
         mode: str = OperatingMode.READ_ALOUD.value,
+        provenance: Optional[CanonicalizationProvenance] = None,
         canonical_audio_sha256: Optional[str] = None,
         source_audio_sha256: Optional[str] = None,
         source_audio_store_ref: Optional[str] = None,
@@ -85,41 +87,43 @@ class PronunciationService:
     ) -> PronunciationAnalysisResult:
         """Executes full pronunciation analysis on canonical audio and reference text.
         
-        Guarantees:
+        Guarantees (ASTRA P1-01 / P1-02 / P1-03):
         - Fails closed if reference_text is empty in READ_ALOUD mode.
         - Preserves strict SHA-256 hash provenance for canonical audio.
-        - F07: Validates declared audio hash against actual bytes. Rejects forged or mismatched hashes.
-        - Binds source and canonical references through trusted conversion flag.
+        - Recomputes and validates canonical audio hash from analyzed bytes.
+        - Provenance status cannot be self-asserted or upgraded merely with caller booleans/refs.
+        - Only trusted, authentic CanonicalizationProvenance produces provenance_status = 'VERIFIED'.
+        - Missing provenance or loose caller parameters strictly yield provenance_status = 'UNVERIFIED'.
+        - Fails closed on forged hashes or missing conversion evidence.
         - F03: Passes authoritative token resolver to both aligner and scorer.
         - F06: FREE_SPEECH mode enforces strictly conservative UNCERTAIN policy.
         - F08: Persists append-only evidence to injected evidence repository.
-        - All candidate findings remain strictly verification_status = "UNVERIFIED".
+        - All candidate findings remain strictly verification_status = 'UNVERIFIED'.
         """
         # 1. Mode and text validation
         if mode == OperatingMode.READ_ALOUD.value and (not reference_text or not reference_text.strip()):
             raise ValueError("Reference text is required and cannot be empty in READ_ALOUD mode")
 
-        # 2. Canonical audio SHA-256 calculation & validation
+        # 2. Canonical audio SHA-256 calculation & provenance verification
         actual_canonical_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
 
-        if canonical_audio_sha256 is not None:
-            if canonical_audio_sha256.strip().lower() != actual_canonical_sha256.lower():
+        if provenance is not None:
+            # Case A: Trusted upstream CanonicalizationProvenance object supplied
+            if not isinstance(provenance, CanonicalizationProvenance) and not hasattr(provenance, "canonical_sha256"):
+                raise InvalidProvenanceError("Invalid provenance contract provided", code="PROVENANCE_CONTRACT_INVALID")
+
+            # Validate canonical hash against analyzed bytes
+            if provenance.canonical_sha256.strip().lower() != actual_canonical_sha256.lower():
                 raise InvalidProvenanceError(
-                    f"Canonical audio SHA-256 mismatch: declared '{canonical_audio_sha256}' != actual '{actual_canonical_sha256}'",
+                    f"Canonical audio SHA-256 mismatch: declared '{provenance.canonical_sha256}' != actual '{actual_canonical_sha256}'",
                     code="CANONICAL_HASH_MISMATCH"
                 )
 
-        is_conversion = conversion_applied or (
-            source_audio_store_ref is not None
-            and canonical_audio_store_ref is not None
-            and source_audio_store_ref != canonical_audio_store_ref
-        )
-
-        if source_audio_sha256 is not None:
-            s_sha = source_audio_sha256.strip().lower()
+            # Validate source SHA-256
+            s_sha = provenance.source_sha256.strip().lower()
             if len(s_sha) != 64 or not all(c in "0123456789abcdef" for c in s_sha):
                 raise InvalidProvenanceError(
-                    f"Malformed source audio SHA-256: '{source_audio_sha256}' (must be 64-char hex string)",
+                    f"Malformed source audio SHA-256: '{provenance.source_sha256}' (must be 64-char hex string)",
                     code="SOURCE_HASH_MALFORMED"
                 )
             if s_sha == "0" * 64:
@@ -127,15 +131,85 @@ class PronunciationService:
                     "Forged or uninitialized source audio SHA-256 (all zeroes) is prohibited.",
                     code="SOURCE_HASH_FORGED"
                 )
-            if not is_conversion and s_sha != actual_canonical_sha256:
-                raise InvalidProvenanceError(
-                    f"Identity provenance violation: source_audio_sha256 '{s_sha}' does not match "
-                    f"canonical bytes '{actual_canonical_sha256}' and no conversion was declared.",
-                    code="PROVENANCE_IDENTITY_MISMATCH"
-                )
+
+            # Validate store references
+            if not provenance.source_store_ref or not isinstance(provenance.source_store_ref, str) or not provenance.source_store_ref.strip():
+                raise InvalidProvenanceError("Source audio store reference must be non-empty", code="SOURCE_REF_INVALID")
+            if not provenance.canonical_store_ref or not isinstance(provenance.canonical_store_ref, str) or not provenance.canonical_store_ref.strip():
+                raise InvalidProvenanceError("Canonical audio store reference must be non-empty", code="SOURCE_REF_INVALID")
+
+            # Check identity vs conversion
+            if not provenance.conversion_applied and provenance.source_store_ref == provenance.canonical_store_ref:
+                if s_sha != actual_canonical_sha256:
+                    raise InvalidProvenanceError(
+                        f"Identity provenance violation: source_audio_sha256 '{s_sha}' does not match "
+                        f"canonical bytes '{actual_canonical_sha256}' and no conversion was declared.",
+                        code="PROVENANCE_IDENTITY_MISMATCH"
+                    )
+            else:
+                # Conversion declared: must have trusted canonicalization_run_id evidence
+                if not provenance.canonicalization_run_id or not str(provenance.canonicalization_run_id).strip():
+                    raise InvalidProvenanceError(
+                        "Non-identity audio conversion lacks trusted canonicalization run ID evidence.",
+                        code="UNTRUSTED_CONVERSION_EVIDENCE"
+                    )
+
             final_src_sha = s_sha
+            final_src_ref = provenance.source_store_ref
+            final_canon_ref = provenance.canonical_store_ref
+            final_conversion = provenance.conversion_applied
+            canon_run_id = provenance.canonicalization_run_id
+            provenance_status = "VERIFIED" if provenance.provenance_state == "VERIFIED" else "UNVERIFIED"
+
         else:
-            final_src_sha = actual_canonical_sha256
+            # Case B: Loose caller-supplied parameters (or no provenance)
+            # Loose caller parameters CANNOT upgrade provenance to VERIFIED!
+            provenance_status = "UNVERIFIED"
+            canon_run_id = None
+
+            if canonical_audio_sha256 is not None:
+                if canonical_audio_sha256.strip().lower() != actual_canonical_sha256.lower():
+                    raise InvalidProvenanceError(
+                        f"Canonical audio SHA-256 mismatch: declared '{canonical_audio_sha256}' != actual '{actual_canonical_sha256}'",
+                        code="CANONICAL_HASH_MISMATCH"
+                    )
+
+            if source_audio_sha256 is not None:
+                s_sha = source_audio_sha256.strip().lower()
+                if len(s_sha) != 64 or not all(c in "0123456789abcdef" for c in s_sha):
+                    raise InvalidProvenanceError(
+                        f"Malformed source audio SHA-256: '{source_audio_sha256}' (must be 64-char hex string)",
+                        code="SOURCE_HASH_MALFORMED"
+                    )
+                if s_sha == "0" * 64:
+                    raise InvalidProvenanceError(
+                        "Forged or uninitialized source audio SHA-256 (all zeroes) is prohibited.",
+                        code="SOURCE_HASH_FORGED"
+                    )
+
+                is_conv = conversion_applied or (
+                    source_audio_store_ref is not None
+                    and canonical_audio_store_ref is not None
+                    and source_audio_store_ref != canonical_audio_store_ref
+                )
+
+                if not is_conv and s_sha != actual_canonical_sha256:
+                    raise InvalidProvenanceError(
+                        f"Identity provenance violation: source_audio_sha256 '{s_sha}' does not match "
+                        f"canonical bytes '{actual_canonical_sha256}' and no conversion was declared.",
+                        code="PROVENANCE_IDENTITY_MISMATCH"
+                    )
+
+                final_src_sha = s_sha
+                final_src_ref = source_audio_store_ref
+                final_canon_ref = canonical_audio_store_ref
+                final_conversion = is_conv
+            else:
+                # Missing source provenance => explicitly UNVERIFIED
+                final_src_sha = None
+                final_src_ref = source_audio_store_ref
+                final_canon_ref = canonical_audio_store_ref
+                final_conversion = False
 
         # 3. Canonical G2P (emits segmental phones + separate tone)
         canonical_words = self.g2p.convert_text(reference_text)
@@ -179,10 +253,10 @@ class PronunciationService:
             created_at_utc=created_utc,
             audio={
                 "source_audio_sha256": final_src_sha,
-                "source_audio_store_ref": source_audio_store_ref,
+                "source_audio_store_ref": final_src_ref,
                 "canonical_audio_sha256": actual_canonical_sha256,
-                "canonical_audio_store_ref": canonical_audio_store_ref,
-                "conversion_applied": is_conversion,
+                "canonical_audio_store_ref": final_canon_ref,
+                "conversion_applied": final_conversion,
             },
             reference={
                 "mode": mode,
@@ -210,15 +284,16 @@ class PronunciationService:
                 "no_flag_count": no_flag_count,
                 "candidate_ratio": round(candidates_count / float(total_words), 4) if total_words > 0 else 0.0,
             },
-            source_audio_store_ref=source_audio_store_ref,
-            canonical_audio_store_ref=canonical_audio_store_ref,
+            source_audio_store_ref=final_src_ref,
+            canonical_audio_store_ref=final_canon_ref,
             source_audio_sha256=final_src_sha,
             canonical_audio_sha256=actual_canonical_sha256,
             audio_sha256=actual_canonical_sha256,
-            provenance_status="VERIFIED",
+            canonicalization_run_id=canon_run_id,
+            provenance_status=provenance_status,
             execution_mode=execution_mode,
             is_simulated=is_simulated,
-            conversion_applied=is_conversion,
+            conversion_applied=final_conversion,
         )
 
         # 10. Persist evidence append-only if requested

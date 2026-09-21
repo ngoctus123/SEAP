@@ -1,9 +1,9 @@
-"""SEAP Test Evidence Recorder - SEAP-PRONUNCIATION-V0B Gate (Remediation RUN-002).
+"""SEAP Test Evidence Recorder - SEAP-PRONUNCIATION-V0B Gate (Remediation RUN-003).
 
 Executes:
-1. Targeted Pronunciation V0B: tests/unit/test_pronunciation_v0b.py (22 tests)
+1. Targeted Pronunciation V0B: tests/unit/test_pronunciation_v0b.py (26 tests)
 2. Backward-compatible Pronunciation V0: tests/unit/test_pronunciation_v0.py (18 tests)
-3. Targeted Student UI tests: tests/unit/test_student_ui.py (15 tests)
+3. Targeted Student UI tests: tests/unit/test_student_ui.py (16 tests)
 4. Targeted VERIFY00-UI-C2 unit tests: tests/unit/test_audio_verify00_ui.py (28 tests)
 5. Targeted VERIFY00 evidence tests: tests/unit/test_audio_verify00_evidence.py (31 tests)
 6. CVD regression tests: tests/unit/test_cvd_provider_hardening.py tests/unit/test_cvd_contracts.py tests/unit/test_cvd_policy.py (63 tests)
@@ -12,6 +12,7 @@ Executes:
 Outputs:
 - tests/evidence/pronunciation_v0b_test_execution_record.json
 - tests/evidence/pronunciation_v0b_test_execution_record.txt
+- tests/evidence/pronunciation_v0b/RUN-003/
 Mirrored to G:\\SEAP-review.
 """
 
@@ -267,6 +268,10 @@ def main():
         json.dump(record_json, f, indent=2, ensure_ascii=False)
     print(f"\n[OK] Wrote JSON record to: {json_path}")
 
+    run003_dir = evidence_dir / "pronunciation_v0b" / "RUN-003"
+    run003_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(json_path, run003_dir / "pronunciation_v0b_test_execution_record.json")
+
     # Format Text Report
     txt_lines = [
         "=" * 80,
@@ -307,6 +312,7 @@ def main():
     with open(txt_path, "w", encoding="utf-8") as f:
         f.write("\n".join(txt_lines) + "\n")
     print(f"[OK] Wrote TXT record to: {txt_path}")
+    shutil.copy2(txt_path, run003_dir / "pronunciation_v0b_test_execution_record.txt")
 
     # Mirror to G:\SEAP-review
     review_dir = Path(r"G:\SEAP-review")

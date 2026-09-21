@@ -43,6 +43,7 @@ from seap.pronunciation.contracts import (
     G2PTokenNotRepresentableError,
     InvalidCanonicalAudioError,
     InvalidProvenanceError,
+    CanonicalizationProvenance,
     PronunciationModelUnavailableError,
 )
 from seap.pronunciation.phoneme_inventory import (
@@ -417,8 +418,8 @@ class TestPronunciationV0B(unittest.TestCase):
         evidence_file = self.test_evidence_dir / "FIXTURE-V0B-RUN-001" / "pronunciation_analysis.json"
         self.assertTrue(evidence_file.exists(), "Analysis evidence file must be persisted append-only")
 
-    # 16. Valid non-identity source -> canonical conversion (P1 Provenance, Section 18)
-    def test_16_valid_non_identity_source_canonical_conversion(self):
+    # 16. Trusted non-identity source -> canonical conversion (P1 Provenance, Section 18)
+    def test_16_trusted_non_identity_source_canonical_conversion(self):
         adapter = FixtureAcousticAdapter()
         service = PronunciationService(
             acoustic_adapter=adapter,
@@ -429,22 +430,29 @@ class TestPronunciationV0B(unittest.TestCase):
         fake_original_mp3_bytes = b"ID3\x03\x00\x00\x00\x00\x00\x00dummy_mp3_content_for_provenance"
         source_sha = hashlib.sha256(fake_original_mp3_bytes).hexdigest()
 
-        # Non-identity conversion declared and bound
+        # Trusted upstream CanonicalizationProvenance object
+        prov = CanonicalizationProvenance(
+            source_sha256=source_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://audio/raw_uploads/student_record.mp3",
+            canonical_store_ref="store://audio/canonical/student_record_16k.wav",
+            conversion_applied=True,
+            canonicalization_run_id="CANON-RUN-VALID-001",
+            provenance_state="VERIFIED",
+        )
+
         res = service.analyze(
             canonical_audio_bytes=wav_bytes,
             reference_text="xin chào bạn",
             mode=OperatingMode.READ_ALOUD.value,
-            canonical_audio_sha256=actual_canon_sha,
-            source_audio_sha256=source_sha,
-            source_audio_store_ref="store://audio/raw_uploads/student_record.mp3",
-            canonical_audio_store_ref="store://audio/canonical/student_record_16k.wav",
-            conversion_applied=True,
+            provenance=prov,
             persist_evidence=False,
         )
 
         self.assertEqual(res.audio["source_audio_sha256"], source_sha)
         self.assertEqual(res.audio["canonical_audio_sha256"], actual_canon_sha)
         self.assertTrue(res.conversion_applied)
+        self.assertEqual(res.canonicalization_run_id, "CANON-RUN-VALID-001")
         self.assertEqual(res.provenance_status, "VERIFIED")
 
     # 17. Forged source hash (all zeroes) is strictly rejected (P1 Provenance, Section 18)
@@ -455,8 +463,10 @@ class TestPronunciationV0B(unittest.TestCase):
             evidence_base_dir=self.test_evidence_dir,
         )
         wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
         forged_sha = "0" * 64
 
+        # Via loose parameters
         with self.assertRaises(InvalidProvenanceError) as ctx:
             service.analyze(
                 canonical_audio_bytes=wav_bytes,
@@ -468,6 +478,24 @@ class TestPronunciationV0B(unittest.TestCase):
                 persist_evidence=False,
             )
         self.assertEqual(ctx.exception.code, "SOURCE_HASH_FORGED")
+
+        # Via provenance contract
+        prov_zero = CanonicalizationProvenance(
+            source_sha256=forged_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://source.wav",
+            canonical_store_ref="store://source.wav",
+            conversion_applied=False,
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx2:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov_zero,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx2.exception.code, "SOURCE_HASH_FORGED")
 
     # 18. Wrong canonical hash rejected (P1 Provenance, Section 18)
     def test_18_wrong_canonical_hash_rejected(self):
@@ -499,7 +527,6 @@ class TestPronunciationV0B(unittest.TestCase):
         wav_bytes = make_clean_wav_bytes(1.0)
         mismatched_sha = "1234567890abcdef" * 4
 
-        # source_audio_store_ref == canonical_audio_store_ref (identity claim) but hash differs
         with self.assertRaises(InvalidProvenanceError) as ctx:
             service.analyze(
                 canonical_audio_bytes=wav_bytes,
@@ -513,8 +540,111 @@ class TestPronunciationV0B(unittest.TestCase):
             )
         self.assertEqual(ctx.exception.code, "PROVENANCE_IDENTITY_MISMATCH")
 
-    # 20. Simulation mode flagged explicitly on Fixture adapter (P1 Simulation Safety)
-    def test_20_simulated_mode_flagged_on_fixture_adapter(self):
+    # 20. Forged non-zero source SHA-256 + conversion_applied=True cannot yield VERIFIED (Astra P1-01)
+    def test_20_forged_nonzero_source_hash_conversion_rejected_or_unverified(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+        forged_nonzero_sha = "a1b2c3d4e5f60718" * 4
+
+        # A: Caller supplies loose parameters with conversion_applied=True => MUST be UNVERIFIED
+        res_loose = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="xin chào bạn",
+            mode=OperatingMode.READ_ALOUD.value,
+            canonical_audio_sha256=actual_canon_sha,
+            source_audio_sha256=forged_nonzero_sha,
+            source_audio_store_ref="store://arbitrary/fake.mp3",
+            canonical_audio_store_ref="store://canonical/audio.wav",
+            conversion_applied=True,
+            persist_evidence=False,
+        )
+        self.assertEqual(res_loose.provenance_status, "UNVERIFIED")
+        self.assertNotEqual(res_loose.provenance_status, "VERIFIED")
+
+        # B: Caller creates CanonicalizationProvenance without canonicalization_run_id => rejected
+        prov_no_run = CanonicalizationProvenance(
+            source_sha256=forged_nonzero_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://arbitrary/fake.mp3",
+            canonical_store_ref="store://canonical/audio.wav",
+            conversion_applied=True,
+            canonicalization_run_id="",
+            provenance_state="VERIFIED",
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào bạn",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov_no_run,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "UNTRUSTED_CONVERSION_EVIDENCE")
+
+    # 21. Forged source ref rejected (Astra P1-01)
+    def test_21_forged_source_ref_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+
+        prov_bad_ref = CanonicalizationProvenance(
+            source_sha256=actual_canon_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="   ",  # empty/whitespace ref
+            canonical_store_ref="store://canonical.wav",
+            conversion_applied=False,
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov_bad_ref,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "SOURCE_REF_INVALID")
+
+    # 22. Refs differ but no trusted canonicalization evidence => UNVERIFIED (Astra P1-01)
+    def test_22_refs_differ_without_trusted_canonicalization_run_id_is_unverified(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+
+        # Caller provides differing refs via loose parameters without trusted provenance
+        res = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="xin chào",
+            mode=OperatingMode.READ_ALOUD.value,
+            canonical_audio_sha256=canon_sha,
+            source_audio_sha256=canon_sha,
+            source_audio_store_ref="store://ref_a.wav",
+            canonical_audio_store_ref="store://ref_b.wav",
+            persist_evidence=False,
+        )
+        self.assertEqual(res.provenance_status, "UNVERIFIED")
+
+    # 23. Missing source provenance => explicitly UNVERIFIED (Astra P1-01)
+    def test_23_missing_source_provenance_is_unverified(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+
+        # Analysis without any provenance parameters
+        res = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="xin chào",
+            mode=OperatingMode.READ_ALOUD.value,
+            persist_evidence=False,
+        )
+        self.assertEqual(res.provenance_status, "UNVERIFIED")
+        self.assertIsNone(res.source_audio_sha256)
+
+    # 24. Simulation mode flagged explicitly on Fixture adapter (P1 Simulation Safety)
+    def test_24_simulated_mode_flagged_on_fixture_adapter(self):
         adapter = FixtureAcousticAdapter()
         service = PronunciationService(acoustic_adapter=adapter)
         wav_bytes = make_clean_wav_bytes(1.0)
@@ -532,15 +662,15 @@ class TestPronunciationV0B(unittest.TestCase):
         self.assertEqual(res_dict["execution_mode"], "FIXTURE_SIMULATION")
         self.assertTrue(res_dict["is_simulated"])
 
-    # 21. Real acoustic mode flagged on pretrained adapter (P1 Simulation Safety)
-    def test_21_real_mode_flagged_on_pretrained_adapter(self):
+    # 25. Real acoustic mode flagged on pretrained adapter (P1 Simulation Safety)
+    def test_25_real_mode_flagged_on_pretrained_adapter(self):
         adapter = LocalPretrainedWav2Vec2Adapter()
         service = PronunciationService(acoustic_adapter=adapter)
         self.assertEqual(adapter.execution_mode, "REAL_ACOUSTIC")
         self.assertFalse(adapter.is_simulated)
 
-    # 22. Strict offline failure when local model snapshot is absent (P1 Model Dependencies)
-    def test_22_offline_strict_failure_when_snapshot_missing(self):
+    # 26. Strict offline failure when local model snapshot is absent (P1 Model Dependencies)
+    def test_26_offline_strict_failure_when_snapshot_missing(self):
         missing_adapter = LocalPretrainedWav2Vec2Adapter(
             model_id="nonexistent-offline-model-xyz",
             revision="offline-rev-000",

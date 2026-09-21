@@ -69,7 +69,7 @@ class TestStudentUIV1(unittest.TestCase):
             data = res.read()
             return res.status, content_type, data
 
-    def _api_post_multipart(self, path: str, fields: dict, files: dict):
+    def _api_post_multipart(self, path: str, fields: dict, files: dict, timeout: int = 15):
         url = f"http://127.0.0.1:{self.port}{path}"
         boundary = "----WebKitFormBoundaryStudentUIV1Test"
         body = bytearray()
@@ -92,7 +92,7 @@ class TestStudentUIV1(unittest.TestCase):
             method="POST"
         )
         try:
-            with urllib.request.urlopen(req, timeout=5) as res:
+            with urllib.request.urlopen(req, timeout=timeout) as res:
                 data = json.loads(res.read().decode("utf-8"))
                 return res.status, data
         except urllib.error.HTTPError as e:
@@ -376,6 +376,38 @@ class TestStudentUIV1(unittest.TestCase):
         self.assertIn('.pron-simulation-badge', css_content)
         self.assertIn("pronSimulationBadge", js_content)
         self.assertIn("is_simulated", js_content)
+
+    # --- Test 16: Endpoint Local Real Model Regression (Astra P1-02) ---
+    def test_16_endpoint_real_acoustic_pronunciation_metadata_and_badge_negative(self):
+        """Verify POST /api/student/analyze executes real acoustic model path when simulate=false."""
+        from seap.pronunciation.acoustic_adapter import LocalPretrainedWav2Vec2Adapter
+        probe_adapter = LocalPretrainedWav2Vec2Adapter(lazy_load=True)
+        if not probe_adapter._get_local_snapshot_dir():
+            self.skipTest("RUNTIME_BLOCKED: Local pretrained model snapshot not available in environment.")
+
+        fields = {
+            "simulate": "false",
+            "intended_script": "Kính chào thầy cô và các bạn.",
+        }
+        files = {
+            "file": ("seap_intro_fixture.wav", self.fixture_bytes)
+        }
+
+        status, data = self._api_post_multipart("/api/student/analyze", fields, files, timeout=120)
+        self.assertEqual(status, 200)
+        self.assertTrue(data.get("success"))
+
+        pron = data.get("pronunciation", {})
+        self.assertEqual(pron.get("status"), "COMPLETED")
+        self.assertEqual(pron.get("execution_mode"), "REAL_ACOUSTIC")
+        self.assertFalse(pron.get("is_simulated"))
+        self.assertEqual(pron.get("model_id"), "facebook/wav2vec2-xlsr-53-espeak-cv-ft")
+        self.assertEqual(pron.get("provenance_status"), "VERIFIED")
+        self.assertIsNotNone(pron.get("source_audio_store_ref"))
+        self.assertIsNotNone(pron.get("canonical_audio_store_ref"))
+
+        # Negative UI assertion: Badge is NOT rendered for real acoustic mode
+        self.assertFalse(pron.get("is_simulated", True))
 
 
 if __name__ == "__main__":

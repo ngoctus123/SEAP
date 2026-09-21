@@ -264,6 +264,29 @@ class AcousticEmissionResult:
         }
 
 
+@dataclass(frozen=True)
+class CanonicalizationProvenance:
+    """Trusted immutable audio canonicalization provenance established by upstream ASR / audio layer."""
+    source_sha256: str
+    canonical_sha256: str
+    source_store_ref: str
+    canonical_store_ref: str
+    conversion_applied: bool
+    canonicalization_run_id: Optional[str] = None
+    provenance_state: str = "VERIFIED"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "source_sha256": self.source_sha256,
+            "canonical_sha256": self.canonical_sha256,
+            "source_store_ref": self.source_store_ref,
+            "canonical_store_ref": self.canonical_store_ref,
+            "conversion_applied": self.conversion_applied,
+            "canonicalization_run_id": self.canonicalization_run_id,
+            "provenance_state": self.provenance_state,
+        }
+
+
 @dataclass
 class PronunciationAnalysisResult:
     """Full top-level append-only evidence contract for SEAP-PRONUNCIATION-V0B."""
@@ -281,6 +304,7 @@ class PronunciationAnalysisResult:
     source_audio_sha256: Optional[str] = None
     canonical_audio_sha256: Optional[str] = None
     audio_sha256: Optional[str] = None
+    canonicalization_run_id: Optional[str] = None
     provenance_status: str = "VERIFIED"
     execution_mode: str = "REAL_ACOUSTIC"
     is_simulated: bool = False
@@ -312,4 +336,6 @@ class PronunciationAnalysisResult:
             d["canonical_audio_sha256"] = self.canonical_audio_sha256
         if self.audio_sha256 is not None:
             d["audio_sha256"] = self.audio_sha256
+        if self.canonicalization_run_id is not None:
+            d["canonicalization_run_id"] = self.canonicalization_run_id
         return d
