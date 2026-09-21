@@ -64,11 +64,41 @@ def get_git_info(cwd: str) -> dict:
         status_out = f"error: {e}"
         is_dirty = True
 
+    try:
+        source_out = subprocess.run(
+            ["git", "status", "--porcelain", "--", "src/", "demo_app/", "tests/unit/", "pyproject.toml", "tools/"],
+            capture_output=True,
+            text=True,
+            cwd=cwd,
+            check=True
+        ).stdout.strip()
+        source_dirty = bool(source_out)
+    except Exception:
+        source_out = "error"
+        source_dirty = True
+
+    try:
+        evidence_out = subprocess.run(
+            ["git", "status", "--porcelain", "--", "tests/evidence/"],
+            capture_output=True,
+            text=True,
+            cwd=cwd,
+            check=True
+        ).stdout.strip()
+        evidence_dirty = bool(evidence_out)
+    except Exception:
+        evidence_out = "error"
+        evidence_dirty = True
+
     return {
         "git_head": head,
         "branch": branch,
         "git_dirty": is_dirty,
+        "source_code_dirty": source_dirty,
+        "evidence_output_dirty": evidence_dirty,
         "status_short": status_out,
+        "source_code_status": source_out,
+        "evidence_output_status": evidence_out,
     }
 
 
@@ -229,7 +259,10 @@ def main():
         "tested_git_head": git_info["git_head"],
         "tested_git_branch": git_info["branch"],
         "tested_git_dirty": git_info["git_dirty"],
+        "source_code_dirty": git_info["source_code_dirty"],
+        "evidence_output_dirty": git_info["evidence_output_dirty"],
         "git_status_at_test": git_info["status_short"],
+        "source_code_status": git_info["source_code_status"],
         "model": {
             "model_id": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
             "model_revision": "2c733782da5604684829819a5eb744c193fe9398",
@@ -268,19 +301,19 @@ def main():
         json.dump(record_json, f, indent=2, ensure_ascii=False)
     print(f"\n[OK] Wrote JSON record to: {json_path}")
 
-    run003_dir = evidence_dir / "pronunciation_v0b" / "RUN-003"
-    run003_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(json_path, run003_dir / "pronunciation_v0b_test_execution_record.json")
+    run003b_dir = evidence_dir / "pronunciation_v0b" / "RUN-003B"
+    run003b_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(json_path, run003b_dir / "pronunciation_v0b_test_execution_record.json")
 
     # Format Text Report
     txt_lines = [
         "=" * 80,
-        "SEAP-PRONUNCIATION-V0B TEST EXECUTION RECORD",
+        "SEAP-PRONUNCIATION-V0B TEST EXECUTION RECORD (RUN-003B)",
         "=" * 80,
         f"Timestamp (UTC): {overall_start.isoformat()}",
         f"Completed (UTC): {overall_end.isoformat()}",
         f"Total Duration:  {total_duration:.2f}s",
-        f"Tested Git HEAD: {git_info['git_head']} (dirty={git_info['git_dirty']})",
+        f"Tested Git HEAD: {git_info['git_head']} (dirty={git_info['git_dirty']}, source_dirty={git_info['source_code_dirty']}, evidence_dirty={git_info['evidence_output_dirty']})",
         f"Tested Branch:   {git_info['branch']}",
         f"Model:           facebook/wav2vec2-xlsr-53-espeak-cv-ft (rev: 2c733782da5604684829819a5eb744c193fe9398)",
         f"Device:          CPU ({platform.processor()})",
@@ -302,7 +335,9 @@ def main():
         "-" * 80,
         "GIT STATUS SNAPSHOT AT TEST START:",
         "-" * 80,
-        git_info["status_short"] if git_info["status_short"] else "CLEAN (no uncommitted changes)",
+        f"Source code dirty:   {git_info['source_code_dirty']}",
+        f"Evidence output dirty: {git_info['evidence_output_dirty']}",
+        f"Overall worktree status:\n{git_info['status_short'] if git_info['status_short'] else 'CLEAN'}",
         "",
         "=" * 80,
         f"OVERALL VERDICT: {'ACCEPTANCE READY' if overall_exit == 0 else 'TEST FAILURES DETECTED'}",
@@ -312,17 +347,17 @@ def main():
     with open(txt_path, "w", encoding="utf-8") as f:
         f.write("\n".join(txt_lines) + "\n")
     print(f"[OK] Wrote TXT record to: {txt_path}")
-    shutil.copy2(txt_path, run003_dir / "pronunciation_v0b_test_execution_record.txt")
+    shutil.copy2(txt_path, run003b_dir / "pronunciation_v0b_test_execution_record.txt")
 
-    # Mirror to G:\SEAP-review
-    review_dir = Path(r"G:\SEAP-review")
-    if review_dir.exists():
-        try:
-            shutil.copy2(json_path, review_dir / "pronunciation_v0b_test_execution_record.json")
-            shutil.copy2(txt_path, review_dir / "pronunciation_v0b_test_execution_record.txt")
-            print(f"[OK] Mirrored evidence to: {review_dir}")
-        except Exception as e:
-            print(f"[WARN] Failed to mirror evidence to {review_dir}: {e}")
+    # Mirror to G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B
+    review_dir = Path(r"G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B")
+    review_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.copy2(json_path, review_dir / "pronunciation_v0b_test_execution_record.json")
+        shutil.copy2(txt_path, review_dir / "pronunciation_v0b_test_execution_record.txt")
+        print(f"[OK] Mirrored evidence to: {review_dir}")
+    except Exception as e:
+        print(f"[WARN] Failed to mirror evidence to {review_dir}: {e}")
 
     print(f"\n{'='*70}\n[SEAP-PRONUNCIATION-V0B TEST RECORDER FINISHED - EXIT {overall_exit}]\n{'='*70}")
     sys.exit(overall_exit)

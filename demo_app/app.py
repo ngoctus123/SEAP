@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import time
+import datetime
 import re
 import hashlib
 import platform
@@ -139,6 +140,7 @@ class ASROrchestrationResult:
     evidence_store_ref: Optional[str] = None
     source_audio_store_ref: Optional[str] = None
     canonical_audio_store_ref: Optional[str] = None
+    canonicalization_run_id: Optional[str] = None
 
 
 def orchestrate_asr_pipeline(
@@ -234,6 +236,22 @@ def orchestrate_asr_pipeline(
     client_metadata["canonical_audio_store_ref"] = canon_store_ref
     client_metadata["evidence_store_ref"] = canon_store_ref
 
+    # Write authoritative canonicalization run record (RUN-003B P1)
+    canon_run_id = f"ASR-CANON-{incoming_raw_hash[:8]}-{canon_raw_hash[:8]}"
+    canon_record_path = os.path.join(evidence_dir, f"{canon_run_id}.json")
+    canon_record_data = {
+        "run_id": canon_run_id,
+        "source_sha256": incoming_raw_hash,
+        "canonical_sha256": canon_raw_hash,
+        "source_store_ref": source_store_ref,
+        "canonical_store_ref": canon_store_ref,
+        "conversion_applied": (incoming_raw_hash != canon_raw_hash),
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "processor_revision": "1.0.0",
+    }
+    with open(canon_record_path, "w", encoding="utf-8") as rf:
+        json.dump(canon_record_data, rf, indent=2, ensure_ascii=False)
+
     # STEP 2: Audio QA Gatekeeper (Runs BEFORE any ASR model/adapter or provider key checks)
     qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
     if qa_report.quality_status == "REJECT":
@@ -269,6 +287,24 @@ def orchestrate_asr_pipeline(
         ad_calls = 0
         provider_round_trip_ms = None  # Invariant: No fake provider latency for simulation
         simulation_delay_ms = sim_delay_ms
+        source_store_ref = "fixture://seap_intro_fixture.wav"
+        canon_store_ref = "fixture://seap_intro_fixture.wav"
+        canonical_bytes = audio_bytes
+        canon_raw_hash = incoming_raw_hash
+        canon_run_id = f"ASR-CANON-FIXTURE-{canon_raw_hash[:12]}"
+        canon_record_path = os.path.join(evidence_dir, f"{canon_run_id}.json")
+        canon_record_data = {
+            "run_id": canon_run_id,
+            "source_sha256": incoming_raw_hash,
+            "canonical_sha256": canon_raw_hash,
+            "source_store_ref": source_store_ref,
+            "canonical_store_ref": canon_store_ref,
+            "conversion_applied": False,
+            "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "processor_revision": "1.0.0",
+        }
+        with open(canon_record_path, "w", encoding="utf-8") as rf:
+            json.dump(canon_record_data, rf, indent=2, ensure_ascii=False)
     elif simulate:
         print("[*] Executing Simulation Fixture ASR Pipeline")
         res_json, sim_delay_ms = generate_demo_mock(filename)
@@ -457,7 +493,7 @@ def orchestrate_asr_pipeline(
         success=True,
         status_code=200,
         payload=response_payload,
-        canonical_audio_bytes=canon_res.canonical_bytes,
+        canonical_audio_bytes=canonical_bytes,
         canonical_res=canon_res,
         qa_report=qa_report,
         raw_provider_resp=res_json,
@@ -469,7 +505,8 @@ def orchestrate_asr_pipeline(
         filename=filename,
         evidence_store_ref=canon_store_ref,
         source_audio_store_ref=source_store_ref,
-        canonical_audio_store_ref=canon_store_ref
+        canonical_audio_store_ref=canon_store_ref,
+        canonicalization_run_id=canon_run_id
     )
 
 
@@ -796,7 +833,7 @@ class SEAPHandler(BaseHTTPRequestHandler):
         source_store_ref = getattr(res, "source_audio_store_ref", None) or f"demo_app/evidence_store/{source_sha256}.raw"
         canonical_store_ref = getattr(res, "canonical_audio_store_ref", None) or f"demo_app/evidence_store/{canonical_sha256}.raw"
         conversion_applied = bool(source_sha256 != canonical_sha256)
-        canon_run_id = getattr(res, "analysis_id", None) or f"ASR-CANON-{canonical_sha256[:12]}"
+        canon_run_id = getattr(res, "canonicalization_run_id", None) or f"ASR-CANON-{canonical_sha256[:12]}"
         upstream_provenance = CanonicalizationProvenance(
             source_sha256=source_sha256,
             canonical_sha256=canonical_sha256,
@@ -804,7 +841,7 @@ class SEAPHandler(BaseHTTPRequestHandler):
             canonical_store_ref=canonical_store_ref,
             conversion_applied=conversion_applied,
             canonicalization_run_id=canon_run_id,
-            provenance_state="VERIFIED" if res.success else "UNVERIFIED",
+            provenance_state="UNVERIFIED",
         )
 
         pron_candidates = []

@@ -430,15 +430,33 @@ class TestPronunciationV0B(unittest.TestCase):
         fake_original_mp3_bytes = b"ID3\x03\x00\x00\x00\x00\x00\x00dummy_mp3_content_for_provenance"
         source_sha = hashlib.sha256(fake_original_mp3_bytes).hexdigest()
 
+        # Persist on-disk artifacts so independent verification passes
+        source_file = self.test_evidence_dir / "student_record.mp3"
+        source_file.write_bytes(fake_original_mp3_bytes)
+        canon_file = self.test_evidence_dir / "student_record_16k.wav"
+        canon_file.write_bytes(wav_bytes)
+
+        run_id = "CANON-RUN-VALID-001"
+        run_record_path = self.test_evidence_dir / f"{run_id}.json"
+        run_record_data = {
+            "run_id": run_id,
+            "source_sha256": source_sha,
+            "canonical_sha256": actual_canon_sha,
+            "source_store_ref": "store://student_record.mp3",
+            "canonical_store_ref": "store://student_record_16k.wav",
+            "conversion_applied": True,
+        }
+        run_record_path.write_text(json.dumps(run_record_data, indent=2), encoding="utf-8")
+
         # Trusted upstream CanonicalizationProvenance object
         prov = CanonicalizationProvenance(
             source_sha256=source_sha,
             canonical_sha256=actual_canon_sha,
-            source_store_ref="store://audio/raw_uploads/student_record.mp3",
-            canonical_store_ref="store://audio/canonical/student_record_16k.wav",
+            source_store_ref="store://student_record.mp3",
+            canonical_store_ref="store://student_record_16k.wav",
             conversion_applied=True,
-            canonicalization_run_id="CANON-RUN-VALID-001",
-            provenance_state="VERIFIED",
+            canonicalization_run_id=run_id,
+            provenance_state="UNVERIFIED",
         )
 
         res = service.analyze(
@@ -452,7 +470,7 @@ class TestPronunciationV0B(unittest.TestCase):
         self.assertEqual(res.audio["source_audio_sha256"], source_sha)
         self.assertEqual(res.audio["canonical_audio_sha256"], actual_canon_sha)
         self.assertTrue(res.conversion_applied)
-        self.assertEqual(res.canonicalization_run_id, "CANON-RUN-VALID-001")
+        self.assertEqual(res.canonicalization_run_id, run_id)
         self.assertEqual(res.provenance_status, "VERIFIED")
 
     # 17. Forged source hash (all zeroes) is strictly rejected (P1 Provenance, Section 18)
@@ -540,7 +558,7 @@ class TestPronunciationV0B(unittest.TestCase):
             )
         self.assertEqual(ctx.exception.code, "PROVENANCE_IDENTITY_MISMATCH")
 
-    # 20. Forged non-zero source SHA-256 + conversion_applied=True cannot yield VERIFIED (Astra P1-01)
+    # 20. Forged non-zero source SHA-256 + arbitrary non-empty run ID + valid-looking refs => rejected / UNVERIFIED (Astra P1-01 & RUN-003B)
     def test_20_forged_nonzero_source_hash_conversion_rejected_or_unverified(self):
         adapter = FixtureAcousticAdapter()
         service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
@@ -563,14 +581,14 @@ class TestPronunciationV0B(unittest.TestCase):
         self.assertEqual(res_loose.provenance_status, "UNVERIFIED")
         self.assertNotEqual(res_loose.provenance_status, "VERIFIED")
 
-        # B: Caller creates CanonicalizationProvenance without canonicalization_run_id => rejected
-        prov_no_run = CanonicalizationProvenance(
+        # B: Caller creates CanonicalizationProvenance with forged non-zero source SHA + arbitrary non-empty run ID + valid-looking refs
+        prov_fake = CanonicalizationProvenance(
             source_sha256=forged_nonzero_sha,
             canonical_sha256=actual_canon_sha,
             source_store_ref="store://arbitrary/fake.mp3",
             canonical_store_ref="store://canonical/audio.wav",
             conversion_applied=True,
-            canonicalization_run_id="",
+            canonicalization_run_id="ANY-NONEMPTY-RUN-ID",
             provenance_state="VERIFIED",
         )
         with self.assertRaises(InvalidProvenanceError) as ctx:
@@ -578,22 +596,23 @@ class TestPronunciationV0B(unittest.TestCase):
                 canonical_audio_bytes=wav_bytes,
                 reference_text="xin chào bạn",
                 mode=OperatingMode.READ_ALOUD.value,
-                provenance=prov_no_run,
+                provenance=prov_fake,
                 persist_evidence=False,
             )
-        self.assertEqual(ctx.exception.code, "UNTRUSTED_CONVERSION_EVIDENCE")
+        self.assertIn(ctx.exception.code, ["SOURCE_REF_NOT_FOUND", "CANONICALIZATION_RUN_NOT_FOUND", "UNTRUSTED_CONVERSION_EVIDENCE"])
 
-    # 21. Forged source ref rejected (Astra P1-01)
+    # 21. Forged source ref rejected: empty or syntactically valid but nonexistent (Astra P1-01 & RUN-003B)
     def test_21_forged_source_ref_rejected(self):
         adapter = FixtureAcousticAdapter()
         service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
         wav_bytes = make_clean_wav_bytes(1.0)
         actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
 
+        # A: empty/whitespace ref
         prov_bad_ref = CanonicalizationProvenance(
             source_sha256=actual_canon_sha,
             canonical_sha256=actual_canon_sha,
-            source_store_ref="   ",  # empty/whitespace ref
+            source_store_ref="   ",
             canonical_store_ref="store://canonical.wav",
             conversion_applied=False,
         )
@@ -606,6 +625,25 @@ class TestPronunciationV0B(unittest.TestCase):
                 persist_evidence=False,
             )
         self.assertEqual(ctx.exception.code, "SOURCE_REF_INVALID")
+
+        # B: syntactically valid but nonexistent source ref
+        prov_nonexistent = CanonicalizationProvenance(
+            source_sha256="1234567890abcdef" * 4,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://audio/raw_uploads/nonexistent_file_99999.mp3",
+            canonical_store_ref="store://audio/canonical/canonical.wav",
+            conversion_applied=True,
+            canonicalization_run_id="CANON-RUN-NONEXISTENT",
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx2:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov_nonexistent,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx2.exception.code, "SOURCE_REF_NOT_FOUND")
 
     # 22. Refs differ but no trusted canonicalization evidence => UNVERIFIED (Astra P1-01)
     def test_22_refs_differ_without_trusted_canonicalization_run_id_is_unverified(self):
@@ -682,6 +720,200 @@ class TestPronunciationV0B(unittest.TestCase):
 
         self.assertEqual(ctx.exception.code, "PRONUNCIATION_MODEL_UNAVAILABLE_OFFLINE")
         self.assertIn("SEAP operates in strict local offline mode", str(ctx.exception))
+
+
+    # 27. Source store bytes hash mismatch rejected (Astra Section 5, Regression #3)
+    def test_27_source_store_bytes_hash_mismatch_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+
+        # Write corrupted source file on disk
+        source_file = self.test_evidence_dir / "corrupted_source.mp3"
+        source_file.write_bytes(b"actual_source_content_on_disk")
+        declared_source_sha = "0123456789abcdef" * 4  # Does not match disk content
+
+        prov = CanonicalizationProvenance(
+            source_sha256=declared_source_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://corrupted_source.mp3",
+            canonical_store_ref="store://canon.wav",
+            conversion_applied=True,
+            canonicalization_run_id="CANON-RUN-001",
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "SOURCE_STORE_HASH_MISMATCH")
+
+    # 28. Canonical store bytes hash mismatch rejected (Astra Section 5, Regression #4)
+    def test_28_canonical_store_bytes_hash_mismatch_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+        source_bytes = b"valid_source_bytes_123"
+        source_sha = hashlib.sha256(source_bytes).hexdigest()
+
+        # Valid source on disk
+        source_file = self.test_evidence_dir / "valid_src.mp3"
+        source_file.write_bytes(source_bytes)
+
+        # Corrupted canonical file on disk (does not match actual_canon_sha)
+        canon_file = self.test_evidence_dir / "corrupted_canon.wav"
+        canon_file.write_bytes(b"tampered_canonical_disk_content")
+
+        prov = CanonicalizationProvenance(
+            source_sha256=source_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://valid_src.mp3",
+            canonical_store_ref="store://corrupted_canon.wav",
+            conversion_applied=True,
+            canonicalization_run_id="CANON-RUN-002",
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "CANONICAL_STORE_HASH_MISMATCH")
+
+    # 29. Run ID record binds divergent hashes => rejected (Astra Section 5, Regression #5)
+    def test_29_run_id_record_binding_mismatch_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+        source_bytes = b"legitimate_source_audio"
+        source_sha = hashlib.sha256(source_bytes).hexdigest()
+
+        # Files on disk match their declared hashes
+        src_path = self.test_evidence_dir / "valid_src29.mp3"
+        src_path.write_bytes(source_bytes)
+        canon_path = self.test_evidence_dir / "valid_canon29.wav"
+        canon_path.write_bytes(wav_bytes)
+
+        # Run record binds a DIFFERENT source hash
+        run_id = "CANON-RUN-MISMATCH-029"
+        run_file = self.test_evidence_dir / f"{run_id}.json"
+        run_data = {
+            "run_id": run_id,
+            "source_sha256": "feedface" * 8,  # divergent!
+            "canonical_sha256": actual_canon_sha,
+            "source_store_ref": "store://valid_src29.mp3",
+            "canonical_store_ref": "store://valid_canon29.wav",
+            "conversion_applied": True,
+        }
+        run_file.write_text(json.dumps(run_data, indent=2), encoding="utf-8")
+
+        prov = CanonicalizationProvenance(
+            source_sha256=source_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://valid_src29.mp3",
+            canonical_store_ref="store://valid_canon29.wav",
+            conversion_applied=True,
+            canonicalization_run_id=run_id,
+        )
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=prov,
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "RUN_RECORD_BINDING_MISMATCH")
+
+    # 30. Duck-typed object with canonical_sha256 strictly rejected (Astra Section 5, Regression #6)
+    def test_30_duck_typed_provenance_rejected(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+
+        # Non-contract duck-typed object exposing canonical_sha256
+        class DuckProvenance:
+            def __init__(self, c_sha):
+                self.canonical_sha256 = c_sha
+                self.source_sha256 = c_sha
+                self.source_store_ref = "store://fake.wav"
+                self.canonical_store_ref = "store://fake.wav"
+                self.conversion_applied = False
+                self.canonicalization_run_id = None
+                self.provenance_state = "VERIFIED"
+
+        fake_prov = DuckProvenance(actual_canon_sha)
+
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(
+                canonical_audio_bytes=wav_bytes,
+                reference_text="xin chào",
+                mode=OperatingMode.READ_ALOUD.value,
+                provenance=fake_prov,  # type: ignore
+                persist_evidence=False,
+            )
+        self.assertEqual(ctx.exception.code, "INVALID_PROVENANCE_TYPE")
+
+    # 31. Trusted orchestration provenance with matching persisted artifacts => VERIFIED (Astra Section 5, Regression #7)
+    def test_31_trusted_persisted_provenance_verified(self):
+        adapter = FixtureAcousticAdapter()
+        service = PronunciationService(acoustic_adapter=adapter, evidence_base_dir=self.test_evidence_dir)
+        wav_bytes = make_clean_wav_bytes(1.0)
+        actual_canon_sha = hashlib.sha256(wav_bytes).hexdigest()
+        source_bytes = b"original_raw_audio_track_for_run_031"
+        source_sha = hashlib.sha256(source_bytes).hexdigest()
+
+        # Persist source, canonical, and run record to disk
+        src_path = self.test_evidence_dir / "run031_source.mp3"
+        src_path.write_bytes(source_bytes)
+        canon_path = self.test_evidence_dir / "run031_canon.wav"
+        canon_path.write_bytes(wav_bytes)
+
+        run_id = "CANON-RUN-AUTH-031"
+        run_file = self.test_evidence_dir / f"{run_id}.json"
+        run_data = {
+            "run_id": run_id,
+            "source_sha256": source_sha,
+            "canonical_sha256": actual_canon_sha,
+            "source_store_ref": "store://run031_source.mp3",
+            "canonical_store_ref": "store://run031_canon.wav",
+            "conversion_applied": True,
+        }
+        run_file.write_text(json.dumps(run_data, indent=2), encoding="utf-8")
+
+        # Caller can only supply provenance_state="UNVERIFIED"; service independently elevates to VERIFIED
+        prov = CanonicalizationProvenance(
+            source_sha256=source_sha,
+            canonical_sha256=actual_canon_sha,
+            source_store_ref="store://run031_source.mp3",
+            canonical_store_ref="store://run031_canon.wav",
+            conversion_applied=True,
+            canonicalization_run_id=run_id,
+            provenance_state="UNVERIFIED",
+        )
+
+        res = service.analyze(
+            canonical_audio_bytes=wav_bytes,
+            reference_text="xin chào bạn",
+            mode=OperatingMode.READ_ALOUD.value,
+            provenance=prov,
+            persist_evidence=False,
+        )
+
+        self.assertEqual(res.provenance_status, "VERIFIED")
+        self.assertEqual(res.audio["source_audio_sha256"], source_sha)
+        self.assertEqual(res.audio["canonical_audio_sha256"], actual_canon_sha)
+        self.assertTrue(res.conversion_applied)
+        self.assertEqual(res.canonicalization_run_id, run_id)
 
 
 if __name__ == "__main__":

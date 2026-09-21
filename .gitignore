@@ -11,6 +11,8 @@ build/
 
 # Virtual environments
 .venv/
+.venv*/
+.venv_isolated_py311/
 venv/
 env/
 ENV/

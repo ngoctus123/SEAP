@@ -44,32 +44,47 @@ def run_cmd(cmd: list, cwd: Path) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build RUN-003 Reviewer Manifest")
+    parser = argparse.ArgumentParser(description="Build RUN-003B Reviewer Manifest")
     parser.add_argument("--source-commit", required=True, help="Tested source commit SHA (S)")
-    parser.add_argument("--evidence-commit", default="PENDING_OR_HEAD", help="Evidence commit SHA (E)")
+    parser.add_argument("--evidence-commit", default=None, help="Evidence commit SHA (E1)")
+    parser.add_argument("--reviewed-head", default=None, help="Reviewed HEAD commit SHA (E2)")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
-    run003_dir = repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003"
+    run003b_dir = repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003B"
     evidence_base = repo_root / "tests" / "evidence"
 
     source_commit = args.source_commit
-    evidence_commit = args.evidence_commit
-    if evidence_commit in ("HEAD", "PENDING_OR_HEAD"):
-        try:
-            evidence_commit = run_cmd(["git", "rev-parse", "HEAD"], repo_root)
-        except Exception:
-            evidence_commit = "UNCOMMITTED"
+    evidence_commit = args.evidence_commit or "PENDING"
+    reviewed_head = args.reviewed_head or "PENDING"
+
+    current_head = run_cmd(["git", "rev-parse", "HEAD"], repo_root)
 
     # Git diff S..HEAD
     try:
-        diff_status = run_cmd(["git", "diff", "--name-status", source_commit, "HEAD"], repo_root)
+        diff_s_head = run_cmd(["git", "diff", "--name-status", source_commit, current_head], repo_root)
     except Exception as e:
-        diff_status = f"ERROR: {e}"
+        diff_s_head = f"ERROR: {e}"
+
+    # Git diff S..E1 (if E1 supplied)
+    diff_s_e1 = []
+    if evidence_commit not in (None, "PENDING"):
+        try:
+            diff_s_e1 = run_cmd(["git", "diff", "--name-status", source_commit, evidence_commit], repo_root).splitlines()
+        except Exception:
+            diff_s_e1 = []
+
+    # Git diff E1..HEAD (if E1 supplied)
+    diff_e1_head = []
+    if evidence_commit not in (None, "PENDING"):
+        try:
+            diff_e1_head = run_cmd(["git", "diff", "--name-status", evidence_commit, current_head], repo_root).splitlines()
+        except Exception:
+            diff_e1_head = []
 
     # Verify no source/test files changed between S and HEAD
     try:
-        source_diff = run_cmd(["git", "diff", "--name-status", source_commit, "HEAD", "--", "src/", "demo_app/", "tests/unit/", "pyproject.toml"], repo_root)
+        source_diff = run_cmd(["git", "diff", "--name-status", source_commit, current_head, "--", "src/", "demo_app/", "tests/unit/", "pyproject.toml"], repo_root)
         source_code_untouched_since_S = (len(source_diff.strip()) == 0)
     except Exception:
         source_diff = "ERROR"
@@ -145,43 +160,49 @@ def main():
         "acoustic_scores.json",
         "performance_benchmark.json",
         "pronunciation_analysis.json",
+        "BENCHMARK-RUN-003B-CANON.json",
     ]
-    benchmark_hashes = {fn: sha256_file(run003_dir / fn) if (run003_dir / fn).exists() else "FILE_NOT_FOUND" for fn in benchmark_artifacts}
+    benchmark_hashes = {fn: sha256_file(run003b_dir / fn) if (run003b_dir / fn).exists() else "FILE_NOT_FOUND" for fn in benchmark_artifacts}
 
     # 6. Test execution records
     exec_record_files = [
         "pronunciation_v0b_test_execution_record.json",
         "pronunciation_v0b_test_execution_record.txt",
     ]
-    exec_hashes = {fn: sha256_file(evidence_base / fn) if (evidence_base / fn).exists() else "FILE_NOT_FOUND" for fn in exec_record_files}
+    exec_hashes = {fn: sha256_file(run003b_dir / fn) if (run003b_dir / fn).exists() else "FILE_NOT_FOUND" for fn in exec_record_files}
 
-    # 7. Environment artifacts
+    # 7. Environment & isolated runtime artifacts
     env_artifacts = [
         "environment.json",
         "environment.txt",
         "pronunciation-py311-cpu.lock",
+        "isolated_install.log",
         "pip_freeze.txt",
         "pip_check.txt",
         "focused_tests.log",
         "endpoint_fixture_test.log",
         "endpoint_real_model_test.log",
     ]
-    env_hashes = {fn: sha256_file(run003_dir / fn) if (run003_dir / fn).exists() else "FILE_NOT_FOUND" for fn in env_artifacts}
+    env_hashes = {fn: sha256_file(run003b_dir / fn) if (run003b_dir / fn).exists() else "FILE_NOT_FOUND" for fn in env_artifacts}
 
     # 8. Final handoff document
-    handoff_rel = "docs/handoffs/ANTI_SEAP_PRONUNCIATION_V0B_RUN003_20260921.md"
+    handoff_rel = "docs/handoffs/ANTI_SEAP_PRONUNCIATION_V0B_RUN003B_20260921.md"
     handoff_path = repo_root / handoff_rel
     handoff_hash = sha256_file(handoff_path) if handoff_path.exists() else "PENDING"
 
     manifest_data = {
-        "manifest_version": "2.0",
+        "manifest_version": "3.0",
         "gate": "SEAP-PRONUNCIATION-V0B",
-        "run_id": "RUN-003",
+        "run_id": "RUN-003B",
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "commit_chain": {
             "tested_source_commit": source_commit,
             "evidence_commit": evidence_commit,
-            "git_diff_name_status_S_to_E": diff_status.splitlines() if diff_status else [],
+            "reviewed_head": reviewed_head,
+            "current_working_head": current_head,
+            "git_diff_name_status_S_to_E1": diff_s_e1,
+            "git_diff_name_status_E1_to_HEAD": diff_e1_head,
+            "git_diff_name_status_S_to_HEAD": diff_s_head.splitlines() if diff_s_head else [],
             "source_code_untouched_since_S": source_code_untouched_since_S,
             "git_status_porcelain": git_status_porcelain.splitlines() if git_status_porcelain else [],
             "workspace_is_clean": is_clean,
@@ -193,7 +214,7 @@ def main():
             "dependency_manifests": dep_hashes,
             "benchmark_artifacts": benchmark_hashes,
             "test_execution_records": exec_hashes,
-            "environment_artifacts": env_hashes,
+            "environment_and_isolated_runtime_artifacts": env_hashes,
             "handoff_document": {
                 "file": handoff_rel,
                 "sha256": handoff_hash,
@@ -201,13 +222,13 @@ def main():
         },
     }
 
-    manifest_path = run003_dir / "manifest.json"
+    manifest_path = run003b_dir / "manifest.json"
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(manifest_data, f, indent=2, ensure_ascii=False)
-    print(f"[OK] Wrote RUN-003 manifest to: {manifest_path}")
+    print(f"[OK] Wrote RUN-003B manifest to: {manifest_path}")
 
-    # Mirror to G:\SEAP-review\evidence_pronunciation_v0b\RUN-003\manifest.json
-    review_manifest = Path(r"G:\SEAP-review\evidence_pronunciation_v0b\RUN-003\manifest.json")
+    # Mirror to G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B\manifest.json
+    review_manifest = Path(r"G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B\manifest.json")
     review_manifest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(manifest_path, review_manifest)
     print(f"[OK] Mirrored manifest to: {review_manifest}")

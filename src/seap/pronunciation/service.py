@@ -58,6 +58,8 @@ class PronunciationService:
         acoustic_adapter: Optional[BaseAcousticModelAdapter] = None,
         candidate_threshold: float = -0.75,
         evidence_base_dir: Optional[Path] = None,
+        repo_root: Optional[Path] = None,
+        evidence_store_dir: Optional[Path] = None,
     ):
         self.acoustic_adapter = acoustic_adapter or LocalPretrainedWav2Vec2Adapter()
         self.g2p = CanonicalG2P(profile_id=PROFILE_ID)
@@ -68,8 +70,78 @@ class PronunciationService:
             threshold_profile=DEFAULT_THRESHOLD_PROFILE,
             threshold_profile_status=THRESHOLD_PROFILE_STATUS,
         )
-        # F08: Separate runtime evidence from test evidence fixtures
+        self.repo_root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent.parent.parent
         self.evidence_base_dir = Path(evidence_base_dir) if evidence_base_dir else DEFAULT_RUNTIME_EVIDENCE_DIR
+        self.evidence_store_dir = Path(evidence_store_dir) if evidence_store_dir else self.repo_root / "demo_app" / "evidence_store"
+
+    def resolve_store_ref(self, ref: str) -> Optional[Path]:
+        """Resolves an audio store reference string to an authoritative filesystem Path."""
+        if not ref or not isinstance(ref, str) or not ref.strip():
+            return None
+        r = ref.strip()
+        if r.startswith("fixture://"):
+            fn = r[len("fixture://"):].lstrip("/\\")
+            cands = [
+                self.repo_root / "demo_app" / "static" / "fixtures" / fn,
+                self.evidence_base_dir / "fixtures" / fn,
+                self.evidence_base_dir / fn,
+            ]
+            for c in cands:
+                if c.is_file():
+                    return c
+            return cands[0]
+
+        if r.startswith("store://"):
+            sub = r[len("store://"):].lstrip("/\\")
+            cands = [
+                self.evidence_base_dir / sub,
+                self.evidence_base_dir / Path(sub).name,
+                self.evidence_store_dir / sub,
+                self.evidence_store_dir / Path(sub).name,
+                self.repo_root / sub,
+            ]
+            for c in cands:
+                if c.is_file():
+                    return c
+            return cands[0]
+
+        p = Path(r)
+        if p.is_absolute():
+            return p
+        cands = [
+            self.evidence_base_dir / p,
+            self.evidence_base_dir / p.name,
+            self.evidence_store_dir / p,
+            self.evidence_store_dir / p.name,
+            self.repo_root / p,
+        ]
+        for c in cands:
+            if c.is_file():
+                return c
+        return self.repo_root / p
+
+    def resolve_run_record(self, run_id: str) -> Optional[Path]:
+        """Resolves a canonicalization run ID to its authoritative JSON metadata record Path."""
+        if not run_id or not isinstance(run_id, str) or not run_id.strip():
+            return None
+        r_id = run_id.strip()
+        fn = r_id if r_id.endswith(".json") else f"{r_id}.json"
+        p = Path(fn)
+        if p.is_absolute() and p.is_file():
+            return p
+        cands = [
+            self.evidence_base_dir / fn,
+            self.evidence_base_dir / "canonical_runs" / fn,
+            self.evidence_store_dir / fn,
+            self.evidence_store_dir / "canonical_runs" / fn,
+            self.repo_root / "demo_app" / "evidence_store" / fn,
+            self.repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003B" / fn,
+            self.repo_root / fn,
+        ]
+        for c in cands:
+            if c.is_file():
+                return c
+        return None
 
     def analyze(
         self,
@@ -87,12 +159,14 @@ class PronunciationService:
     ) -> PronunciationAnalysisResult:
         """Executes full pronunciation analysis on canonical audio and reference text.
         
-        Guarantees (ASTRA P1-01 / P1-02 / P1-03):
+        Guarantees (ASTRA P1-01 / P1-02 / P1-03 / RUN-003B):
         - Fails closed if reference_text is empty in READ_ALOUD mode.
         - Preserves strict SHA-256 hash provenance for canonical audio.
         - Recomputes and validates canonical audio hash from analyzed bytes.
         - Provenance status cannot be self-asserted or upgraded merely with caller booleans/refs.
-        - Only trusted, authentic CanonicalizationProvenance produces provenance_status = 'VERIFIED'.
+        - Strict type-check: rejects arbitrary duck-typed provenance objects.
+        - Verified-by-construction: verifies source ref existence, source disk hash, canonical
+          ref existence, canonical disk hash, and authoritative run record bindings.
         - Missing provenance or loose caller parameters strictly yield provenance_status = 'UNVERIFIED'.
         - Fails closed on forged hashes or missing conversion evidence.
         - F03: Passes authoritative token resolver to both aligner and scorer.
@@ -108,9 +182,13 @@ class PronunciationService:
         actual_canonical_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
 
         if provenance is not None:
-            # Case A: Trusted upstream CanonicalizationProvenance object supplied
-            if not isinstance(provenance, CanonicalizationProvenance) and not hasattr(provenance, "canonical_sha256"):
-                raise InvalidProvenanceError("Invalid provenance contract provided", code="PROVENANCE_CONTRACT_INVALID")
+            # Case A: Upstream CanonicalizationProvenance object supplied
+            # Invariant: Must strictly be an instance of CanonicalizationProvenance (no duck typing)
+            if not isinstance(provenance, CanonicalizationProvenance):
+                raise InvalidProvenanceError(
+                    f"Provenance must be an instance of CanonicalizationProvenance, got {type(provenance).__name__}",
+                    code="INVALID_PROVENANCE_TYPE"
+                )
 
             # Validate canonical hash against analyzed bytes
             if provenance.canonical_sha256.strip().lower() != actual_canonical_sha256.lower():
@@ -132,34 +210,134 @@ class PronunciationService:
                     code="SOURCE_HASH_FORGED"
                 )
 
-            # Validate store references
+            # Validate store references non-empty
             if not provenance.source_store_ref or not isinstance(provenance.source_store_ref, str) or not provenance.source_store_ref.strip():
                 raise InvalidProvenanceError("Source audio store reference must be non-empty", code="SOURCE_REF_INVALID")
             if not provenance.canonical_store_ref or not isinstance(provenance.canonical_store_ref, str) or not provenance.canonical_store_ref.strip():
                 raise InvalidProvenanceError("Canonical audio store reference must be non-empty", code="SOURCE_REF_INVALID")
 
-            # Check identity vs conversion
-            if not provenance.conversion_applied and provenance.source_store_ref == provenance.canonical_store_ref:
+            # Resolve source store ref on disk
+            source_disk_path = self.resolve_store_ref(provenance.source_store_ref)
+            if source_disk_path is None or not source_disk_path.is_file():
+                raise InvalidProvenanceError(
+                    f"Source audio store ref '{provenance.source_store_ref}' does not exist on disk/store (resolved: {source_disk_path}).",
+                    code="SOURCE_REF_NOT_FOUND"
+                )
+
+            # Verify source disk bytes hash
+            actual_source_disk_sha = hashlib.sha256(source_disk_path.read_bytes()).hexdigest()
+            if actual_source_disk_sha.lower() != s_sha.lower():
+                raise InvalidProvenanceError(
+                    f"Source audio store ref '{provenance.source_store_ref}' hash mismatch: declared '{s_sha}' != actual on disk '{actual_source_disk_sha}'",
+                    code="SOURCE_STORE_HASH_MISMATCH"
+                )
+
+            # Resolve canonical store ref on disk
+            canon_disk_path = self.resolve_store_ref(provenance.canonical_store_ref)
+            if canon_disk_path is None or not canon_disk_path.is_file():
+                raise InvalidProvenanceError(
+                    f"Canonical audio store ref '{provenance.canonical_store_ref}' does not exist on disk/store (resolved: {canon_disk_path}).",
+                    code="CANONICAL_REF_NOT_FOUND"
+                )
+
+            # Verify canonical disk bytes hash
+            actual_canon_disk_sha = hashlib.sha256(canon_disk_path.read_bytes()).hexdigest()
+            if actual_canon_disk_sha.lower() != provenance.canonical_sha256.lower():
+                raise InvalidProvenanceError(
+                    f"Canonical audio store ref '{provenance.canonical_store_ref}' hash mismatch: declared '{provenance.canonical_sha256}' != actual on disk '{actual_canon_disk_sha}'",
+                    code="CANONICAL_STORE_HASH_MISMATCH"
+                )
+            if actual_canon_disk_sha.lower() != actual_canonical_sha256.lower():
+                raise InvalidProvenanceError(
+                    f"Canonical store ref bytes hash '{actual_canon_disk_sha}' does not match in-memory canonical bytes '{actual_canonical_sha256}'",
+                    code="CANONICAL_BYTES_STORE_MISMATCH"
+                )
+
+            # Conversion vs Identity checks
+            if provenance.conversion_applied or (provenance.source_store_ref != provenance.canonical_store_ref):
+                if not provenance.canonicalization_run_id or not str(provenance.canonicalization_run_id).strip():
+                    raise InvalidProvenanceError(
+                        "Non-identity audio conversion lacks trusted canonicalization run ID evidence.",
+                        code="UNTRUSTED_CONVERSION_EVIDENCE"
+                    )
+                # Resolve authoritative canonicalization run record
+                run_rec_path = self.resolve_run_record(provenance.canonicalization_run_id)
+                if run_rec_path is None or not run_rec_path.is_file():
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run ID '{provenance.canonicalization_run_id}' cannot be resolved to an authoritative run record.",
+                        code="CANONICALIZATION_RUN_NOT_FOUND"
+                    )
+                try:
+                    run_rec_data = json.loads(run_rec_path.read_text(encoding="utf-8"))
+                except Exception as e:
+                    raise InvalidProvenanceError(
+                        f"Failed to parse canonicalization run record '{run_rec_path}': {e}",
+                        code="CANONICALIZATION_RUN_CORRUPT"
+                    )
+
+                # Bindings: source_sha256, canonical_sha256, source_store_ref, canonical_store_ref, conversion_applied
+                r_src_sha = run_rec_data.get("source_sha256") or run_rec_data.get("source_audio_sha256")
+                r_canon_sha = run_rec_data.get("canonical_sha256") or run_rec_data.get("canonical_audio_sha256")
+                r_src_ref = run_rec_data.get("source_store_ref") or run_rec_data.get("source_audio_store_ref")
+                r_canon_ref = run_rec_data.get("canonical_store_ref") or run_rec_data.get("canonical_audio_store_ref")
+                r_conv = run_rec_data.get("conversion_applied")
+
+                if not r_src_sha or r_src_sha.lower() != s_sha.lower():
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent source SHA-256: '{r_src_sha}' != '{s_sha}'",
+                        code="RUN_RECORD_BINDING_MISMATCH"
+                    )
+                if not r_canon_sha or r_canon_sha.lower() != actual_canonical_sha256.lower():
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent canonical SHA-256: '{r_canon_sha}' != '{actual_canonical_sha256}'",
+                        code="RUN_RECORD_BINDING_MISMATCH"
+                    )
+                if r_src_ref and r_src_ref.strip() != provenance.source_store_ref.strip():
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent source store ref: '{r_src_ref}' != '{provenance.source_store_ref}'",
+                        code="RUN_RECORD_BINDING_MISMATCH"
+                    )
+                if r_canon_ref and r_canon_ref.strip() != provenance.canonical_store_ref.strip():
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent canonical store ref: '{r_canon_ref}' != '{provenance.canonical_store_ref}'",
+                        code="RUN_RECORD_BINDING_MISMATCH"
+                    )
+                if r_conv is not None and bool(r_conv) != bool(provenance.conversion_applied):
+                    raise InvalidProvenanceError(
+                        f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent conversion state: {r_conv} != {provenance.conversion_applied}",
+                        code="RUN_RECORD_BINDING_MISMATCH"
+                    )
+            else:
+                # Identity check
                 if s_sha != actual_canonical_sha256:
                     raise InvalidProvenanceError(
                         f"Identity provenance violation: source_audio_sha256 '{s_sha}' does not match "
                         f"canonical bytes '{actual_canonical_sha256}' and no conversion was declared.",
                         code="PROVENANCE_IDENTITY_MISMATCH"
                     )
-            else:
-                # Conversion declared: must have trusted canonicalization_run_id evidence
-                if not provenance.canonicalization_run_id or not str(provenance.canonicalization_run_id).strip():
-                    raise InvalidProvenanceError(
-                        "Non-identity audio conversion lacks trusted canonicalization run ID evidence.",
-                        code="UNTRUSTED_CONVERSION_EVIDENCE"
-                    )
+                if provenance.canonicalization_run_id and str(provenance.canonicalization_run_id).strip():
+                    run_rec_path = self.resolve_run_record(provenance.canonicalization_run_id)
+                    if run_rec_path is None or not run_rec_path.is_file():
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run ID '{provenance.canonicalization_run_id}' cannot be resolved to an authoritative run record.",
+                            code="CANONICALIZATION_RUN_NOT_FOUND"
+                        )
+                    run_rec_data = json.loads(run_rec_path.read_text(encoding="utf-8"))
+                    r_src_sha = run_rec_data.get("source_sha256") or run_rec_data.get("source_audio_sha256")
+                    r_canon_sha = run_rec_data.get("canonical_sha256") or run_rec_data.get("canonical_audio_sha256")
+                    if (r_src_sha and r_src_sha.lower() != s_sha.lower()) or (r_canon_sha and r_canon_sha.lower() != actual_canonical_sha256.lower()):
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent hashes.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
 
             final_src_sha = s_sha
             final_src_ref = provenance.source_store_ref
             final_canon_ref = provenance.canonical_store_ref
             final_conversion = provenance.conversion_applied
             canon_run_id = provenance.canonicalization_run_id
-            provenance_status = "VERIFIED" if provenance.provenance_state == "VERIFIED" else "UNVERIFIED"
+            # Authenticated by on-disk verification:
+            provenance_status = "VERIFIED"
 
         else:
             # Case B: Loose caller-supplied parameters (or no provenance)

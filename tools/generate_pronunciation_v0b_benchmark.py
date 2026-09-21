@@ -46,7 +46,7 @@ def main():
     repo_root = Path(__file__).resolve().parent.parent
     py_exe = sys.executable
     wav_path = repo_root / "demo_app" / "static" / "fixtures" / "seap_intro_fixture.wav"
-    output_dir = repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003"
+    output_dir = repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003B"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     with open(wav_path, "rb") as f:
@@ -58,7 +58,7 @@ def main():
     adapter = LocalPretrainedWav2Vec2Adapter()
     service = PronunciationService(
         acoustic_adapter=adapter,
-        evidence_base_dir=repo_root / "tests" / "evidence" / "pronunciation_v0b",
+        evidence_base_dir=output_dir,
     )
 
     t0_total = time.time()
@@ -87,6 +87,21 @@ def main():
     score_duration = time.time() - t0_score
     total_duration = time.time() - t0_total
 
+    # Authoritative canonicalization run record for genuine fixture on disk
+    canon_run_id = "BENCHMARK-RUN-003B-CANON"
+    canon_record_data = {
+        "run_id": canon_run_id,
+        "source_sha256": audio_sha,
+        "canonical_sha256": audio_sha,
+        "source_store_ref": "fixture://seap_intro_fixture.wav",
+        "canonical_store_ref": "fixture://seap_intro_fixture.wav",
+        "conversion_applied": False,
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "processor_revision": "1.0.0",
+    }
+    with open(output_dir / f"{canon_run_id}.json", "w", encoding="utf-8") as rf:
+        json.dump(canon_record_data, rf, indent=2, ensure_ascii=False)
+
     # P1-01 upstream provenance object
     upstream_provenance = CanonicalizationProvenance(
         source_sha256=audio_sha,
@@ -94,8 +109,8 @@ def main():
         source_store_ref="fixture://seap_intro_fixture.wav",
         canonical_store_ref="fixture://seap_intro_fixture.wav",
         conversion_applied=False,
-        canonicalization_run_id="BENCHMARK-RUN-003-CANON",
-        provenance_state="VERIFIED",
+        canonicalization_run_id=canon_run_id,
+        provenance_state="UNVERIFIED",
     )
 
     analysis_res = service.analyze(
@@ -109,7 +124,7 @@ def main():
         conversion_applied=False,
         provenance=upstream_provenance,
         persist_evidence=True,
-        analysis_id="RUN-003",
+        analysis_id="RUN-003B",
     )
 
     # 1. input_audio_reference.json
@@ -233,7 +248,7 @@ def main():
     with open(output_dir / "environment.json", "w", encoding="utf-8") as f:
         json.dump(env_info, f, indent=2, ensure_ascii=False)
 
-    env_txt = f"""SEAP-PRONUNCIATION-V0B RUN-003 Execution Environment
+    env_txt = f"""SEAP-PRONUNCIATION-V0B RUN-003B Execution Environment
 ===================================================
 Python Version: {sys.version}
 Platform:       {platform.platform()}
@@ -257,7 +272,7 @@ Lockfile:       tests/runtime/pronunciation-py311-cpu.lock
 
     # Endpoint fixture test log
     print(f"[*] Running endpoint fixture test...")
-    fix_res = subprocess.run([py_exe, "-m", "unittest", "-v", "tests/unit/test_student_ui.py", "-k", "test_12_endpoint_fixture_pronunciation_metadata_and_badge"], cwd=repo_root, capture_output=True, text=True)
+    fix_res = subprocess.run([py_exe, "-m", "unittest", "-v", "tests/unit/test_student_ui.py", "-k", "test_14_endpoint_simulated_pronunciation_metadata"], cwd=repo_root, capture_output=True, text=True)
     (output_dir / "endpoint_fixture_test.log").write_text(fix_res.stdout + "\n" + fix_res.stderr, encoding="utf-8")
     print(f"[OK] Wrote endpoint_fixture_test.log (exit: {fix_res.returncode})")
 
@@ -267,13 +282,13 @@ Lockfile:       tests/runtime/pronunciation-py311-cpu.lock
     (output_dir / "endpoint_real_model_test.log").write_text(real_res.stdout + "\n" + real_res.stderr, encoding="utf-8")
     print(f"[OK] Wrote endpoint_real_model_test.log (exit: {real_res.returncode})")
 
-    # Mirror to G:\SEAP-review\evidence_pronunciation_v0b\RUN-003
-    review_dir = Path(r"G:\SEAP-review\evidence_pronunciation_v0b\RUN-003")
+    # Mirror to G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B
+    review_dir = Path(r"G:\SEAP-review\tests\evidence\pronunciation_v0b\RUN-003B")
     review_dir.mkdir(parents=True, exist_ok=True)
     for p in output_dir.iterdir():
         if p.is_file():
             shutil.copy2(p, review_dir / p.name)
-    print(f"[OK] Mirrored V0B RUN-003 benchmark evidence to {review_dir}")
+    print(f"[OK] Mirrored V0B RUN-003B benchmark evidence to {review_dir}")
 
 
 if __name__ == "__main__":

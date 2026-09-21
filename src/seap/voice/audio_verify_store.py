@@ -264,7 +264,28 @@ class AudioVerifyStore:
         """Resolve a store reference string to an absolute path on disk."""
         if not ref:
             raise ValueError("Evidence reference cannot be empty")
-        ref_path = Path(ref)
+        r = ref.strip()
+        if r.startswith("fixture://"):
+            fn = r[len("fixture://"):].lstrip("/\\")
+            cand = REPO_ROOT / "demo_app" / "static" / "fixtures" / fn
+            if cand.exists():
+                return cand
+            cand2 = self.evidence_store_dir / fn
+            if cand2.exists():
+                return cand2
+            return cand
+
+        if r.startswith("store://"):
+            sub = r[len("store://"):].lstrip("/\\")
+            cand = self.evidence_store_dir / Path(sub).name
+            if cand.exists():
+                return cand
+            cand2 = REPO_ROOT / sub
+            if cand2.exists():
+                return cand2
+            return cand
+
+        ref_path = Path(r)
         if ref_path.is_absolute():
             return ref_path
 

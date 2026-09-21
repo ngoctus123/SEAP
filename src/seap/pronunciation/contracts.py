@@ -266,14 +266,28 @@ class AcousticEmissionResult:
 
 @dataclass(frozen=True)
 class CanonicalizationProvenance:
-    """Trusted immutable audio canonicalization provenance established by upstream ASR / audio layer."""
+    """Immutable audio canonicalization provenance contract established by upstream ASR / audio layer.
+    
+    Security Invariant (RUN-003B P1):
+    provenance_state defaults strictly to 'UNVERIFIED'. The pronunciation service does not
+    treat this field as an authority signal; authenticity must be verified against on-disk
+    artifacts and authoritative run records.
+    """
     source_sha256: str
     canonical_sha256: str
     source_store_ref: str
     canonical_store_ref: str
     conversion_applied: bool
     canonicalization_run_id: Optional[str] = None
-    provenance_state: str = "VERIFIED"
+    provenance_state: str = "UNVERIFIED"
+
+    def __post_init__(self):
+        if not isinstance(self.source_sha256, str) or not isinstance(self.canonical_sha256, str):
+            raise TypeError("source_sha256 and canonical_sha256 must be string hex digests")
+        if not isinstance(self.source_store_ref, str) or not isinstance(self.canonical_store_ref, str):
+            raise TypeError("source_store_ref and canonical_store_ref must be strings")
+        if not isinstance(self.conversion_applied, bool):
+            raise TypeError("conversion_applied must be a boolean")
 
     def to_dict(self) -> Dict[str, Any]:
         return {
