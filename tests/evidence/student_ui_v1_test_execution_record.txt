@@ -1,10 +1,10 @@
 ================================================================================
 SEAP-STUDENT-UI-V1 TEST EXECUTION RECORD
 ================================================================================
-Timestamp (UTC): 2026-09-21T01:41:31.210288+00:00
-Completed (UTC): 2026-09-21T01:42:24.018208+00:00
-Total Duration:  52.81s
-Tested Git HEAD: e81ad3e57f0734fc24e44c4339a6edf7b8fba567 (dirty=False)
+Timestamp (UTC): 2026-09-21T01:46:28.776417+00:00
+Completed (UTC): 2026-09-21T01:47:18.559575+00:00
+Total Duration:  49.78s
+Tested Git HEAD: 8b3c4cd1129e0c4a7b2b99f86c55bdc5e81b9501 (dirty=False)
 Tested Branch:   master
 Overall Exit:    0 (PASS)
 
@@ -13,23 +13,23 @@ SUITE SUMMARIES:
 --------------------------------------------------------------------------------
 1. Targeted Student UI (test_student_ui.py):
    Total: 13 | Passed: 13 | Failed: 0 | Errors: 0 | Skipped: 0
-   Duration: 2.30s | Exit: 0
+   Duration: 2.42s | Exit: 0
 
 2. Targeted VERIFY00-UI-C2 (test_audio_verify00_ui.py):
    Total: 28 | Passed: 28 | Failed: 0 | Errors: 0 | Skipped: 0
-   Duration: 8.64s | Exit: 0
+   Duration: 8.01s | Exit: 0
 
 3. Targeted VERIFY00 Evidence (test_audio_verify00_evidence.py):
    Total: 31 | Passed: 31 | Failed: 0 | Errors: 0 | Skipped: 0
-   Duration: 3.73s | Exit: 0
+   Duration: 3.75s | Exit: 0
 
 4. CVD Regression (test_cvd_*.py):
    Total: 63 | Passed: 63 | Failed: 0 | Errors: 0 | Skipped: 0
-   Duration: 1.43s | Exit: 0
+   Duration: 1.23s | Exit: 0
 
 5. Full Discovery Suite (discover tests):
    Total: 453 | Passed: 385 | Failed: 0 | Errors: 0 | Skipped: 68
-   Duration: 36.70s | Exit: 0
+   Duration: 34.37s | Exit: 0
 
 --------------------------------------------------------------------------------
 SKIP REASONS IN FULL DISCOVERY (Runtime-blocked environment dependencies):
