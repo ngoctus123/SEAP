@@ -1,0 +1,31 @@
+================================================================================
+SEAP-PRONUNCIATION-V0B TEST EXECUTION RECORD
+================================================================================
+Timestamp (UTC): 2026-09-21T13:49:34.906154+00:00
+Completed (UTC): 2026-09-21T13:54:44.913602+00:00
+Total Duration:  310.01s
+Tested Git HEAD: 81e5556504271b4d093003ecdb80dbc907a50547 (dirty=True)
+Tested Branch:   master
+Model:           facebook/wav2vec2-xlsr-53-espeak-cv-ft (rev: 2c733782da5604684829819a5eb744c193fe9398)
+Device:          CPU (Intel64 Family 6 Model 78 Stepping 3, GenuineIntel)
+Overall Exit:    0 (PASS)
+
+--------------------------------------------------------------------------------
+SUITE SUMMARIES:
+--------------------------------------------------------------------------------
+[PASS] Targeted Pronunciation V0B     | Exit: 0 | Tests: 26 | Passed: 26 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 32.77s
+[PASS] Targeted Pronunciation V0      | Exit: 0 | Tests: 18 | Passed: 18 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 46.99s
+[PASS] Targeted Student UI            | Exit: 0 | Tests: 16 | Passed: 16 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 37.11s
+[PASS] Targeted VERIFY00-UI-C2        | Exit: 0 | Tests: 28 | Passed: 28 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 25.09s
+[PASS] Targeted VERIFY00 Evidence     | Exit: 0 | Tests: 31 | Passed: 31 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 6.96s
+[PASS] Targeted CVD Regression        | Exit: 0 | Tests: 63 | Passed: 63 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 17.00s
+[PASS] Full Test Discovery Suite      | Exit: 0 | Tests: 500 | Passed: 432 | Skipped: 68 | Failed: 0 | Errors: 0 | Time: 144.08s
+
+--------------------------------------------------------------------------------
+GIT STATUS SNAPSHOT AT TEST START:
+--------------------------------------------------------------------------------
+?? tests/evidence/pronunciation_v0b/RUN-003/
+
+================================================================================
+OVERALL VERDICT: ACCEPTANCE READY
+================================================================================

@@ -1,0 +1,2 @@
+Checked 82 packages in 18ms
+All installed packages are compatible
