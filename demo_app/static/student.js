@@ -53,6 +53,7 @@
   let mediaRecorder = null;
   let audioChunks = [];
   let recordedBlob = null;
+  let recordedBlobIsFixture = false;
   let timerInterval = null;
   let recordingSeconds = 0;
   let isAnalyzing = false;
@@ -94,6 +95,7 @@
     clearAnalyzeError();
 
     recordedBlob = file;
+    recordedBlobIsFixture = false;
     const audioUrl = URL.createObjectURL(file);
     studentAudio.src = audioUrl;
     studentAudio.load();
@@ -120,6 +122,7 @@
       if (!resp.ok) throw new Error('Cannot fetch fixture audio');
       const blob = await resp.blob();
       recordedBlob = blob;
+      recordedBlobIsFixture = true;
       studentAudio.src = '/static/fixtures/seap_intro_fixture.wav';
       studentAudio.load();
       audioDurationText.textContent = 'Thời lượng: 00:15';
@@ -140,6 +143,7 @@
   async function startRecording() {
     clearRecordError();
     audioChunks = [];
+    recordedBlobIsFixture = false;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showRecordError('Trình duyệt của bạn không hỗ trợ ghi âm trực tiếp (Web Audio API không khả dụng).');
@@ -297,7 +301,13 @@
     clearAnalyzeError();
 
     const formData = new FormData();
-    formData.append('file', recordedBlob, 'student_recording.wav');
+    const filename = recordedBlobIsFixture ? 'seap_intro_fixture.wav' : (recordedBlob.name || 'student_recording.wav');
+    formData.append('file', recordedBlob, filename);
+    formData.append('cloud_asr_consent', 'true');
+
+    if (recordedBlobIsFixture) {
+      formData.append('is_fixture', 'true');
+    }
 
     // Check if simulate is needed via URL or test runner
     const urlParams = new URLSearchParams(window.location.search);
