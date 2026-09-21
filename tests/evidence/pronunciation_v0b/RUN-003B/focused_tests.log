@@ -1,0 +1,40 @@
+
+test_16_trusted_non_identity_source_canonical_conversion (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_16_trusted_non_identity_source_canonical_conversion) ... ok
+test_17_forged_source_hash_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_17_forged_source_hash_rejected) ... ok
+test_18_wrong_canonical_hash_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_18_wrong_canonical_hash_rejected) ... ok
+test_19_identity_provenance_hash_mismatch_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_19_identity_provenance_hash_mismatch_rejected) ... ok
+test_20_forged_nonzero_source_hash_conversion_rejected_or_unverified (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_20_forged_nonzero_source_hash_conversion_rejected_or_unverified) ... ok
+test_21_forged_source_ref_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_21_forged_source_ref_rejected) ... ok
+test_22_refs_differ_without_trusted_canonicalization_run_id_is_unverified (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_22_refs_differ_without_trusted_canonicalization_run_id_is_unverified) ... ok
+test_23_missing_source_provenance_is_unverified (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_23_missing_source_provenance_is_unverified) ... ok
+test_24_simulated_mode_flagged_on_fixture_adapter (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_24_simulated_mode_flagged_on_fixture_adapter) ... ok
+test_25_real_mode_flagged_on_pretrained_adapter (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_25_real_mode_flagged_on_pretrained_adapter) ... ok
+test_26_offline_strict_failure_when_snapshot_missing (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_26_offline_strict_failure_when_snapshot_missing) ... ok
+test_27_source_store_bytes_hash_mismatch_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_27_source_store_bytes_hash_mismatch_rejected) ... ok
+test_28_canonical_store_bytes_hash_mismatch_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_28_canonical_store_bytes_hash_mismatch_rejected) ... ok
+test_29_run_id_record_binding_mismatch_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_29_run_id_record_binding_mismatch_rejected) ... ok
+test_30_duck_typed_provenance_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_30_duck_typed_provenance_rejected) ... ok
+test_31_trusted_persisted_provenance_verified (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_31_trusted_persisted_provenance_verified) ... ok
+test_aligner_and_scorer_share_one_authoritative_map (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_aligner_and_scorer_share_one_authoritative_map) ... ok
+test_free_speech_mode_conservative_policy (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_free_speech_mode_conservative_policy) ... ok
+test_inf_acoustic_score_becomes_uncertain (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_inf_acoustic_score_becomes_uncertain) ... ok
+test_nan_acoustic_score_becomes_uncertain (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_nan_acoustic_score_becomes_uncertain) ... ok
+test_no_lossy_phone_collapse_for_contrasts (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_no_lossy_phone_collapse_for_contrasts) ... 
+Loading weights:   0%|          | 0/424 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 424/424 [00:00<00:00, 18413.02it/s]
+ok
+test_partially_unscorable_word_becomes_uncertain (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_partially_unscorable_word_becomes_uncertain) ... ok
+test_real_acoustic_model_inventory_is_phone_compatible (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_real_acoustic_model_inventory_is_phone_compatible) ... ok
+test_real_model_e2e_acoustic_run (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_real_model_e2e_acoustic_run) ... ok
+test_repeated_word_occurrence_anchors_intact (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_repeated_word_occurrence_anchors_intact) ... ok
+test_runtime_evidence_store_separation (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_runtime_evidence_store_separation) ... ok
+test_source_canonical_audio_refs_hash_matched (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_source_canonical_audio_refs_hash_matched) ... ok
+test_timestamp_inversion_rejected (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_timestamp_inversion_rejected) ... ok
+test_tone_is_not_mapped_to_ctc_blank (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_tone_is_not_mapped_to_ctc_blank) ... ok
+test_tone_remains_preserved_separately (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_tone_remains_preserved_separately) ... ok
+test_unknown_phone_resolves_to_unresolved_unsupported (tests.unit.test_pronunciation_v0b.TestPronunciationV0B.test_unknown_phone_resolves_to_unresolved_unsupported) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 9.484s
+
+OK

@@ -1,0 +1,9 @@
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+
+test_14_endpoint_simulated_pronunciation_metadata (tests.unit.test_student_ui.TestStudentUIV1.test_14_endpoint_simulated_pronunciation_metadata) ... 127.0.0.1 - - [21/Sep/2026 21:49:56] "POST /api/student/analyze HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.350s
+
+OK

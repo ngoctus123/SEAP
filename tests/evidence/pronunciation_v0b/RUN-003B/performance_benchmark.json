@@ -1,0 +1,16 @@
+{
+  "audio_duration_sec": 15.792,
+  "g2p_duration_sec": 0.001,
+  "model_inference_duration_sec": 10.5102,
+  "alignment_duration_sec": 0.044,
+  "scoring_duration_sec": 0.001,
+  "total_pronunciation_analysis_duration_sec": 10.5562,
+  "real_time_factor_rtf": 0.6685,
+  "hardware": {
+    "device": "CPU",
+    "sample_rate": 16000,
+    "frame_stride_ms": 20.0,
+    "python_version": "3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.19045-SP0"
+  }
+}

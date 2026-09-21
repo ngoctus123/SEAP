@@ -1,0 +1,7 @@
+PYTHON VERSION: Python 3.11.15
+COMMAND: uv pip check --python G:\NCKH_SEAP\.venv_isolated_py311\Scripts\python.exe
+EXIT_CODE: 0
+
+Using Python 3.11.15 environment at: .venv_isolated_py311
+Checked 82 packages in 87ms
+All installed packages are compatible

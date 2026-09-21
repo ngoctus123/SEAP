@@ -1,0 +1,13 @@
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+
+test_16_endpoint_real_acoustic_pronunciation_metadata_and_badge_negative (tests.unit.test_student_ui.TestStudentUIV1.test_16_endpoint_real_acoustic_pronunciation_metadata_and_badge_negative)
+Verify POST /api/student/analyze executes real acoustic model path when simulate=false. ... 
+Loading weights:   0%|          | 0/424 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 424/424 [00:00<00:00, 10871.98it/s]
+127.0.0.1 - - [21/Sep/2026 21:50:14] "POST /api/student/analyze HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 10.452s
+
+OK

@@ -1,0 +1,12 @@
+SEAP-PRONUNCIATION-V0B RUN-003B Execution Environment
+===================================================
+Python Version: 3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]
+Platform:       Windows-10-10.0.19045-SP0
+Processor:      Intel64 Family 6 Model 78 Stepping 3, GenuineIntel
+Execution Mode: REAL_ACOUSTIC
+Is Simulated:   False
+Device:         CPU
+Model ID:       facebook/wav2vec2-xlsr-53-espeak-cv-ft
+Model Revision: 2c733782da5604684829819a5eb744c193fe9398
+Offline Mode:   local_files_only=True (fails closed if absent)
+Lockfile:       tests/runtime/pronunciation-py311-cpu.lock

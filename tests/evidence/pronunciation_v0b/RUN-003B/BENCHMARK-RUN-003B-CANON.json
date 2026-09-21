@@ -1,0 +1,10 @@
+{
+  "run_id": "BENCHMARK-RUN-003B-CANON",
+  "source_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "canonical_sha256": "3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94",
+  "source_store_ref": "fixture://seap_intro_fixture.wav",
+  "canonical_store_ref": "fixture://seap_intro_fixture.wav",
+  "conversion_applied": false,
+  "timestamp_utc": "2026-09-21T14:49:20.534647+00:00",
+  "processor_revision": "1.0.0"
+}

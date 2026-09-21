@@ -1,0 +1,34 @@
+================================================================================
+SEAP-PRONUNCIATION-V0B TEST EXECUTION RECORD (RUN-003B)
+================================================================================
+Timestamp (UTC): 2026-09-21T14:38:55.192613+00:00
+Completed (UTC): 2026-09-21T14:46:16.176984+00:00
+Total Duration:  440.98s
+Tested Git HEAD: b0631ada51c866ba7da602495dfac9306b686e74 (dirty=False, source_dirty=False, evidence_dirty=False)
+Tested Branch:   master
+Model:           facebook/wav2vec2-xlsr-53-espeak-cv-ft (rev: 2c733782da5604684829819a5eb744c193fe9398)
+Device:          CPU (Intel64 Family 6 Model 78 Stepping 3, GenuineIntel)
+Overall Exit:    0 (PASS)
+
+--------------------------------------------------------------------------------
+SUITE SUMMARIES:
+--------------------------------------------------------------------------------
+[PASS] Targeted Pronunciation V0B     | Exit: 0 | Tests: 31 | Passed: 31 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 80.92s
+[PASS] Targeted Pronunciation V0      | Exit: 0 | Tests: 18 | Passed: 18 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 36.51s
+[PASS] Targeted Student UI            | Exit: 0 | Tests: 16 | Passed: 16 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 47.65s
+[PASS] Targeted VERIFY00-UI-C2        | Exit: 0 | Tests: 28 | Passed: 28 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 28.84s
+[PASS] Targeted VERIFY00 Evidence     | Exit: 0 | Tests: 31 | Passed: 31 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 6.21s
+[PASS] Targeted CVD Regression        | Exit: 0 | Tests: 63 | Passed: 63 | Skipped: 0 | Failed: 0 | Errors: 0 | Time: 13.87s
+[PASS] Full Test Discovery Suite      | Exit: 0 | Tests: 505 | Passed: 437 | Skipped: 68 | Failed: 0 | Errors: 0 | Time: 226.98s
+
+--------------------------------------------------------------------------------
+GIT STATUS SNAPSHOT AT TEST START:
+--------------------------------------------------------------------------------
+Source code dirty:   False
+Evidence output dirty: False
+Overall worktree status:
+CLEAN
+
+================================================================================
+OVERALL VERDICT: ACCEPTANCE READY
+================================================================================
