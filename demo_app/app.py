@@ -128,6 +128,8 @@ class ASROrchestrationResult:
     provider: str = ""
     filename: str = ""
     evidence_store_ref: Optional[str] = None
+    source_audio_store_ref: Optional[str] = None
+    canonical_audio_store_ref: Optional[str] = None
 
 
 def orchestrate_asr_pipeline(
@@ -160,7 +162,7 @@ def orchestrate_asr_pipeline(
             is_simulated=False
         )
 
-    # Evidence store: persist immutable original request bytes to disk
+    # Evidence store: persist immutable original request bytes to disk (Strategy A)
     evidence_dir = os.path.join(BASE_DIR, "evidence_store")
     os.makedirs(evidence_dir, exist_ok=True)
     incoming_raw_hash = hashlib.sha256(audio_bytes).hexdigest()
@@ -168,7 +170,8 @@ def orchestrate_asr_pipeline(
     if not os.path.exists(evidence_path):
         with open(evidence_path, "wb") as ef:
             ef.write(audio_bytes)
-    client_metadata["evidence_store_ref"] = f"evidence_store/{incoming_raw_hash}.raw"
+    source_store_ref = f"demo_app/evidence_store/{incoming_raw_hash}.raw"
+    client_metadata["source_audio_store_ref"] = source_store_ref
 
     incoming_sha256 = hashlib.sha256(audio_bytes).hexdigest()
     canonical_fixture_sha256 = get_fixture_sha256()
@@ -210,6 +213,17 @@ def orchestrate_asr_pipeline(
             adapter_calls=0,
             is_simulated=False
         )
+
+    # Persist authentic canonical bytes to evidence store (Strategy A: C-01)
+    canonical_bytes = canon_res.canonical_bytes
+    canon_raw_hash = hashlib.sha256(canonical_bytes).hexdigest()
+    canon_evidence_path = os.path.join(evidence_dir, f"{canon_raw_hash}.raw")
+    if not os.path.exists(canon_evidence_path):
+        with open(canon_evidence_path, "wb") as cf:
+            cf.write(canonical_bytes)
+    canon_store_ref = f"demo_app/evidence_store/{canon_raw_hash}.raw"
+    client_metadata["canonical_audio_store_ref"] = canon_store_ref
+    client_metadata["evidence_store_ref"] = canon_store_ref
 
     # STEP 2: Audio QA Gatekeeper (Runs BEFORE any ASR model/adapter or provider key checks)
     qa_report = analyze_audio_bytes(canon_res.canonical_bytes, filename=filename)
@@ -444,7 +458,9 @@ def orchestrate_asr_pipeline(
         model=model_used,
         provider=provider_used,
         filename=filename,
-        evidence_store_ref=client_metadata.get("evidence_store_ref")
+        evidence_store_ref=canon_store_ref,
+        source_audio_store_ref=source_store_ref,
+        canonical_audio_store_ref=canon_store_ref
     )
 
 
@@ -848,6 +864,9 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 provider=asr_res.provider,
                 filename=filename,
                 canonical_audio_bytes=asr_res.canonical_audio_bytes,
+                source_audio_store_ref=asr_res.source_audio_store_ref,
+                canonical_audio_store_ref=asr_res.canonical_audio_store_ref,
+                evidence_store_ref=asr_res.canonical_audio_store_ref,
                 adapter_calls=asr_res.adapter_calls,
                 is_simulated=asr_res.is_simulated,
                 execution_mode=exec_mode

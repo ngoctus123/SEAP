@@ -424,7 +424,7 @@ class TestAudioVerify00Evidence(unittest.TestCase):
         self.store.init_case(case_id=case_id, intended_script="Testing provenance")
 
         source_bytes = b"SOURCE_RAW_WEBM_OPUS_CONTAINER_12345"
-        canon_bytes = b"CANONICAL_PCM_16K_MONO_AUDIO_67890"
+        canon_bytes = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00" + b"CANONICAL_PCM_16K_MONO_AUDIO_67890"
 
         source_sha = hashlib.sha256(source_bytes).hexdigest()
         canon_sha = hashlib.sha256(canon_bytes).hexdigest()

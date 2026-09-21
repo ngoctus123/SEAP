@@ -1,9 +1,9 @@
 {
-  "run_id": "RUN-CASE-SIM-001-BEFORE-1789919339",
+  "run_id": "RUN-CASE-SIM-001-BEFORE-1789950807",
   "case_id": "CASE-SIM-001",
   "phase": "BEFORE",
-  "timestamp_utc": "2026-09-20T15:48:59.903331+00:00",
-  "git_head": "389418aa5d417c14856ab2172e16473b421c3385",
+  "timestamp_utc": "2026-09-21T00:33:27.453063+00:00",
+  "git_head": "d1be2d34a21a611a59b0aa2a267fbcb9249e6983",
   "git_dirty": true,
   "is_simulated": true,
   "execution_mode": "SIMULATION_FIXTURE",

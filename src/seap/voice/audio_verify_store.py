@@ -35,9 +35,12 @@ from seap.voice.contracts import (
     TimestampCoordinate
 )
 from seap.voice.groq_adapter import parse_words_from_groq, parse_segments_from_groq
+from seap.audio.canonicalize import canonicalize_audio
 
-# Default evidence root directory
-DEFAULT_VERIFY00_DIR = Path(__file__).resolve().parent.parent.parent.parent / "tests" / "evidence" / "audio_verify00"
+# Authoritative repository and evidence root directories
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+DEFAULT_VERIFY00_DIR = REPO_ROOT / "tests" / "evidence" / "audio_verify00"
+DEFAULT_EVIDENCE_STORE_DIR = REPO_ROOT / "demo_app" / "evidence_store"
 
 
 class ScientificClassification(str, Enum):
@@ -247,9 +250,32 @@ def select_latest_revision(artifacts: List[Dict[str, Any]]) -> Optional[Dict[str
 class AudioVerifyStore:
     """Manager for SEAP VERIFY00 paired audio evidence directory structures."""
 
-    def __init__(self, root_dir: Optional[Path] = None):
+    def __init__(self, root_dir: Optional[Path] = None, evidence_store_dir: Optional[Path] = None):
         self.root_dir = Path(root_dir) if root_dir else DEFAULT_VERIFY00_DIR
         self.root_dir.mkdir(parents=True, exist_ok=True)
+        self.evidence_store_dir = Path(evidence_store_dir) if evidence_store_dir else DEFAULT_EVIDENCE_STORE_DIR
+        self.evidence_store_dir.mkdir(parents=True, exist_ok=True)
+
+    def resolve_evidence_ref(self, ref: str) -> Path:
+        """Resolve a store reference string to an absolute path on disk."""
+        if not ref:
+            raise ValueError("Evidence reference cannot be empty")
+        ref_path = Path(ref)
+        if ref_path.is_absolute():
+            return ref_path
+
+        # 1. Try relative to repo root (e.g. demo_app/evidence_store/<hash>.raw)
+        repo_cand = REPO_ROOT / ref_path
+        if repo_cand.exists():
+            return repo_cand
+
+        # 2. Try inside self.evidence_store_dir with basename
+        ev_cand = self.evidence_store_dir / ref_path.name
+        if ev_cand.exists():
+            return ev_cand
+
+        # 3. Default to repo root candidate
+        return repo_cand
 
     def get_case_dir(self, case_id: str) -> Path:
         norm_id = case_id.strip().upper()
@@ -356,17 +382,95 @@ class AudioVerifyStore:
                 f"use a retake revision identity (e.g. '{norm_phase}-R2') instead."
             )
 
-        # Hashes & Provenance Separation (P1-01)
+        # Hashes & Provenance Separation (C-01, C-04)
+        if not audio_bytes or len(audio_bytes) == 0:
+            raise ValueError("audio_bytes is required and cannot be empty")
         source_audio_sha256 = hashlib.sha256(audio_bytes).hexdigest()
-        if canonical_audio_bytes is not None:
-            canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
-        elif provenance and getattr(provenance, "canonical_sha256", None):
-            canonical_audio_sha256 = provenance.canonical_sha256
-        else:
-            canonical_audio_sha256 = source_audio_sha256
 
-        resolved_source_ref = source_audio_store_ref or f"demo_app/evidence_store/{source_audio_sha256}.raw"
-        resolved_canon_ref = canonical_audio_store_ref or evidence_store_ref or f"demo_app/evidence_store/{canonical_audio_sha256}.raw"
+        # Authentic canonical bytes handling (C-04)
+        if canonical_audio_bytes is not None:
+            if not canonical_audio_bytes.startswith(b"RIFF"):
+                raise ValueError("canonical_audio_bytes must be authentic WAV starting with RIFF header")
+            canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
+        elif audio_bytes.startswith(b"RIFF"):
+            canonical_audio_bytes = audio_bytes
+            canonical_audio_sha256 = source_audio_sha256
+        else:
+            # Source is non-WAV (e.g. WebM/Opus) and canonical bytes not provided -> attempt canonicalization
+            canon_res = canonicalize_audio(audio_bytes, filename=filename)
+            if canon_res.success and canon_res.canonical_bytes and canon_res.canonical_bytes.startswith(b"RIFF"):
+                canonical_audio_bytes = canon_res.canonical_bytes
+                canonical_audio_sha256 = hashlib.sha256(canonical_audio_bytes).hexdigest()
+            else:
+                raise ValueError(
+                    f"Non-WAV source audio ('{filename}') requires authentic canonical WAV bytes. "
+                    "Refusing dangerous fallback of relabeling arbitrary source bytes as canonical."
+                )
+
+        # Strategy A - Global Content-Addressed Store persistence & validation (C-01, C-03)
+        # 1. Source ref & artifact
+        if source_audio_store_ref:
+            src_disk_path = self.resolve_evidence_ref(source_audio_store_ref)
+            if not src_disk_path.exists():
+                raise FileNotFoundError(f"Supplied source_audio_store_ref does not exist: {source_audio_store_ref} (checked: {src_disk_path})")
+            actual_src_sha = hashlib.sha256(src_disk_path.read_bytes()).hexdigest()
+            if actual_src_sha != source_audio_sha256:
+                raise ValueError(f"Supplied source_audio_store_ref hash mismatch: expected {source_audio_sha256}, got {actual_src_sha}")
+            resolved_source_ref = source_audio_store_ref
+        else:
+            resolved_source_ref = f"demo_app/evidence_store/{source_audio_sha256}.raw"
+            src_disk_path = self.evidence_store_dir / f"{source_audio_sha256}.raw"
+            if not src_disk_path.exists():
+                src_disk_path.write_bytes(audio_bytes)
+            if not src_disk_path.exists() or hashlib.sha256(src_disk_path.read_bytes()).hexdigest() != source_audio_sha256:
+                raise RuntimeError(f"Failed to persist or verify source audio artifact at {src_disk_path}")
+
+        # 2. Canonical ref & artifact
+        if canonical_audio_store_ref:
+            can_disk_path = self.resolve_evidence_ref(canonical_audio_store_ref)
+            if not can_disk_path.exists():
+                raise FileNotFoundError(f"Supplied canonical_audio_store_ref does not exist: {canonical_audio_store_ref} (checked: {can_disk_path})")
+            actual_can_sha = hashlib.sha256(can_disk_path.read_bytes()).hexdigest()
+            if actual_can_sha != canonical_audio_sha256:
+                raise ValueError(f"Supplied canonical_audio_store_ref hash mismatch: expected {canonical_audio_sha256}, got {actual_can_sha}")
+            resolved_canon_ref = canonical_audio_store_ref
+        else:
+            resolved_canon_ref = f"demo_app/evidence_store/{canonical_audio_sha256}.raw"
+            can_disk_path = self.evidence_store_dir / f"{canonical_audio_sha256}.raw"
+            if not can_disk_path.exists():
+                can_disk_path.write_bytes(canonical_audio_bytes)
+            if not can_disk_path.exists() or hashlib.sha256(can_disk_path.read_bytes()).hexdigest() != canonical_audio_sha256:
+                raise RuntimeError(f"Failed to persist or verify canonical audio artifact at {can_disk_path}")
+
+        # 3. Contract: evidence_store_ref == canonical_audio_store_ref (C-02)
+        if evidence_store_ref and evidence_store_ref != resolved_canon_ref:
+            ev_disk_path = self.resolve_evidence_ref(evidence_store_ref)
+            if not ev_disk_path.exists():
+                raise FileNotFoundError(f"Supplied evidence_store_ref does not exist: {evidence_store_ref} (checked: {ev_disk_path})")
+            if hashlib.sha256(ev_disk_path.read_bytes()).hexdigest() != canonical_audio_sha256:
+                raise ValueError(f"Supplied evidence_store_ref hash mismatch: expected {canonical_audio_sha256}")
+        resolved_evidence_ref = resolved_canon_ref
+
+        # Phase audio files written BEFORE run.json (C-01, C-04)
+        canon_audio_file = phase_dir / "canonical_audio.wav"
+        canon_audio_file.write_bytes(canonical_audio_bytes)
+
+        # Legacy audio.wav copy for backwards compatibility
+        audio_file = phase_dir / "audio.wav"
+        audio_file.write_bytes(canonical_audio_bytes)
+
+        # Source audio recording with truthful extension
+        src_ext = Path(filename).suffix.lower() if filename and Path(filename).suffix else ".raw"
+        source_file = phase_dir / f"source_audio{src_ext}"
+        source_file.write_bytes(audio_bytes)
+
+        # Invariant Pre-check before persisting run.json (C-01, C-03)
+        if not src_disk_path.exists() or hashlib.sha256(src_disk_path.read_bytes()).hexdigest() != source_audio_sha256:
+            raise RuntimeError("Pre-persistence invariant failed: source artifact invalid or missing")
+        if not can_disk_path.exists() or hashlib.sha256(can_disk_path.read_bytes()).hexdigest() != canonical_audio_sha256:
+            raise RuntimeError("Pre-persistence invariant failed: canonical artifact invalid or missing")
+        if not canon_audio_file.exists() or not canon_audio_file.read_bytes().startswith(b"RIFF") or hashlib.sha256(canon_audio_file.read_bytes()).hexdigest() != canonical_audio_sha256:
+            raise RuntimeError("Pre-persistence invariant failed: canonical_audio.wav invalid or hash mismatch")
 
         # Git metadata
         git_head, git_dirty = get_git_metadata()
@@ -416,33 +520,11 @@ class AudioVerifyStore:
             "no_speech_prob_present": prob_audit["no_speech_prob_present"],
             "adapter_calls": adapter_calls,
             "success": True,
-            "evidence_store_ref": resolved_canon_ref
+            "evidence_store_ref": resolved_evidence_ref
         }
 
-        # 1. Write run.json
+        # 1. Write run.json ONLY after all invariants pass
         run_path.write_text(json.dumps(run_data, indent=2, ensure_ascii=False), encoding="utf-8")
-
-        # 1b. Write canonical_audio.wav strictly using canonical_audio_bytes (UI-P1-01)
-        canon_audio_file = phase_dir / "canonical_audio.wav"
-        if not canon_audio_file.exists():
-            if canonical_audio_bytes:
-                canon_audio_file.write_bytes(canonical_audio_bytes)
-            elif audio_bytes:
-                canon_audio_file.write_bytes(audio_bytes)
-
-        # Legacy audio.wav copy for backwards compatibility
-        audio_file = phase_dir / "audio.wav"
-        if not audio_file.exists():
-            if canonical_audio_bytes:
-                audio_file.write_bytes(canonical_audio_bytes)
-            elif audio_bytes:
-                audio_file.write_bytes(audio_bytes)
-
-        # 1c. Write source audio recording with truthful extension (UI-P1-01)
-        src_ext = Path(filename).suffix.lower() if filename and Path(filename).suffix else ".raw"
-        source_file = phase_dir / f"source_audio{src_ext}"
-        if not source_file.exists() and audio_bytes:
-            source_file.write_bytes(audio_bytes)
 
         # 2. Write provider_raw_sanitized.json
         sanitized_raw = sanitize_provider_response(raw_provider_resp)

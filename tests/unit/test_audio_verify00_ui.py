@@ -21,6 +21,7 @@ import tempfile
 import threading
 import urllib.request
 import urllib.error
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -78,6 +79,35 @@ class TestAudioVerify00UI(unittest.TestCase):
         )
         try:
             with urllib.request.urlopen(req, timeout=5) as res:
+                data = json.loads(res.read().decode("utf-8"))
+                return res.status, data
+        except urllib.error.HTTPError as e:
+            err_data = json.loads(e.read().decode("utf-8"))
+            return e.code, err_data
+
+    def _api_post_multipart(self, path: str, fields: dict, files: dict):
+        url = f"http://127.0.0.1:{self.port}{path}"
+        boundary = "----WebKitFormBoundarySEAPVerify00UIC"
+        body = bytearray()
+        for k, v in fields.items():
+            body.extend(f"--{boundary}\r\n".encode("utf-8"))
+            body.extend(f'Content-Disposition: form-data; name="{k}"\r\n\r\n'.encode("utf-8"))
+            body.extend(f"{v}\r\n".encode("utf-8"))
+        for field_name, (filename, file_bytes) in files.items():
+            body.extend(f"--{boundary}\r\n".encode("utf-8"))
+            body.extend(f'Content-Disposition: form-data; name="{field_name}"; filename="{filename}"\r\n'.encode("utf-8"))
+            body.extend(b"Content-Type: application/octet-stream\r\n\r\n")
+            body.extend(file_bytes)
+            body.extend(b"\r\n")
+        body.extend(f"--{boundary}--\r\n".encode("utf-8"))
+        req = urllib.request.Request(
+            url,
+            data=bytes(body),
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as res:
                 data = json.loads(res.read().decode("utf-8"))
                 return res.status, data
         except urllib.error.HTTPError as e:
@@ -642,6 +672,176 @@ class TestAudioVerify00UI(unittest.TestCase):
         new_comp_files = [f.name for f in existing_comps_after]
         self.assertIn("before_after_comparison.json", new_comp_files)
         self.assertTrue(any("-r" in fn for fn in new_comp_files))
+
+    def test_20_webm_opus_production_orchestration_provenance_and_serving(self):
+        """UI-C-05: Real WebM/Opus fixture through production orchestration path preserves provenance and authentic WAV serving."""
+        fixture_path = _REPO_ROOT / "tests" / "fixtures" / "sample_webm_opus.webm"
+        self.assertTrue(fixture_path.exists(), "tests/fixtures/sample_webm_opus.webm must exist")
+        webm_bytes = fixture_path.read_bytes()
+        source_sha = hashlib.sha256(webm_bytes).hexdigest()
+
+        # Execute through production REST endpoint
+        status, res = self._api_post_multipart(
+            "/api/verify00/cases/CASE-UI-001/phases/BEFORE-R8",
+            fields={"simulate": "true", "mock_text": "Kính chào hội đồng khoa học"},
+            files={"file": ("sample_webm_opus.webm", webm_bytes)}
+        )
+        self.assertEqual(status, 200, f"Expected 200 from phase run, got {status}: {res}")
+        run_data = res["run"]
+
+        # Invariant 1: source_sha != canonical_sha
+        self.assertEqual(run_data["source_audio_sha256"], source_sha)
+        self.assertNotEqual(run_data["source_audio_sha256"], run_data["canonical_audio_sha256"])
+        canonical_sha = run_data["canonical_audio_sha256"]
+
+        # Invariant 2: source ref exists & hash matches
+        source_ref = run_data["source_audio_store_ref"]
+        src_path = self.store.resolve_evidence_ref(source_ref)
+        self.assertTrue(src_path.exists(), f"Source ref artifact must exist on disk: {src_path}")
+        self.assertEqual(hashlib.sha256(src_path.read_bytes()).hexdigest(), source_sha)
+
+        # Invariant 3: canonical ref exists & hash matches
+        canon_ref = run_data["canonical_audio_store_ref"]
+        can_path = self.store.resolve_evidence_ref(canon_ref)
+        self.assertTrue(can_path.exists(), f"Canonical ref artifact must exist on disk: {can_path}")
+        self.assertEqual(hashlib.sha256(can_path.read_bytes()).hexdigest(), canonical_sha)
+
+        # Invariant 4: evidence_store_ref == canonical_audio_store_ref contract (C-02)
+        self.assertEqual(run_data["evidence_store_ref"], canon_ref)
+
+        # Invariant 5: canonical_audio.wav exists, starts with RIFF/WAVE, hash == canonical_sha
+        case_dir = self.store.get_case_dir("CASE-UI-001")
+        phase_dir = case_dir / "before-r8"
+        canon_wav_path = phase_dir / "canonical_audio.wav"
+        self.assertTrue(canon_wav_path.exists(), "canonical_audio.wav must exist on disk")
+        canon_wav_bytes = canon_wav_path.read_bytes()
+        self.assertTrue(canon_wav_bytes.startswith(b"RIFF"), "canonical_audio.wav must start with RIFF")
+        self.assertIn(b"WAVE", canon_wav_bytes[:12], "canonical_audio.wav header must contain WAVE")
+        self.assertEqual(hashlib.sha256(canon_wav_bytes).hexdigest(), canonical_sha)
+
+        # Invariant 6: served /audio bytes hash == canonical_sha, Content-Type == audio/wav
+        audio_url = f"http://127.0.0.1:{self.port}/api/verify00/cases/CASE-UI-001/phases/BEFORE-R8/audio"
+        with urllib.request.urlopen(audio_url, timeout=5) as a_res:
+            self.assertEqual(a_res.status, 200)
+            self.assertEqual(a_res.headers.get("Content-Type"), "audio/wav")
+            served_bytes = a_res.read()
+            self.assertTrue(served_bytes.startswith(b"RIFF"))
+            self.assertEqual(hashlib.sha256(served_bytes).hexdigest(), canonical_sha)
+
+    def test_21_store_phase_run_fails_closed_on_missing_or_tampered_refs(self):
+        """UI-C-03: AudioVerifyStore.store_phase_run fails closed on missing supplied ref, invalid ref, or hash mismatch."""
+        case_id = "CASE-UI-FAILCLOSED-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing fail closed")
+        case_dir = self.store.get_case_dir(case_id)
+        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+
+        # 1. Missing supplied source_audio_store_ref -> reject
+        with self.assertRaises(FileNotFoundError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=dummy_wav,
+                source_audio_store_ref="demo_app/evidence_store/totally_nonexistent_hash_123456789.raw",
+                raw_provider_resp={"text": "Fail test", "segments": []}
+            )
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not be persisted if source ref is missing")
+
+        # 2. Missing supplied canonical_audio_store_ref -> reject
+        with self.assertRaises(FileNotFoundError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=dummy_wav,
+                canonical_audio_bytes=dummy_wav,
+                canonical_audio_store_ref="demo_app/evidence_store/totally_nonexistent_canonical_12345.raw",
+                raw_provider_resp={"text": "Fail test", "segments": []}
+            )
+        self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not be persisted if canonical ref is missing")
+
+        # 3. Hash mismatch on supplied ref -> reject
+        tampered_file = self.store.evidence_store_dir / "tampered_artifact_test.raw"
+        tampered_file.write_bytes(b"TAMPERED_BYTES_DIFFERENT_FROM_AUDIO")
+        tampered_ref = f"demo_app/evidence_store/{tampered_file.name}"
+
+        try:
+            with self.assertRaises(ValueError):
+                self.store.store_phase_run(
+                    case_id=case_id,
+                    phase="BEFORE",
+                    audio_bytes=dummy_wav,
+                    source_audio_store_ref=tampered_ref,
+                    raw_provider_resp={"text": "Fail test", "segments": []}
+                )
+            self.assertFalse((case_dir / "before" / "run.json").exists(), "run.json must not be persisted on hash mismatch")
+        finally:
+            if tampered_file.exists():
+                tampered_file.unlink()
+
+    def test_22_forbid_relabeling_arbitrary_source_as_canonical(self):
+        """UI-C-04: Non-WAV source audio without authentic canonical bytes fails closed without relabeling."""
+        case_id = "CASE-UI-RELABEL-001"
+        self.store.init_case(case_id=case_id, intended_script="Testing relabeling guard")
+        case_dir = self.store.get_case_dir(case_id)
+
+        # Corrupt non-WAV bytes that cannot be canonicalized
+        corrupt_audio = b"\x1a\x45\xdf\xa3CORRUPT_NOT_WAV_BYTES_NO_CANONICAL"
+
+        with self.assertRaises(ValueError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=corrupt_audio,
+                filename="corrupt_recording.raw",
+                raw_provider_resp={"text": "Should not write", "segments": []}
+            )
+        self.assertFalse((case_dir / "before" / "canonical_audio.wav").exists())
+        self.assertFalse((case_dir / "before" / "run.json").exists())
+
+        # Non-WAV bytes explicitly passed as canonical_audio_bytes must also be rejected
+        with self.assertRaises(ValueError):
+            self.store.store_phase_run(
+                case_id=case_id,
+                phase="BEFORE",
+                audio_bytes=corrupt_audio,
+                canonical_audio_bytes=b"FAKE_CANONICAL_BYTES_WITHOUT_RIFF",
+                filename="corrupt_recording.raw",
+                raw_provider_resp={"text": "Should not write", "segments": []}
+            )
+        self.assertFalse((case_dir / "before" / "run.json").exists())
+
+    def test_23_case_sim_production_path_creates_all_referenced_artifacts(self):
+        """UI-C-06: Simulated case production path creates all referenced artifacts without manual pre-creation."""
+        case_id = "CASE-UI-SIM-002"
+        self.store.init_case(
+            case_id=case_id,
+            intended_script="Kịch bản kiểm thử tự động quy trình simulation CASE-SIM",
+            target_spans=["kiểm thử tự động"]
+        )
+
+        dummy_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+
+        # Call store_phase_run WITHOUT pre-creating any files in evidence store
+        run_res = self.store.store_phase_run(
+            case_id=case_id,
+            phase="BEFORE",
+            audio_bytes=dummy_wav,
+            canonical_audio_bytes=dummy_wav,
+            raw_provider_resp={"text": "Kịch bản kiểm thử", "segments": []},
+            is_simulated=True,
+            execution_mode="SIMULATION_FIXTURE"
+        )
+
+        # Invariants: both refs must resolve and match declared hashes
+        src_path = self.store.resolve_evidence_ref(run_res["source_audio_store_ref"])
+        self.assertTrue(src_path.exists())
+        self.assertEqual(hashlib.sha256(src_path.read_bytes()).hexdigest(), run_res["source_audio_sha256"])
+
+        can_path = self.store.resolve_evidence_ref(run_res["canonical_audio_store_ref"])
+        self.assertTrue(can_path.exists())
+        self.assertEqual(hashlib.sha256(can_path.read_bytes()).hexdigest(), run_res["canonical_audio_sha256"])
+
+        # Legacy contract
+        self.assertEqual(run_res["evidence_store_ref"], run_res["canonical_audio_store_ref"])
 
 
 if __name__ == "__main__":
