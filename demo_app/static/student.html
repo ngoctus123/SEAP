@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEAP • Học viên Luyện nói (Student UI V1)</title>
+  <link rel="stylesheet" href="/static/student.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🎙️</div>
+        <div class="brand-info">
+          <span class="brand-title">SEAP • Học viên Luyện nói</span>
+          <span class="brand-tag">Giao diện Học viên V1</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn-research-switch" title="Chuyển sang Bảng Nghiên cứu Đối chứng VERIFY00">
+          <span>🔬</span> Bảng Nghiên cứu
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Student Container: Exactly 3 Functional Areas -->
+  <main class="student-container">
+
+    <!-- AREA 1: RECORDING (Khu vực Thu âm) -->
+    <section class="student-card area-record" id="areaRecord" aria-label="Khu vực thu âm bài nói">
+      <div class="card-header">
+        <span class="step-badge">Khu vực 1</span>
+        <h2 class="card-title">Thu âm bài nói</h2>
+      </div>
+
+      <div class="record-body">
+        <!-- Live status indicator -->
+        <div class="record-status-bar" id="recordStatusBar">
+          <span class="status-pulse-dot" id="statusPulseDot"></span>
+          <span class="status-text" id="recordStatusText">Chưa có bản ghi âm.</span>
+          <span class="record-timer" id="recordTimer" style="display: none;">00:00</span>
+        </div>
+
+        <!-- Recording wave animation bar -->
+        <div class="sound-wave-container" id="soundWaveContainer" style="display: none;" aria-hidden="true">
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+        </div>
+
+        <!-- Single Primary Action per state -->
+        <div class="record-actions">
+          <button type="button" class="btn btn-record-primary" id="startRecordBtn">
+            <span class="btn-icon">🎙️</span>
+            <span class="btn-label">Bắt đầu thu âm</span>
+          </button>
+
+          <button type="button" class="btn btn-record-stop" id="stopRecordBtn" style="display: none;">
+            <span class="btn-icon">⏹</span>
+            <span class="btn-label">Dừng thu</span>
+          </button>
+        </div>
+
+        <!-- Inline error box for microphone or device errors -->
+        <div class="inline-error" id="recordErrorBox" style="display: none;" role="alert">
+          <span class="error-icon">⚠️</span>
+          <span class="error-msg" id="recordErrorMessage"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA 2: LISTEN / ANALYZE (Khu vực Nghe & Phân tích) -->
+    <section class="student-card area-listen-analyze" id="areaListenAnalyze" aria-label="Khu vực nghe lại và gửi phân tích">
+      <div class="card-header">
+        <span class="step-badge">Khu vực 2</span>
+        <h2 class="card-title">Nghe lại & Phân tích</h2>
+      </div>
+
+      <div class="listen-body">
+        <!-- Audio playback interface -->
+        <div class="audio-player-wrapper">
+          <audio id="studentAudio" controls preload="metadata" class="native-audio-player">
+            Trình duyệt của bạn không hỗ trợ phát âm thanh HTML5.
+          </audio>
+          <div class="audio-meta" id="audioMetaInfo">
+            <span id="audioDurationText">Thời lượng: --:--</span>
+          </div>
+        </div>
+
+        <!-- Active CTA & Secondary Action -->
+        <div class="analyze-actions">
+          <button type="button" class="btn btn-analyze-primary" id="analyzeBtn" disabled>
+            <span class="btn-icon" id="analyzeBtnIcon">⚡</span>
+            <span class="btn-label" id="analyzeBtnLabel">Phân tích bài nói</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="rerecordBtn" style="display: none;">
+            <span class="btn-icon">🔄</span>
+            <span class="btn-label">Thu lại</span>
+          </button>
+        </div>
+
+        <!-- Loading indicator -->
+        <div class="inline-loading" id="analyzeLoadingBox" style="display: none;" role="status">
+          <div class="spinner"></div>
+          <span class="loading-text">Đang phân tích bài nói...</span>
+        </div>
+
+        <!-- Inline error box for analysis failure -->
+        <div class="inline-error" id="analyzeErrorBox" style="display: none;" role="alert">
+          <div class="error-content">
+            <span class="error-icon">⚠️</span>
+            <span class="error-msg" id="analyzeErrorMessage">Không thể phân tích bản ghi.</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-retry" id="retryAnalyzeBtn">Thử lại</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA 3: RESULTS (Khu vực Kết quả: 2 Bản Nhận Dạng) -->
+    <section class="student-card area-results" id="areaResults" aria-label="Khu vực kết quả nhận dạng và hiệu đính" style="display: none;">
+      <div class="card-header results-header">
+        <div class="header-left">
+          <span class="step-badge">Khu vực 3</span>
+          <h2 class="card-title">Kết quả Phân tích & Hiệu đính</h2>
+        </div>
+        <!-- Highlight summary & Legend -->
+        <div class="corrections-summary-pill" id="correctionsSummaryPill">
+          <span class="summary-count" id="summaryCountText">0 đề xuất hiệu đính (chưa kiểm chứng)</span>
+        </div>
+      </div>
+
+      <!-- Instruction note -->
+      <div class="results-hint">
+        <span class="hint-icon">💡</span>
+        <span class="hint-text">Nhấn vào từ được tô màu để nghe lại đúng đoạn âm thanh tương ứng.</span>
+      </div>
+
+      <!-- Category Legend -->
+      <div class="category-legend">
+        <span class="legend-item"><span class="legend-dot dot-repetition"></span> LẶP (từ dư)</span>
+        <span class="legend-item"><span class="legend-dot dot-pronunciation"></span> PHÁT ÂM (đề xuất)</span>
+        <span class="legend-item"><span class="legend-dot dot-asr"></span> ASR? (từ vựng)</span>
+        <span class="legend-item"><span class="legend-dot dot-uncertain"></span> CẦN NGHE LẠI</span>
+      </div>
+
+      <!-- Exactly Two Side-by-Side (or Mobile Stacked) Columns -->
+      <div class="transcript-comparison-grid">
+
+        <!-- Column A: Raw Transcript (Immutable direct ASR output) -->
+        <div class="transcript-panel panel-raw">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">📄</span>
+              <h3 class="panel-title">BẢN NHẬN DẠNG NGUYÊN BẢN</h3>
+            </div>
+            <span class="panel-badge badge-immutable">Nguyên bản ASR</span>
+          </div>
+          <div class="panel-body" id="rawTranscriptContent" tabindex="0" aria-label="Nội dung bản nhận dạng nguyên bản">
+            <!-- Rendered with highlighted raw spans -->
+            <p class="transcript-text">Chưa có kết quả.</p>
+          </div>
+        </div>
+
+        <!-- Column B: Proposed Corrected Transcript (Separately synthesized) -->
+        <div class="transcript-panel panel-corrected">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">✨</span>
+              <h3 class="panel-title">BẢN HIỆU ĐÍNH ĐỀ XUẤT</h3>
+            </div>
+            <span class="panel-badge badge-unverified">Chưa kiểm chứng</span>
+          </div>
+          <div class="panel-body" id="correctedTranscriptContent" tabindex="0" aria-label="Nội dung bản hiệu đính đề xuất">
+            <!-- Rendered with highlighted corrected spans -->
+            <p class="transcript-text">Chưa có kết quả.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Toast / Floating timing notice for untimed highlights -->
+      <div class="timing-notice-toast" id="timingToast" style="display: none;" role="alert">
+        Chưa có mốc thời gian chính xác cho từ này.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>SEAP • Nền tảng Đánh giá Bằng chứng Giọng nói Đối chứng</span>
+      <span class="footer-status">Học viên V1 • An toàn & Minh bạch</span>
+    </div>
+  </footer>
+
+  <script src="/static/student.js"></script>
+</body>
+</html>

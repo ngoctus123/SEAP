@@ -34,6 +34,7 @@ from seap.voice.contracts import LiveASRAuthorization, AudioQualityReport
 from seap.voice.groq_adapter import GroqAdapter, GroqASRError
 from seap.voice.provider_budget import ProviderCallBudget
 from seap.voice.audio_verify_store import AudioVerifyStore, DEFAULT_VERIFY00_DIR, VALID_CLASSIFICATIONS
+from seap.voice.student_corrector import StudentCorrector
 
 _verify_store = AudioVerifyStore()
 
@@ -251,7 +252,7 @@ def orchestrate_asr_pipeline(
         )
 
     # STEP 3: Process Genuine Fixture Audio or Simulation Mode
-    if is_genuine_fixture:
+    if is_genuine_fixture and not mock_text:
         print("[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)")
         res_json, sim_delay_ms = generate_demo_mock(filename)
         provider_used = "SEAP Benchmark Fixture (Server-side Checksum Verified)"
@@ -506,6 +507,9 @@ class SEAPHandler(BaseHTTPRequestHandler):
         if path == "/" or path == "/index.html":
             file_path = os.path.join(STATIC_DIR, "index.html")
             self.serve_file(file_path, "text/html; charset=utf-8")
+        elif path == "/student" or path == "/student.html":
+            file_path = os.path.join(STATIC_DIR, "student.html")
+            self.serve_file(file_path, "text/html; charset=utf-8")
         elif path == "/api/status":
             self.handle_status()
         elif path == "/api/verify00/cases":
@@ -557,6 +561,8 @@ class SEAPHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/transcribe":
             self.handle_transcribe()
+        elif parsed.path == "/api/student/analyze":
+            self.handle_student_analyze()
         elif parsed.path == "/api/fixture/load":
             self.handle_fixture_load()
         elif parsed.path == "/api/verify00/cases":
@@ -686,6 +692,114 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.send_json(res.payload, res.status_code)
         else:
             self.send_json({"error": "Expected multipart/form-data"}, 400)
+
+    def handle_student_analyze(self):
+        content_length = int(self.headers.get("Content-Length", 0))
+        content_type = self.headers.get("Content-Type", "")
+        if content_length == 0:
+            self.send_json({"error": "No valid audio data received", "code": "NO_AUDIO_DATA"}, 400)
+            return
+
+        if "multipart/form-data" not in content_type:
+            self.send_json({"error": "Expected multipart/form-data", "code": "INVALID_CONTENT_TYPE"}, 400)
+            return
+
+        boundary_match = re.search(r"boundary=([^;]+)", content_type)
+        if not boundary_match:
+            self.send_json({"error": "Invalid multipart boundary", "code": "INVALID_BOUNDARY"}, 400)
+            return
+
+        boundary = boundary_match.group(1).strip()
+        body = self.rfile.read(content_length)
+        parts = body.split(f"--{boundary}".encode("utf-8"))
+        audio_bytes = None
+        filename = "student_recording.wav"
+        client_claims_fixture = False
+        client_cloud_consent = False
+        simulate = False
+        mock_text = None
+        intended_script = None
+        api_key = os.environ.get("GROQ_API_KEY", "").strip()
+
+        for p in parts:
+            if b'name="file"' in p:
+                fn_match = re.search(r'filename="([^"]+)"', p.decode("utf-8", errors="ignore"))
+                if fn_match:
+                    filename = fn_match.group(1)
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    content = p[header_end + 4:]
+                    if content.endswith(b"\r\n"):
+                        content = content[:-2]
+                    audio_bytes = content
+            elif b'name="is_fixture"' in p:
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                    if val in ("true", "1", "yes"):
+                        client_claims_fixture = True
+            elif b'name="cloud_asr_consent"' in p:
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                    if val in ("true", "1", "yes"):
+                        client_cloud_consent = True
+            elif b'name="simulate"' in p:
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    val = p[header_end + 4:].decode("utf-8", errors="ignore").strip().lower()
+                    if val in ("true", "1", "yes"):
+                        simulate = True
+            elif b'name="mock_text"' in p:
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    mock_text = p[header_end + 4:].decode("utf-8", errors="ignore").strip()
+            elif b'name="intended_script"' in p:
+                header_end = p.find(b"\r\n\r\n")
+                if header_end != -1:
+                    intended_script = p[header_end + 4:].decode("utf-8", errors="ignore").strip()
+
+        if not audio_bytes or len(audio_bytes) < 12:
+            self.send_json({"error": "No valid audio data received (fewer than 12 bytes)", "code": "NO_AUDIO_DATA"}, 400)
+            return
+
+        res = orchestrate_asr_pipeline(
+            audio_bytes=audio_bytes,
+            filename=filename,
+            client_cloud_consent=client_cloud_consent,
+            client_claims_fixture=client_claims_fixture,
+            simulate=simulate,
+            mock_text=mock_text,
+            api_key=api_key
+        )
+
+        if not res.success:
+            self.send_json(res.payload, res.status_code)
+            return
+
+        raw_transcript = res.payload.get("text", "")
+        duration = res.payload.get("duration_sec", 0.0) or res.payload.get("duration", 0.0)
+        if not duration and "audio_metadata" in res.payload:
+            duration = res.payload["audio_metadata"].get("duration_seconds", 0.0)
+        segments = res.payload.get("segments", [])
+
+        corrector = StudentCorrector()
+        raw_t, corr_t, candidates = corrector.analyze(
+            raw_transcript=raw_transcript,
+            segments=segments,
+            intended_script=intended_script
+        )
+
+        response_payload = {
+            "success": True,
+            "audio": {
+                "duration_sec": round(float(duration), 2) if duration else 0.0
+            },
+            "raw_transcript": raw_t,
+            "corrected_transcript": corr_t,
+            "corrections": [c.to_dict() for c in candidates]
+        }
+        self.send_json(response_payload, 200)
 
 
     def _read_json_body(self) -> Optional[dict]:
