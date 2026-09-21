@@ -14,7 +14,7 @@
 ## 1. Thông tin Phiên bản Git (Git Version Tracking)
 
 - **Baseline HEAD do Astra thẩm định:** `master @ 3f5c3a74d2b1b1e32175f8dee3d2f64294bbf60f`
-- **Mã nguồn được kiểm thử (Tested Code HEAD):** `master @ a96c083816b4d89a8290f2e1f26ed5c2a065156b`
+- **Mã nguồn được kiểm thử (Tested Code HEAD):** `master @ e81ad3e57f0734fc24e44c4339a6edf7b8fba567`
 - **Trạng thái working tree tại Tested HEAD:** `CLEAN` (`dirty=False`, 0 uncommitted changes)
 - **Nhánh thực thi:** `master`
 
@@ -202,7 +202,7 @@ Biên bản thực thi bằng máy đầy đủ được lưu tại:
 
 ## 11. Trạng thái Git Cuối cùng (Final Git Status)
 
-- **Tested Code Commit:** `a96c083816b4d89a8290f2e1f26ed5c2a065156b`
+- **Tested Code Commit:** `e81ad3e57f0734fc24e44c4339a6edf7b8fba567`
 - **Documentation & Evidence Commit:** Commit đồng bộ báo cáo bàn giao và biên bản thực thi máy.
 - **Working Tree:** `CLEAN`
 
