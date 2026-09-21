@@ -12,6 +12,8 @@
 **Local Pretrained Model:** `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (`rev: 2c733782da5604684829819a5eb744c193fe9398`)  
 **New Evidence Directory:** `tests/evidence/pronunciation_v0b/RUN-002/`  
 **Reviewer Manifest:** `tests/evidence/pronunciation_v0b/RUN-002/manifest.json`  
+**Tested Git HEAD:** `147ca1134032bdab279f9bec7866055cf2eaa1c3` (`dirty=False`)  
+**Test Execution Record:** `tests/evidence/pronunciation_v0b_test_execution_record.json`  
 
 ---
 
@@ -202,8 +204,8 @@ Executed via `tools/record_pronunciation_v0b_evidence.py` on Python 3.11.15:
 | **Targeted VERIFY00-UI-C2** (`test_audio_verify00_ui.py`) | 28 | 28 | 0 | 0 | 0 |
 | **Targeted VERIFY00 Evidence** (`test_audio_verify00_evidence.py`) | 31 | 31 | 0 | 0 | 0 |
 | **Targeted CVD Regression** (`test_cvd_*.py`) | 63 | 63 | 0 | 0 | 0 |
-| **Full Discovery Suite** (`unittest discover`) | 490 | 422 | 68 | 0 | 0 |
-| **TOTAL** | **667** | **599** | **68** | **0** | **0** |
+| **Full Discovery Suite** (`unittest discover`) | 495 | 427 | 68 | 0 | 0 |
+| **TOTAL** | **672** | **604** | **68** | **0** | **0** |
 
 - **Zero Failures, Zero Errors across all suites.**
 - The 68 skipped tests represent external cloud ASR provider integration tests intentionally requiring live third-party cloud credentials.
