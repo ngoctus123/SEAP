@@ -58,16 +58,31 @@
           <div class="sound-bar"></div>
         </div>
 
-        <!-- Single Primary Action per state -->
-        <div class="record-actions">
+        <!-- Actions: Recording, File Upload, and Sample Audio -->
+        <div class="record-actions" id="recordActionsContainer">
           <button type="button" class="btn btn-record-primary" id="startRecordBtn">
             <span class="btn-icon">🎙️</span>
-            <span class="btn-label">Bắt đầu thu âm</span>
+            <span class="btn-label" id="startRecordBtnLabel">Bắt đầu thu âm</span>
           </button>
 
           <button type="button" class="btn btn-record-stop" id="stopRecordBtn" style="display: none;">
             <span class="btn-icon">⏹</span>
             <span class="btn-label">Dừng thu</span>
+          </button>
+
+          <!-- Upload audio file option -->
+          <div class="upload-option-wrapper" id="uploadOptionWrapper">
+            <label for="audioFileInput" class="btn btn-secondary btn-upload" id="fileUploadBtn">
+              <span class="btn-icon">📁</span>
+              <span class="btn-label" id="fileUploadBtnLabel">Tải file âm thanh lên</span>
+            </label>
+            <input type="file" id="audioFileInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" style="display: none;">
+          </div>
+
+          <!-- Quick sample audio button -->
+          <button type="button" class="btn btn-subtle" id="loadSampleBtn" title="Thử nhanh với mẫu âm thanh chuẩn đối chứng">
+            <span class="btn-icon">🎧</span>
+            <span class="btn-label">Thử với file mẫu</span>
           </button>
         </div>
 

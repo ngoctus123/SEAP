@@ -22,7 +22,12 @@
   const recordTimer = document.getElementById('recordTimer');
   const soundWaveContainer = document.getElementById('soundWaveContainer');
   const startRecordBtn = document.getElementById('startRecordBtn');
+  const startRecordBtnLabel = document.getElementById('startRecordBtnLabel');
   const stopRecordBtn = document.getElementById('stopRecordBtn');
+  const uploadOptionWrapper = document.getElementById('uploadOptionWrapper');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const fileUploadBtnLabel = document.getElementById('fileUploadBtnLabel');
+  const loadSampleBtn = document.getElementById('loadSampleBtn');
   const recordErrorBox = document.getElementById('recordErrorBox');
   const recordErrorMessage = document.getElementById('recordErrorMessage');
 
@@ -67,12 +72,67 @@
     rerecordBtn.addEventListener('click', resetRecording);
     analyzeBtn.addEventListener('click', executeAnalysis);
     retryAnalyzeBtn.addEventListener('click', executeAnalysis);
+    if (audioFileInput) {
+      audioFileInput.addEventListener('change', handleFileUpload);
+    }
+    if (loadSampleBtn) {
+      loadSampleBtn.addEventListener('click', handleLoadSample);
+    }
 
     studentAudio.addEventListener('loadedmetadata', function () {
       if (studentAudio.duration && isFinite(studentAudio.duration)) {
         audioDurationText.textContent = `Thời lượng: ${formatTime(Math.round(studentAudio.duration))}`;
       }
     });
+  }
+
+  function handleFileUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    clearRecordError();
+    clearAnalyzeError();
+
+    recordedBlob = file;
+    const audioUrl = URL.createObjectURL(file);
+    studentAudio.src = audioUrl;
+    studentAudio.load();
+
+    const displayName = file.name.length > 25 ? file.name.substring(0, 22) + '...' : file.name;
+    if (fileUploadBtnLabel) {
+      fileUploadBtnLabel.textContent = `Đã chọn: ${displayName}`;
+    }
+    recordStatusText.textContent = `Đã nạp file: ${file.name} • Sẵn sàng phân tích`;
+    if (startRecordBtnLabel) {
+      startRecordBtnLabel.textContent = 'Thu âm trực tiếp';
+    }
+
+    setRecordedState();
+  }
+
+  async function handleLoadSample() {
+    clearRecordError();
+    clearAnalyzeError();
+
+    recordStatusText.textContent = 'Đang nạp file mẫu đối chứng SEAP...';
+    try {
+      const resp = await fetch('/static/fixtures/seap_intro_fixture.wav');
+      if (!resp.ok) throw new Error('Cannot fetch fixture audio');
+      const blob = await resp.blob();
+      recordedBlob = blob;
+      studentAudio.src = '/static/fixtures/seap_intro_fixture.wav';
+      studentAudio.load();
+      audioDurationText.textContent = 'Thời lượng: 00:15';
+
+      recordStatusText.textContent = 'Đã chọn file mẫu đối chứng SEAP (15.79s) • Sẵn sàng phân tích';
+      if (startRecordBtnLabel) {
+        startRecordBtnLabel.textContent = 'Thu âm trực tiếp';
+      }
+
+      setRecordedState();
+    } catch (err) {
+      showRecordError('Không thể nạp file mẫu đối chứng từ máy chủ.');
+    }
   }
 
   // --- Area 1: Recording Logic ---
@@ -139,6 +199,8 @@
     soundWaveContainer.style.display = 'flex';
     startRecordBtn.style.display = 'none';
     stopRecordBtn.style.display = 'inline-flex';
+    if (uploadOptionWrapper) uploadOptionWrapper.style.display = 'none';
+    if (loadSampleBtn) loadSampleBtn.style.display = 'none';
 
     // Area 2 UI updates
     analyzeBtn.disabled = true;
@@ -156,11 +218,15 @@
   function setRecordedState() {
     // Area 1 UI updates
     statusPulseDot.className = 'status-pulse-dot';
-    recordStatusText.textContent = 'Bản ghi đã sẵn sàng để phân tích.';
     recordTimer.style.display = 'none';
     soundWaveContainer.style.display = 'none';
-    startRecordBtn.style.display = 'none';
+    startRecordBtn.style.display = 'inline-flex';
+    if (startRecordBtnLabel) {
+      startRecordBtnLabel.textContent = 'Thu âm bài mới';
+    }
     stopRecordBtn.style.display = 'none';
+    if (uploadOptionWrapper) uploadOptionWrapper.style.display = 'inline-flex';
+    if (loadSampleBtn) loadSampleBtn.style.display = 'inline-flex';
 
     // Area 2 UI updates
     analyzeBtn.disabled = false;
@@ -176,6 +242,9 @@
     studentAudio.removeAttribute('src');
     studentAudio.load();
     audioDurationText.textContent = 'Thời lượng: --:--';
+    if (audioFileInput) audioFileInput.value = '';
+    if (fileUploadBtnLabel) fileUploadBtnLabel.textContent = 'Tải file âm thanh lên';
+    if (startRecordBtnLabel) startRecordBtnLabel.textContent = 'Bắt đầu thu âm';
 
     // Reset to Initial IDLE state
     statusPulseDot.className = 'status-pulse-dot';
@@ -184,6 +253,8 @@
     soundWaveContainer.style.display = 'none';
     startRecordBtn.style.display = 'inline-flex';
     stopRecordBtn.style.display = 'none';
+    if (uploadOptionWrapper) uploadOptionWrapper.style.display = 'inline-flex';
+    if (loadSampleBtn) loadSampleBtn.style.display = 'inline-flex';
 
     analyzeBtn.disabled = true;
     rerecordBtn.style.display = 'none';
@@ -438,8 +509,10 @@
     } else if (state === 'analyzed' || demo === '1' || state === 'selected') {
       studentAudio.src = '/static/fixtures/seap_intro_fixture.wav';
       studentAudio.load();
-      audioDurationText.textContent = 'Thời lượng: 00:15';
       setRecordedState();
+      if (demo === '1') {
+        recordStatusText.textContent = 'Dữ liệu phân tích mẫu đối chứng • Bạn có thể bấm "Thu âm bài mới" hoặc tải file lên bất cứ lúc nào.';
+      }
 
       const sampleData = {
         success: true,

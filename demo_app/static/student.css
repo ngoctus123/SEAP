@@ -272,7 +272,31 @@ body {
 .record-actions {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.upload-option-wrapper {
+  display: inline-flex;
+}
+
+.btn-upload {
+  cursor: pointer;
+}
+
+.btn-subtle {
+  background-color: #F8FAFC;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  font-size: 0.9rem;
+  padding: 0.65rem 1.15rem;
+}
+
+.btn-subtle:hover {
+  background-color: #F1F5F9;
+  color: var(--text-primary);
+  border-color: #CBD5E1;
 }
 
 .btn {
