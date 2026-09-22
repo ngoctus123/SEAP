@@ -1,6 +1,6 @@
 # SEAP — Điểm khôi phục ngữ cảnh
 
-**Điểm tiếp tục mới nhất (22/09/2026):** đọc `docs/handoffs/ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_REVIEW_20260922.md` và `docs/handoffs/ANTI_SEAP_AUDIT_REMEDIATION_BATCH01_20260922.md`. Astra đã **CHẤP THUẬN (ACCEPT)** Batch 01 remediation, chính thức đóng 8 findings F01–F08 (static traversal, append-only collision, provenance schema, student corrector reduplication, reconciliation số liệu RUN-003B, capability matrix, HTTP ingress body bounds). 12/12 unit tests mới PASS, 6/6 probes độc lập PASS. Mốc 21/09 trở về trước là lịch sử kiểm định ban đầu.
+**Điểm tiếp tục mới nhất (22/09/2026):** đọc `docs/handoffs/ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_R1_REVIEW_20260922.md` (kèm `docs/handoffs/ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_REVIEW_20260922.md` và `docs/handoffs/ANTI_SEAP_AUDIT_REMEDIATION_BATCH01_20260922.md`). Astra đã **CHẤP THUẬN (ACCEPT)** Batch 01 remediation tại vòng R1, chính thức đóng 8 findings F01–F08 (static traversal, append-only collision, provenance schema, student corrector reduplication, reconciliation số liệu RUN-003B, capability matrix, HTTP ingress body bounds). 12/12 unit tests mới PASS, 6/6 probes độc lập PASS. Mốc 21/09 trở về trước là lịch sử kiểm định ban đầu.
 
 **Điểm tiếp tục lịch sử kiểm định (21/09/2026):** đọc `ai/memory-bank/checkpoints/20260921-224830-astra-project-audit.md`, rồi `docs/handoffs/ASTRA_PROJECT_AUDIT_20260921.md`. Audit HEAD `fe30433` có F01–F08 REQUEST CHANGES (nay đã được khắc phục hoàn toàn trong Batch 01).
 
