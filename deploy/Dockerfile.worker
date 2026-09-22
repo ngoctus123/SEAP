@@ -1,4 +1,7 @@
-# SEAP Celery Worker Service - Production Containerfile
+# SEAP Celery Worker Service - Production Containerfile (Target Architecture)
+# NOTE: Defined for Docker Compose 'app' profile (future containerized deployment).
+# Entrypoint CMD points to target production adapter module 'seap.adapters.messaging.celery_app'.
+# Current verified local demo operates via 'demo_app/app.py' (ThreadingHTTPServer).
 # Base: Python 3.11.9 slim with Audio Processing Libraries (ffmpeg, libsndfile)
 FROM python:3.11.9-slim-bookworm AS base
 

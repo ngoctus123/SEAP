@@ -32,6 +32,19 @@ PRONUNCIATION_VARIANTS: Dict[str, str] = {
     "uýt-x-pơ": "Whisper",
 }
 
+# Legitimate Vietnamese reduplication roots (từ láy / lặp từ tự nhiên mang ý nghĩa giảm nhẹ/miêu tả)
+VIETNAMESE_REDUPLICATIONS = {
+    "vui", "đẹp", "xanh", "đỏ", "trắng", "vàng", "đen", "nâu",
+    "xa", "gần", "cao", "thấp", "dài", "ngắn", "to", "nhỏ", "bé",
+    "dày", "mỏng", "nặng", "nhẹ", "sâu", "nông", "rõ", "khẽ", "êm",
+    "ấm", "mát", "lạnh", "nóng", "nồng", "chậm", "mau", "nhanh", "từ",
+    "ít", "nhiều", "buồn", "ngon", "ngọt", "cay", "mặn", "chua", "thoảng",
+    "sớm", "chiều", "ngày", "đêm", "người", "nhà", "năm", "tháng",
+    "đi", "lại", "gật", "cười", "nói", "nhìn", "ngó", "chờ", "ngóng",
+    "run", "rung", "lắc", "bay", "lượn", "trôi", "chảy", "thổi", "cuộn",
+    "vờn", "vẫy", "nhấp", "nhô", "bập", "bùng", "chập", "chờn",
+}
+
 
 @dataclass
 class CorrectionCandidate:
@@ -97,7 +110,7 @@ class StudentCorrector:
         - Timings are extracted from segments or acoustic alignment without fabrication.
         """
         if not raw_transcript or not raw_transcript.strip():
-            return "", "", []
+            return raw_transcript, raw_transcript, []
 
         clean_raw = raw_transcript.strip()
         segments = segments or []
@@ -155,24 +168,30 @@ class StudentCorrector:
             if i + 1 < len(word_records) and (i + 1) not in consumed_indices:
                 next_rec = word_records[i + 1]
                 next_clean = next_rec["word_clean"].lower()
-                if w_clean and w_clean == next_clean and len(w_clean) > 0:
-                    start_t = next_rec["start"]
-                    end_t = next_rec["end"]
-                    candidate = CorrectionCandidate(
-                        correction_id=f"C{corr_counter:03d}",
-                        start_sec=round(start_t, 2) if start_t is not None else None,
-                        end_sec=round(end_t, 2) if end_t is not None else None,
-                        original=next_rec["word_raw"],
-                        suggested="",  # Deletion in corrected transcript
-                        category="REPETITION",
-                        status="UNVERIFIED",
-                        source="STUTTER_DETECTOR",
-                    )
-                    corrections.append(candidate)
-                    corr_counter += 1
-                    consumed_indices.add(i + 1)
-                    i += 2
-                    continue
+                if (
+                    w_clean
+                    and w_clean == next_clean
+                    and len(w_clean) > 0
+                    and w_clean not in VIETNAMESE_REDUPLICATIONS
+                ):
+                    if not re.search(r"[,;]$", current_rec["word_raw"]):
+                        start_t = next_rec["start"]
+                        end_t = next_rec["end"]
+                        candidate = CorrectionCandidate(
+                            correction_id=f"C{corr_counter:03d}",
+                            start_sec=round(start_t, 2) if start_t is not None else None,
+                            end_sec=round(end_t, 2) if end_t is not None else None,
+                            original=next_rec["word_raw"],
+                            suggested="",  # Deletion in corrected transcript
+                            category="REPETITION",
+                            status="UNVERIFIED",
+                            source="STUTTER_DETECTOR",
+                        )
+                        corrections.append(candidate)
+                        corr_counter += 1
+                        consumed_indices.add(i + 1)
+                        i += 2
+                        continue
 
             # Check for single-word text normalization variant
             if w_clean in self.pronunciation_dict:
@@ -259,7 +278,7 @@ class StudentCorrector:
         # 4. Synthesize corrected_transcript using applied corrections
         corrected_transcript = self._synthesize_corrected(clean_raw, corrections)
 
-        return clean_raw, corrected_transcript, corrections
+        return raw_transcript, corrected_transcript, corrections
 
     def _tokenize_with_timing(
         self,
@@ -320,18 +339,22 @@ class StudentCorrector:
 
         return records
 
-    def _synthesize_corrected(self, raw_transcript: str, corrections: List[CorrectionCandidate]) -> str:
+    def _synthesize_corrected(self, base_text: str, corrections: List[CorrectionCandidate]) -> str:
         """Applies candidate modifications to produce the corrected transcript."""
         if not corrections:
-            return raw_transcript
+            return re.sub(r"\s+", " ", base_text).strip()
 
-        result_text = raw_transcript
+        result_text = base_text
         for corr in corrections:
             orig = corr.original
             sugg = corr.suggested
             if corr.category == "REPETITION":
-                pattern = r"\b" + re.escape(orig) + r"\s+" + re.escape(orig) + r"\b"
-                result_text = re.sub(pattern, orig, result_text, count=1, flags=re.IGNORECASE)
+                clean_orig = re.sub(r"[^\w\s]", "", orig)
+                trailing_punc = re.findall(r"[^\w\s]+$", orig)
+                punc = trailing_punc[0] if trailing_punc else ""
+                pattern = r"\b" + re.escape(clean_orig) + r"\b[^\w\s]*\s+\b" + re.escape(clean_orig) + r"\b[^\w\s]*"
+                replacement = clean_orig + punc
+                result_text = re.sub(pattern, replacement, result_text, count=1, flags=re.IGNORECASE)
             elif orig and sugg and orig.lower() != sugg.lower():
                 pattern = r"\b" + re.escape(orig) + r"\b"
                 result_text = re.sub(pattern, sugg, result_text, count=1, flags=re.IGNORECASE)

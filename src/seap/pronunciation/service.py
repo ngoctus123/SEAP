@@ -121,26 +121,43 @@ class PronunciationService:
         return self.repo_root / p
 
     def resolve_run_record(self, run_id: str) -> Optional[Path]:
-        """Resolves a canonicalization run ID to its authoritative JSON metadata record Path."""
+        """Resolves a canonicalization run ID to its authoritative JSON metadata record Path strictly within trusted namespaces."""
         if not run_id or not isinstance(run_id, str) or not run_id.strip():
             return None
         r_id = run_id.strip()
         fn = r_id if r_id.endswith(".json") else f"{r_id}.json"
-        p = Path(fn)
-        if p.is_absolute() and p.is_file():
-            return p
-        cands = [
-            self.evidence_base_dir / fn,
-            self.evidence_base_dir / "canonical_runs" / fn,
-            self.evidence_store_dir / fn,
-            self.evidence_store_dir / "canonical_runs" / fn,
-            self.repo_root / "demo_app" / "evidence_store" / fn,
-            self.repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003B" / fn,
-            self.repo_root / fn,
+
+        trusted_dirs = [
+            self.evidence_base_dir.resolve(),
+            (self.evidence_base_dir / "canonical_runs").resolve(),
+            self.evidence_store_dir.resolve(),
+            (self.evidence_store_dir / "canonical_runs").resolve(),
+            (self.repo_root / "demo_app" / "evidence_store").resolve(),
+            (self.repo_root / "tests" / "evidence" / "pronunciation_v0b" / "RUN-003B").resolve(),
         ]
-        for c in cands:
-            if c.is_file():
-                return c
+
+        p = Path(fn)
+        if p.is_absolute():
+            resolved_p = p.resolve()
+            is_trusted = False
+            for td in trusted_dirs:
+                try:
+                    if resolved_p.is_relative_to(td):
+                        is_trusted = True
+                        break
+                except Exception:
+                    pass
+            if is_trusted and resolved_p.is_file():
+                return resolved_p
+            return None
+
+        for td in trusted_dirs:
+            cand = (td / fn).resolve()
+            try:
+                if cand.is_relative_to(td) and cand.is_file():
+                    return cand
+            except Exception:
+                pass
         return None
 
     def analyze(
@@ -292,17 +309,17 @@ class PronunciationService:
                         f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent canonical SHA-256: '{r_canon_sha}' != '{actual_canonical_sha256}'",
                         code="RUN_RECORD_BINDING_MISMATCH"
                     )
-                if r_src_ref and r_src_ref.strip() != provenance.source_store_ref.strip():
+                if not r_src_ref or r_src_ref.strip() != provenance.source_store_ref.strip():
                     raise InvalidProvenanceError(
                         f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent source store ref: '{r_src_ref}' != '{provenance.source_store_ref}'",
                         code="RUN_RECORD_BINDING_MISMATCH"
                     )
-                if r_canon_ref and r_canon_ref.strip() != provenance.canonical_store_ref.strip():
+                if not r_canon_ref or r_canon_ref.strip() != provenance.canonical_store_ref.strip():
                     raise InvalidProvenanceError(
                         f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent canonical store ref: '{r_canon_ref}' != '{provenance.canonical_store_ref}'",
                         code="RUN_RECORD_BINDING_MISMATCH"
                     )
-                if r_conv is not None and bool(r_conv) != bool(provenance.conversion_applied):
+                if r_conv is None or bool(r_conv) is not True:
                     raise InvalidProvenanceError(
                         f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent conversion state: {r_conv} != {provenance.conversion_applied}",
                         code="RUN_RECORD_BINDING_MISMATCH"
@@ -322,12 +339,46 @@ class PronunciationService:
                             f"Canonicalization run ID '{provenance.canonicalization_run_id}' cannot be resolved to an authoritative run record.",
                             code="CANONICALIZATION_RUN_NOT_FOUND"
                         )
-                    run_rec_data = json.loads(run_rec_path.read_text(encoding="utf-8"))
+                    try:
+                        run_rec_data = json.loads(run_rec_path.read_text(encoding="utf-8"))
+                    except Exception as e:
+                        raise InvalidProvenanceError(
+                            f"Failed to parse canonicalization run record '{run_rec_path}': {e}",
+                            code="CANONICALIZATION_RUN_CORRUPT"
+                        )
+                    if not isinstance(run_rec_data, dict) or not run_rec_data:
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' is empty or not a valid JSON object.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
                     r_src_sha = run_rec_data.get("source_sha256") or run_rec_data.get("source_audio_sha256")
                     r_canon_sha = run_rec_data.get("canonical_sha256") or run_rec_data.get("canonical_audio_sha256")
-                    if (r_src_sha and r_src_sha.lower() != s_sha.lower()) or (r_canon_sha and r_canon_sha.lower() != actual_canonical_sha256.lower()):
+                    r_conv = run_rec_data.get("conversion_applied")
+                    if not r_src_sha or r_src_sha.lower() != s_sha.lower():
                         raise InvalidProvenanceError(
-                            f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent hashes.",
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' missing or divergent source SHA-256: '{r_src_sha}' != '{s_sha}'.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
+                    if not r_canon_sha or r_canon_sha.lower() != actual_canonical_sha256.lower():
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' missing or divergent canonical SHA-256: '{r_canon_sha}' != '{actual_canonical_sha256}'.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
+                    if r_conv is None or bool(r_conv) is not False:
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent conversion state: {r_conv} != False.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
+                    r_src_ref = run_rec_data.get("source_store_ref") or run_rec_data.get("source_audio_store_ref")
+                    r_canon_ref = run_rec_data.get("canonical_store_ref") or run_rec_data.get("canonical_audio_store_ref")
+                    if r_src_ref and r_src_ref.strip() != provenance.source_store_ref.strip():
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent source store ref: '{r_src_ref}' != '{provenance.source_store_ref}'.",
+                            code="RUN_RECORD_BINDING_MISMATCH"
+                        )
+                    if r_canon_ref and r_canon_ref.strip() != provenance.canonical_store_ref.strip():
+                        raise InvalidProvenanceError(
+                            f"Canonicalization run record '{provenance.canonicalization_run_id}' binds divergent canonical store ref: '{r_canon_ref}' != '{provenance.canonical_store_ref}'.",
                             code="RUN_RECORD_BINDING_MISMATCH"
                         )
 
@@ -481,20 +532,41 @@ class PronunciationService:
         return result
 
     def _persist_evidence(self, result: PronunciationAnalysisResult) -> Path:
-        """Persists append-only pronunciation analysis JSON artifact without overwriting."""
+        """Persists append-only pronunciation analysis JSON artifact without overwriting.
+        
+        Guarantees:
+        - Atomic exclusive creation ('xb' mode).
+        - If base 'pronunciation_analysis.json' exists, attempts revisioned files:
+          'pronunciation_analysis_rev_{timestamp}.json', followed by collision sequence
+          'pronunciation_analysis_rev_{timestamp}_{seq}.json' if collisions occur.
+        - Existing files are NEVER overwritten or truncated.
+        """
         target_dir = self.evidence_base_dir / result.pronunciation_analysis_id
         target_dir.mkdir(parents=True, exist_ok=True)
 
-        artifact_file = target_dir / "pronunciation_analysis.json"
-        # Append-only check: if file already exists, write revisioned copy
-        if artifact_file.exists():
-            rev_id = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
-            artifact_file = target_dir / f"pronunciation_analysis_rev_{rev_id}.json"
+        payload_bytes = json.dumps(result.to_dict(), ensure_ascii=False, indent=2).encode("utf-8")
 
-        with open(artifact_file, "w", encoding="utf-8") as f:
-            json.dump(result.to_dict(), f, ensure_ascii=False, indent=2)
+        # 1. Attempt writing base file exclusively
+        base_file = target_dir / "pronunciation_analysis.json"
+        try:
+            with open(base_file, "xb") as f:
+                f.write(payload_bytes)
+            return base_file
+        except FileExistsError:
+            pass
 
-        return artifact_file
+        # 2. Base exists: generate revisioned files exclusively
+        now_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+        seq = 1
+        while True:
+            suffix = f"_{seq}" if seq > 1 else ""
+            rev_file = target_dir / f"pronunciation_analysis_rev_{now_ts}{suffix}.json"
+            try:
+                with open(rev_file, "xb") as f:
+                    f.write(payload_bytes)
+                return rev_file
+            except FileExistsError:
+                seq += 1
 
     def to_correction_candidates(
         self,

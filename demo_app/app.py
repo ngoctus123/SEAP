@@ -23,6 +23,9 @@ if sys.platform.startswith("win"):
 PORT = 8000
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
+STATIC_ROOT = os.path.realpath(STATIC_DIR)
+MAX_JSON_BODY_BYTES = 10 * 1024 * 1024  # 10 MB limit for JSON bodies
+MAX_AUDIO_BODY_BYTES = 30 * 1024 * 1024  # 30 MB limit for audio/multipart bodies
 FIXTURE_PATH = os.path.join(STATIC_DIR, "fixtures", "seap_intro_fixture.wav")
 
 SRC_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "src"))
@@ -566,10 +569,21 @@ class SEAPHandler(BaseHTTPRequestHandler):
             case_id = path.replace("/api/verify00/cases/", "").strip().strip("/")
             self.handle_verify00_get_case(case_id)
         elif path.startswith("/static/"):
-            rel_path = path.replace("/static/", "")
-            file_path = os.path.join(STATIC_DIR, rel_path)
-            content_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
-            self.serve_file(file_path, content_type)
+            rel_path = path[len("/static/"):]
+            unquoted_rel = urllib.parse.unquote(rel_path).lstrip("/\\")
+            target_path = os.path.realpath(os.path.join(STATIC_ROOT, unquoted_rel))
+            try:
+                common = os.path.commonpath([STATIC_ROOT, target_path])
+                is_safe = (common == STATIC_ROOT)
+            except Exception:
+                is_safe = False
+
+            if not is_safe or not os.path.isfile(target_path):
+                self.send_error(404, "Not Found")
+                return
+
+            content_type = mimetypes.guess_type(target_path)[0] or "application/octet-stream"
+            self.serve_file(target_path, content_type)
         else:
             self.send_error(404, "Not Found")
 
@@ -665,13 +679,65 @@ class SEAPHandler(BaseHTTPRequestHandler):
         }
         self.send_json(response_payload, 200)
 
+    def _get_safe_content_length(self, max_bytes: int = MAX_AUDIO_BODY_BYTES) -> Optional[int]:
+        """Safely parses Content-Length header, enforcing positive int and upper byte cap.
+        
+        Returns integer length if valid, or None if an error response has already been sent.
+        """
+        raw_len = self.headers.get("Content-Length")
+        if raw_len is None:
+            return 0
+        raw_str = str(raw_len).strip()
+        if not raw_str:
+            return 0
+        try:
+            length = int(raw_str)
+        except (ValueError, TypeError):
+            self.send_json({"error": "Malformed Content-Length header", "code": "INVALID_CONTENT_LENGTH"}, 400)
+            return None
+
+        if length < 0:
+            self.send_json({"error": "Negative Content-Length header", "code": "NEGATIVE_CONTENT_LENGTH"}, 400)
+            return None
+
+        if length > max_bytes:
+            self.send_json(
+                {
+                    "error": f"Payload exceeds maximum allowed size of {max_bytes} bytes",
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "max_allowed_bytes": max_bytes,
+                    "provided_bytes": length,
+                },
+                413,
+            )
+            return None
+
+        return length
+
+    def _read_body_bounded(self, max_bytes: int = MAX_AUDIO_BODY_BYTES) -> Optional[bytes]:
+        """Reads request body bounded by Content-Length and max_bytes.
+        
+        Returns bytes if successfully read, or None if error response was sent.
+        """
+        content_length = self._get_safe_content_length(max_bytes)
+        if content_length is None:
+            return None
+        if content_length == 0:
+            return b""
+        body = self.rfile.read(content_length)
+        if len(body) != content_length:
+            self.send_json({"error": "Incomplete request body", "code": "INCOMPLETE_BODY"}, 400)
+            return None
+        return body
+
     def handle_transcribe(self):
         content_type = self.headers.get("Content-Type", "")
-        content_length = int(self.headers.get("Content-Length", 0))
-        if content_length == 0:
-            self.send_json({"error": "Empty body"}, 400)
+        body = self._read_body_bounded(MAX_AUDIO_BODY_BYTES)
+        if body is None:
             return
-        body = self.rfile.read(content_length)
+        if len(body) == 0:
+            self.send_json({"error": "Empty body", "code": "EMPTY_BODY"}, 400)
+            return
         if "multipart/form-data" in content_type:
             boundary_match = re.search(r"boundary=([^;]+)", content_type)
             if not boundary_match:
@@ -739,12 +805,14 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Expected multipart/form-data"}, 400)
 
     def handle_student_analyze(self):
-        content_length = int(self.headers.get("Content-Length", 0))
-        content_type = self.headers.get("Content-Type", "")
-        if content_length == 0:
+        body = self._read_body_bounded(MAX_AUDIO_BODY_BYTES)
+        if body is None:
+            return
+        if len(body) == 0:
             self.send_json({"error": "No valid audio data received", "code": "NO_AUDIO_DATA"}, 400)
             return
 
+        content_type = self.headers.get("Content-Type", "")
         if "multipart/form-data" not in content_type:
             self.send_json({"error": "Expected multipart/form-data", "code": "INVALID_CONTENT_TYPE"}, 400)
             return
@@ -755,7 +823,6 @@ class SEAPHandler(BaseHTTPRequestHandler):
             return
 
         boundary = boundary_match.group(1).strip()
-        body = self.rfile.read(content_length)
         parts = body.split(f"--{boundary}".encode("utf-8"))
         audio_bytes = None
         filename = "student_recording.wav"
@@ -927,10 +994,9 @@ class SEAPHandler(BaseHTTPRequestHandler):
 
 
     def _read_json_body(self) -> Optional[dict]:
-        content_length = int(self.headers.get("Content-Length", 0))
-        if content_length == 0:
+        body = self._read_body_bounded(MAX_JSON_BODY_BYTES)
+        if body is None or len(body) == 0:
             return None
-        body = self.rfile.read(content_length)
         try:
             return json.loads(body.decode("utf-8"))
         except Exception:
@@ -992,7 +1058,9 @@ class SEAPHandler(BaseHTTPRequestHandler):
 
     def handle_verify00_phase(self, case_id: str, phase: str):
         content_type = self.headers.get("Content-Type", "")
-        content_length = int(self.headers.get("Content-Length", 0))
+        content_length = self._get_safe_content_length(MAX_AUDIO_BODY_BYTES)
+        if content_length is None:
+            return
 
         audio_bytes = None
         filename = "audio.wav"
@@ -1008,6 +1076,9 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 return
             boundary = boundary_match.group(1).strip()
             body = self.rfile.read(content_length)
+            if len(body) != content_length:
+                self.send_json({"error": "Incomplete request body", "code": "INCOMPLETE_BODY"}, 400)
+                return
             parts = body.split(f"--{boundary}".encode("utf-8"))
 
             for p in parts:
@@ -1273,11 +1344,20 @@ class SEAPHandler(BaseHTTPRequestHandler):
             self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
 
     def serve_file(self, path, content_type):
-        if not os.path.exists(path):
+        real_path = os.path.realpath(path)
+        if not os.path.isfile(real_path):
             self.send_error(404, "File not found")
             return
         try:
-            with open(path, "rb") as f:
+            common = os.path.commonpath([STATIC_ROOT, real_path])
+            if common != STATIC_ROOT:
+                self.send_error(404, "File not found")
+                return
+        except Exception:
+            self.send_error(404, "File not found")
+            return
+        try:
+            with open(real_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
             self.send_header("Content-Type", content_type)
