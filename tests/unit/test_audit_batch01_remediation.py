@@ -328,6 +328,148 @@ class TestAuditBatch01Remediation(unittest.TestCase):
         self.assertIsNone(cl)
         self.assertIn(413, responses)
 
+    # --- R2-F01 & Audio Playback Trust Boundary Hardening ---
+    def test_r2_f01_serve_file_allows_verify_store_root(self):
+        """Verify serve_file properly serves audio within verify_store when allowed_root is specified."""
+        test_case_dir = self.test_dir / "CASE-TEST-001" / "before"
+        test_case_dir.mkdir(parents=True, exist_ok=True)
+        audio_file = test_case_dir / "canonical_audio.wav"
+        fake_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        audio_file.write_bytes(fake_wav)
+
+        handler = SEAPHandler.__new__(SEAPHandler)
+        handler.wfile = io.BytesIO()
+        response_codes = []
+        handler.send_response = lambda code: response_codes.append(code)
+        handler.send_header = lambda *args: None
+        handler.end_headers = lambda: None
+        handler.send_error = lambda code, msg=None: response_codes.append(code)
+
+        handler.serve_file(str(audio_file), "audio/wav", allowed_root=str(self.test_dir))
+
+        self.assertIn(200, response_codes)
+        self.assertEqual(handler.wfile.getvalue(), fake_wav)
+
+    def test_r2_f01_serve_file_rejects_file_outside_allowed_root(self):
+        """Verify serve_file strictly rejects file when it is outside specified allowed_root."""
+        secret_file = self.test_dir / "secret.txt"
+        secret_file.write_text("classified data", encoding="utf-8")
+
+        sub_root = self.test_dir / "restricted_sub"
+        sub_root.mkdir(exist_ok=True)
+
+        handler = SEAPHandler.__new__(SEAPHandler)
+        handler.wfile = io.BytesIO()
+        response_codes = []
+        handler.send_response = lambda code: response_codes.append(code)
+        handler.send_header = lambda *args: None
+        handler.end_headers = lambda: None
+        handler.send_error = lambda code, msg=None: response_codes.append(code)
+
+        handler.serve_file(str(secret_file), "text/plain", allowed_root=str(sub_root))
+
+        self.assertNotIn(200, response_codes)
+        self.assertIn(404, response_codes)
+        self.assertEqual(len(handler.wfile.getvalue()), 0)
+
+    def test_r2_f01_verify00_serve_audio_rejects_traversal_identifiers(self):
+        """Verify handle_verify00_serve_audio rejects path traversal characters in case_id or phase."""
+        handler = SEAPHandler.__new__(SEAPHandler)
+        handler.wfile = io.BytesIO()
+        response_codes = []
+        handler.send_response = lambda code: response_codes.append(code)
+        handler.send_header = lambda *args: None
+        handler.end_headers = lambda: None
+        handler.send_error = lambda code, msg=None: response_codes.append(code)
+
+        # Path traversal in phase
+        handler.handle_verify00_serve_audio("CASE-TEST-001", "../../before")
+        self.assertIn(404, response_codes)
+
+        # Path traversal in case_id
+        response_codes.clear()
+        handler.handle_verify00_serve_audio("../../../etc", "before")
+        self.assertIn(404, response_codes)
+
+    # --- Strict Provenance: Audio Store Reference Boundary Enforcement ---
+    def test_strict_provenance_store_ref_outside_trusted_namespaces_rejected(self):
+        """Verify resolve_store_ref rejects arbitrary external absolute paths and traversal refs."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+
+        with tempfile.TemporaryDirectory(prefix="untrusted_audio_dir_") as untrusted_dir:
+            untrusted_audio = Path(untrusted_dir) / "audio.wav"
+            untrusted_audio.write_bytes(b"dummy audio content")
+
+            # 1. Arbitrary absolute path outside trusted roots must resolve to None
+            resolved = service.resolve_store_ref(str(untrusted_audio))
+            self.assertIsNone(resolved)
+
+            # 2. Directory traversal via store:// must resolve to None
+            resolved_trav = service.resolve_store_ref("store://../../untrusted_audio.wav")
+            self.assertIsNone(resolved_trav)
+
+    def test_strict_provenance_analyze_rejects_untrusted_source_store_ref(self):
+        """Verify service.analyze with untrusted source_store_ref fails closed with SOURCE_REF_NOT_FOUND."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        fixture = self.repo_root / "demo_app/static/fixtures/seap_intro_fixture.wav"
+        if not fixture.is_file():
+            self.skipTest("Fixture wav not present")
+        audio = fixture.read_bytes()
+        sha = hashlib.sha256(audio).hexdigest()
+
+        with tempfile.TemporaryDirectory(prefix="external_store_") as ext_dir:
+            ext_file = Path(ext_dir) / "sample.wav"
+            ext_file.write_bytes(audio)
+
+            # Supply untrusted external path in CanonicalizationProvenance
+            prov = CanonicalizationProvenance(
+                source_sha256=sha,
+                canonical_sha256=sha,
+                source_store_ref=str(ext_file),
+                canonical_store_ref=str(fixture),
+                conversion_applied=False,
+            )
+
+            with self.assertRaises(InvalidProvenanceError) as ctx:
+                service.analyze(audio, "xin chào", provenance=prov, persist_evidence=False)
+            self.assertEqual(ctx.exception.code, "SOURCE_REF_NOT_FOUND")
+
+    def test_strict_provenance_analyze_rejects_disk_hash_mismatch(self):
+        """Verify service.analyze raises SOURCE_STORE_HASH_MISMATCH when store ref bytes diverge from declared hash."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        fixture = self.repo_root / "demo_app/static/fixtures/seap_intro_fixture.wav"
+        if not fixture.is_file():
+            self.skipTest("Fixture wav not present")
+        audio = fixture.read_bytes()
+        actual_sha = hashlib.sha256(audio).hexdigest()
+
+        # Place legitimate file in test_dir (trusted namespace) but declare conflicting hash
+        test_audio = self.test_dir / "test_audio.wav"
+        test_audio.write_bytes(audio)
+        tampered_sha = "a" * 64
+
+        prov = CanonicalizationProvenance(
+            source_sha256=tampered_sha,
+            canonical_sha256=actual_sha,
+            source_store_ref=str(test_audio),
+            canonical_store_ref=str(fixture),
+            conversion_applied=True,
+            canonicalization_run_id="some-run"
+        )
+
+        with self.assertRaises(InvalidProvenanceError) as ctx:
+            service.analyze(audio, "xin chào", provenance=prov, persist_evidence=False)
+        self.assertEqual(ctx.exception.code, "SOURCE_STORE_HASH_MISMATCH")
+
 
 if __name__ == "__main__":
     unittest.main()

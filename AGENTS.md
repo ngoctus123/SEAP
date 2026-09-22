@@ -1,6 +1,6 @@
 # SEAP — Điểm khôi phục ngữ cảnh
 
-**Điểm tiếp tục mới nhất (22/09/2026):** đọc `docs/handoffs/ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_R2_REVIEW_20260922.md` (kèm `ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_R1_REVIEW_20260922.md`). Astra thực hiện quét hồi quy toàn diện vòng R2 và phát hiện **R2-F01 REQUEST CHANGES**: bản vá F01 ép kiểm tra `STATIC_ROOT` bên trong `serve_file` làm chặn nhầm endpoint phát audio `/api/verify00/.../audio`, khiến 5 tests trong `tests/unit/test_audio_verify00_ui.py` bị lỗi 404. Giao Anti sửa dứt điểm R2-F01 trong đợt R2 remediation.
+**Điểm tiếp tục mới nhất (22/09/2026):** đọc `docs/handoffs/ANTI_SEAP_AUDIO3_ENTRY_GATE_REMEDIATION_20260922.md` (kèm review trước đó `ASTRA_SEAP_AUDIT_REMEDIATION_BATCH01_R2_REVIEW_20260922.md` và `ASTRA_SEAP_AUDIO3_GATE_SYNC_BLOCKER_20260922.md`). Anti đã khắc phục dứt điểm hồi quy R2-F01 (playback trust boundary), siết chặt strict provenance namespace cho audio store references, và bổ sung bộ 6 regression tests mới. Trạng thái: READY FOR ASTRA REVIEW. Audio 3 NO-GO.
 
 **Điểm tiếp tục lịch sử kiểm định (21/09/2026):** đọc `ai/memory-bank/checkpoints/20260921-224830-astra-project-audit.md`, rồi `docs/handoffs/ASTRA_PROJECT_AUDIT_20260921.md`. Audit HEAD `fe30433` có F01–F08 REQUEST CHANGES (nay đã được khắc phục hoàn toàn trong Batch 01).
 

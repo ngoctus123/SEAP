@@ -1004,14 +1004,30 @@ class SEAPHandler(BaseHTTPRequestHandler):
 
     def handle_verify00_serve_audio(self, case_id: str, phase: str):
         try:
-            case_dir = _verify_store.get_case_dir(case_id)
-            phase_dir = case_dir / phase.strip().lower()
+            norm_case = os.path.basename(case_id.strip())
+            norm_phase = os.path.basename(phase.strip().lower())
+            if not norm_case or not norm_phase or norm_case != case_id.strip() or norm_phase != phase.strip().lower():
+                self.send_error(404, "Invalid case or phase identifier")
+                return
+
+            case_dir = _verify_store.get_case_dir(norm_case)
+            store_root = os.path.realpath(_verify_store.root_dir)
+            real_case_dir = os.path.realpath(case_dir)
+            try:
+                if os.path.commonpath([store_root, real_case_dir]) != store_root:
+                    self.send_error(404, "Case directory outside verify store root")
+                    return
+            except Exception:
+                self.send_error(404, "Invalid store path")
+                return
+
+            phase_dir = case_dir / norm_phase
             canon_audio_path = phase_dir / "canonical_audio.wav"
             audio_path = canon_audio_path if canon_audio_path.exists() else (phase_dir / "audio.wav")
             if not audio_path.exists():
                 self.send_error(404, "Audio file not found for this phase")
                 return
-            self.serve_file(str(audio_path), "audio/wav")
+            self.serve_file(str(audio_path), "audio/wav", allowed_root=store_root)
         except Exception as e:
             self.send_error(500, f"Error serving audio: {e}")
 
@@ -1343,14 +1359,15 @@ class SEAPHandler(BaseHTTPRequestHandler):
         except Exception as e:
             self.send_json({"error": str(e), "code": "INTERNAL_ERROR"}, 500)
 
-    def serve_file(self, path, content_type):
+    def serve_file(self, path, content_type, allowed_root=None):
         real_path = os.path.realpath(path)
         if not os.path.isfile(real_path):
             self.send_error(404, "File not found")
             return
+        effective_root = os.path.realpath(allowed_root or STATIC_ROOT)
         try:
-            common = os.path.commonpath([STATIC_ROOT, real_path])
-            if common != STATIC_ROOT:
+            common = os.path.commonpath([effective_root, real_path])
+            if common != effective_root:
                 self.send_error(404, "File not found")
                 return
         except Exception:
