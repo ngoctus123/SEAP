@@ -7,7 +7,8 @@
 - **Workspace:** `G:\NCKH_SEAP`
 - **Branch:** `master`
 - **Baseline HEAD:** `8f6f06d`
-- **Ending HEAD:** (Sẽ được ghi nhận sau commit R4)
+- **Remediation & Evidence Commit:** `0e8171b`
+- **Ending HEAD:** `0e8171b` (Mã commit của toàn bộ mã nguồn remediation R4 và bằng chứng kiểm thử)
 - **Trạng thái:** **READY FOR ASTRA REVIEW**
 - **Audio 3 Gate Status:** **NO-GO** (Bảo lưu nghiêm ngặt trạng thái NO-GO; xác nhận tuyệt đối không sử dụng Audio 3 thật để chạy hay gỡ lỗi trong suốt quá trình xử lý).
 
