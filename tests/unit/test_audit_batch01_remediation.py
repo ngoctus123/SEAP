@@ -27,6 +27,8 @@ from seap.pronunciation.contracts import (
     InvalidProvenanceError,
     OperatingMode,
 )
+from seap.voice.audio_verify_store import AudioVerifyStore
+from seap.audio.store_resolver import has_parent_traversal
 
 
 class TestAuditBatch01Remediation(unittest.TestCase):
@@ -469,6 +471,239 @@ class TestAuditBatch01Remediation(unittest.TestCase):
         with self.assertRaises(InvalidProvenanceError) as ctx:
             service.analyze(audio, "xin chào", provenance=prov, persist_evidence=False)
         self.assertEqual(ctx.exception.code, "SOURCE_STORE_HASH_MISMATCH")
+
+    # --- R3 Audio 3 Entry Gate Remediation: Strict Provenance & Traversal Boundaries ---
+
+    def test_r3_f01_trusted_basename_exists_with_traversal_ref_rejected(self):
+        """A3-R3-F01: Ensure traversal refs fail-closed even when legitimate file matching basename exists in trusted root."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        # Create a legitimate target file in trusted root
+        target_file = self.test_dir / "foo.wav"
+        target_file.write_bytes(b"legitimate wav bytes")
+
+        # Invariant: Any parent traversal attempt must fail closed (return None)
+        traversal_refs = [
+            "store://../../foo.wav",
+            "store://..\\..\\foo.wav",
+            "../../foo.wav",
+            "..\\..\\foo.wav",
+            "store://foo/../../foo.wav",
+            "store://foo\\..\\..\\foo.wav",
+        ]
+        for ref in traversal_refs:
+            resolved = service.resolve_store_ref(ref)
+            self.assertIsNone(
+                resolved,
+                f"Traversal ref '{ref}' must resolve to None even though foo.wav exists in trusted root"
+            )
+
+    def test_r3_f01_backslash_traversal_syntax_rejected(self):
+        """A3-R3-F01: Ensure backslash path traversal syntax is rejected fail-closed."""
+        self.assertTrue(has_parent_traversal("..\\..\\foo.wav"))
+        self.assertTrue(has_parent_traversal("store://..\\..\\foo.wav"))
+        self.assertTrue(has_parent_traversal("dir\\..\\file.wav"))
+
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        self.assertIsNone(service.resolve_store_ref("store://..\\untrusted.wav"))
+
+    def test_r3_f02_cross_scheme_namespace_escape_rejected(self):
+        """A3-R3-F02: Scheme namespace isolation - fixture:// cannot resolve evidence store, store:// cannot resolve fixture."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        # Create file in evidence store
+        store_file = self.test_dir / "store_exclusive.raw"
+        store_file.write_bytes(b"store data")
+
+        # 1. fixture:// cannot resolve file residing only in store roots
+        self.assertIsNone(service.resolve_store_ref("fixture://store_exclusive.raw"))
+
+        # 2. store:// cannot resolve file residing only in fixture roots
+        fixture_file = self.repo_root / "demo_app" / "static" / "fixtures" / "seap_intro_fixture.wav"
+        if fixture_file.is_file():
+            # If not present in store roots, store:// cannot resolve it
+            self.assertIsNone(service.resolve_store_ref("store://seap_intro_fixture.wav"))
+
+    def test_r3_f02_external_absolute_path_rejected(self):
+        """A3-R3-F02: Absolute paths residing outside explicitly authorized roots are strictly rejected."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        with tempfile.TemporaryDirectory(prefix="untrusted_external_") as ext_td:
+            ext_file = Path(ext_td) / "external_audio.wav"
+            ext_file.write_bytes(b"external audio bytes")
+
+            self.assertFalse(service.is_store_path_trusted(ext_file))
+            self.assertIsNone(service.resolve_store_ref(str(ext_file)))
+
+    def test_r3_f02_symlink_inside_trusted_root_pointing_externally_rejected(self):
+        """A3-R3-F02: Symlinks inside trusted root pointing to external target must fail containment."""
+        with tempfile.TemporaryDirectory(prefix="symlink_target_dir_") as ext_td:
+            secret_target = Path(ext_td) / "secret.wav"
+            secret_target.write_bytes(b"classified external audio")
+
+            symlink_path = self.test_dir / "symlink_audio.wav"
+            try:
+                symlink_path.symlink_to(secret_target)
+            except (OSError, NotImplementedError) as e:
+                self.skipTest(f"Symlink creation not permitted in this Windows environment: {e}")
+
+            service = PronunciationService(
+                acoustic_adapter=FixtureAcousticAdapter(),
+                evidence_base_dir=self.test_dir
+            )
+            # Symlink resolves to outside test_dir, must fail closed
+            self.assertFalse(service.is_store_path_trusted(symlink_path))
+            self.assertIsNone(service.resolve_store_ref(str(symlink_path)))
+            self.assertIsNone(service.resolve_store_ref("store://symlink_audio.wav"))
+
+    def test_r3_valid_fixture_ref_resolves_successfully(self):
+        """A3-R3 Task 5.6: Valid fixture ref resolves to authoritative path on disk."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        fixture_file = self.repo_root / "demo_app" / "static" / "fixtures" / "seap_intro_fixture.wav"
+        if not fixture_file.is_file():
+            self.skipTest("Fixture audio not present on disk")
+
+        resolved = service.resolve_store_ref("fixture://seap_intro_fixture.wav")
+        self.assertIsNotNone(resolved)
+        self.assertTrue(resolved.is_file())
+        self.assertEqual(resolved.resolve(), fixture_file.resolve())
+
+    def test_r3_valid_evidence_store_ref_resolves_successfully(self):
+        """A3-R3 Task 5.7: Valid evidence-store ref resolves to authoritative path on disk."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        legit_file = self.test_dir / "legit_artifact.raw"
+        legit_file.write_bytes(b"verified artifact")
+
+        resolved = service.resolve_store_ref("store://legit_artifact.raw")
+        self.assertIsNotNone(resolved)
+        self.assertTrue(resolved.is_file())
+        self.assertEqual(resolved.resolve(), legit_file.resolve())
+
+    def test_r3_f03_verify_store_and_pronunciation_service_parity(self):
+        """A3-R3-F03: AudioVerifyStore and PronunciationService share unified fail-closed security verdicts."""
+        verify_store = AudioVerifyStore(
+            root_dir=self.test_dir / "verify00",
+            evidence_store_dir=self.test_dir
+        )
+        pron_service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+
+        # Baseline: create legitimate file
+        legit = self.test_dir / "parity_test.wav"
+        legit.write_bytes(b"parity test wav")
+
+        # 1. Traversal syntax must be rejected by both
+        self.assertIsNone(pron_service.resolve_store_ref("store://../../parity_test.wav"))
+        with self.assertRaises(FileNotFoundError):
+            verify_store.resolve_evidence_ref("store://../../parity_test.wav")
+
+        self.assertIsNone(pron_service.resolve_store_ref("store://..\\..\\parity_test.wav"))
+        with self.assertRaises(FileNotFoundError):
+            verify_store.resolve_evidence_ref("store://..\\..\\parity_test.wav")
+
+        # 2. External absolute path must be rejected by both
+        with tempfile.TemporaryDirectory(prefix="ext_parity_") as ext_dir:
+            ext_file = Path(ext_dir) / "ext.wav"
+            ext_file.write_bytes(b"external")
+            self.assertIsNone(pron_service.resolve_store_ref(str(ext_file)))
+            with self.assertRaises(FileNotFoundError):
+                verify_store.resolve_evidence_ref(str(ext_file))
+
+        # 3. Legitimate store ref must succeed on both
+        self.assertIsNotNone(pron_service.resolve_store_ref("store://parity_test.wav"))
+        self.assertEqual(
+            verify_store.resolve_evidence_ref("store://parity_test.wav").resolve(),
+            legit.resolve()
+        )
+
+    def test_r3_f04_default_evidence_dir_cwd_independent(self):
+        """A3-R3-F04: PronunciationService default evidence directory is anchored to repo_root, not CWD."""
+        orig_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory(prefix="cwd_drift_test_") as temp_cwd:
+            try:
+                # Setup fake directory structure under temporary CWD
+                fake_evidence_dir = Path(temp_cwd) / "data" / "pronunciation_evidence"
+                fake_evidence_dir.mkdir(parents=True, exist_ok=True)
+                fake_audio = fake_evidence_dir / "fake.wav"
+                fake_audio.write_bytes(b"fake audio data")
+
+                # Change process CWD to temporary directory
+                os.chdir(temp_cwd)
+
+                # Initialize PronunciationService with default configuration
+                service_default = PronunciationService()
+
+                # Invariant 1: evidence_base_dir must NOT point to temporary CWD
+                self.assertNotEqual(service_default.evidence_base_dir.resolve(), fake_evidence_dir.resolve())
+                self.assertEqual(service_default.evidence_base_dir.resolve(), (self.repo_root / "data" / "pronunciation_evidence").resolve())
+
+                # Invariant 2: fake.wav under temp CWD must NOT be trusted
+                self.assertFalse(service_default.is_store_path_trusted(fake_audio))
+                self.assertIsNone(service_default.resolve_store_ref("store://fake.wav"))
+            finally:
+                os.chdir(orig_cwd)
+
+    def test_r3_f05_playback_allowed_root_restricted_to_phase_dir(self):
+        """A3-R3-F05: Verify handle_verify00_serve_audio confines playback strictly to phase directory."""
+        case_id = "CASE-PLAY-001"
+        phase = "before"
+        case_dir = self.test_dir / case_id
+        phase_dir = case_dir / phase
+        phase_dir.mkdir(parents=True, exist_ok=True)
+
+        audio_file = phase_dir / "canonical_audio.wav"
+        fake_wav = b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
+        audio_file.write_bytes(fake_wav)
+
+        # Place secret file in parent case_dir (outside phase_dir)
+        case_secret = case_dir / "secret_case_artifact.wav"
+        case_secret.write_bytes(fake_wav)
+
+        mock_store = SimpleNamespace(
+            root_dir=self.test_dir,
+            get_case_dir=lambda cid: case_dir
+        )
+
+        handler = SEAPHandler.__new__(SEAPHandler)
+        handler.wfile = io.BytesIO()
+        response_codes = []
+        handler.send_response = lambda code: response_codes.append(code)
+        handler.send_header = lambda *args: None
+        handler.end_headers = lambda: None
+        handler.send_error = lambda code, msg=None: response_codes.append(code)
+
+        with patch("demo_app.app._verify_store", mock_store):
+            # 1. Serving authentic phase audio returns 200
+            handler.handle_verify00_serve_audio(case_id, phase)
+            self.assertIn(200, response_codes)
+            self.assertEqual(handler.wfile.getvalue(), fake_wav)
+
+            # 2. Phase traversal attempting to read outside phase_dir returns 404
+            response_codes.clear()
+            handler.handle_verify00_serve_audio(case_id, "../")
+            self.assertIn(404, response_codes)
+
+            # 3. Non-existent phase returns 404
+            response_codes.clear()
+            handler.handle_verify00_serve_audio(case_id, "nonexistent_phase")
+            self.assertIn(404, response_codes)
 
 
 if __name__ == "__main__":

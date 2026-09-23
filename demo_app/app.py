@@ -1022,12 +1022,21 @@ class SEAPHandler(BaseHTTPRequestHandler):
                 return
 
             phase_dir = case_dir / norm_phase
+            real_phase_dir = os.path.realpath(phase_dir)
+            try:
+                if os.path.commonpath([real_case_dir, real_phase_dir]) != real_case_dir:
+                    self.send_error(404, "Phase directory outside case directory")
+                    return
+            except Exception:
+                self.send_error(404, "Invalid phase path")
+                return
+
             canon_audio_path = phase_dir / "canonical_audio.wav"
             audio_path = canon_audio_path if canon_audio_path.exists() else (phase_dir / "audio.wav")
             if not audio_path.exists():
                 self.send_error(404, "Audio file not found for this phase")
                 return
-            self.serve_file(str(audio_path), "audio/wav", allowed_root=store_root)
+            self.serve_file(str(audio_path), "audio/wav", allowed_root=real_phase_dir)
         except Exception as e:
             self.send_error(500, f"Error serving audio: {e}")
 

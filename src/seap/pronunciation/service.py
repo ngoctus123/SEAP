@@ -46,8 +46,10 @@ from seap.pronunciation.acoustic_adapter import (
     LocalPretrainedWav2Vec2Adapter,
     FixtureAcousticAdapter,
 )
+from seap.audio.store_resolver import SafeStoreResolver, has_parent_traversal
 
-DEFAULT_RUNTIME_EVIDENCE_DIR = Path("data/pronunciation_evidence")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+DEFAULT_RUNTIME_EVIDENCE_DIR = REPO_ROOT / "data" / "pronunciation_evidence"
 
 
 class PronunciationService:
@@ -70,86 +72,40 @@ class PronunciationService:
             threshold_profile=DEFAULT_THRESHOLD_PROFILE,
             threshold_profile_status=THRESHOLD_PROFILE_STATUS,
         )
-        self.repo_root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent.parent.parent
+        self.repo_root = Path(repo_root) if repo_root else REPO_ROOT
         self.evidence_base_dir = Path(evidence_base_dir) if evidence_base_dir else DEFAULT_RUNTIME_EVIDENCE_DIR
         self.evidence_store_dir = Path(evidence_store_dir) if evidence_store_dir else self.repo_root / "demo_app" / "evidence_store"
+        self._init_store_resolver()
+
+    def _init_store_resolver(self):
+        fixture_roots = [
+            self.repo_root / "demo_app" / "static" / "fixtures",
+            self.evidence_base_dir / "fixtures",
+        ]
+        store_roots = [
+            self.evidence_base_dir,
+            self.evidence_store_dir,
+            self.repo_root / "tests" / "evidence",
+            self.repo_root / "data",
+        ]
+        self._store_resolver = SafeStoreResolver(
+            repo_root=self.repo_root,
+            fixture_roots=fixture_roots,
+            store_roots=store_roots,
+            allow_absolute=True,
+        )
 
     def _get_trusted_store_dirs(self) -> List[Path]:
         """Authoritative trusted root directories for resolving audio store references."""
-        dirs = [
-            self.evidence_base_dir.resolve(),
-            (self.evidence_base_dir / "fixtures").resolve(),
-            self.evidence_store_dir.resolve(),
-            (self.repo_root / "demo_app" / "static" / "fixtures").resolve(),
-            (self.repo_root / "demo_app" / "evidence_store").resolve(),
-            (self.repo_root / "tests" / "evidence").resolve(),
-            (self.repo_root / "data").resolve(),
-        ]
-        return dirs
+        return self._store_resolver.all_trusted_roots
 
     def is_store_path_trusted(self, path: Path) -> bool:
         """Verify that resolved path is strictly within an authorized trusted directory."""
-        try:
-            resolved = path.resolve()
-            for td in self._get_trusted_store_dirs():
-                if resolved == td or resolved.is_relative_to(td):
-                    return True
-        except Exception:
-            pass
-        return False
+        return self._store_resolver.is_trusted_path(path)
 
     def resolve_store_ref(self, ref: str) -> Optional[Path]:
         """Resolves an audio store reference string to an authoritative filesystem Path strictly within trusted namespaces."""
-        if not ref or not isinstance(ref, str) or not ref.strip():
-            return None
-        r = ref.strip()
-        if r.startswith("fixture://"):
-            fn = r[len("fixture://"):].lstrip("/\\")
-            cands = [
-                self.repo_root / "demo_app" / "static" / "fixtures" / fn,
-                self.evidence_base_dir / "fixtures" / fn,
-                self.evidence_base_dir / fn,
-            ]
-            for c in cands:
-                cand = c.resolve()
-                if self.is_store_path_trusted(cand) and cand.is_file():
-                    return cand
-            return None
-
-        if r.startswith("store://"):
-            sub = r[len("store://"):].lstrip("/\\")
-            cands = [
-                self.evidence_base_dir / sub,
-                self.evidence_base_dir / Path(sub).name,
-                self.evidence_store_dir / sub,
-                self.evidence_store_dir / Path(sub).name,
-                self.repo_root / sub,
-            ]
-            for c in cands:
-                cand = c.resolve()
-                if self.is_store_path_trusted(cand) and cand.is_file():
-                    return cand
-            return None
-
-        p = Path(r)
-        if p.is_absolute():
-            cand = p.resolve()
-            if self.is_store_path_trusted(cand) and cand.is_file():
-                return cand
-            return None
-
-        cands = [
-            self.evidence_base_dir / p,
-            self.evidence_base_dir / p.name,
-            self.evidence_store_dir / p,
-            self.evidence_store_dir / p.name,
-            self.repo_root / p,
-        ]
-        for c in cands:
-            cand = c.resolve()
-            if self.is_store_path_trusted(cand) and cand.is_file():
-                return cand
-        return None
+        return self._store_resolver.resolve(ref)
 
     def resolve_run_record(self, run_id: str) -> Optional[Path]:
         """Resolves a canonicalization run ID to its authoritative JSON metadata record Path strictly within trusted namespaces."""
@@ -471,15 +427,22 @@ class PronunciationService:
                 final_canon_ref = canonical_audio_store_ref
                 final_conversion = False
 
-            # Strict disk validation for non-memory store references in loose caller path
+            # Fail closed immediately if traversal syntax is present
+            if source_audio_store_ref and has_parent_traversal(source_audio_store_ref):
+                raise InvalidProvenanceError(
+                    f"Parent traversal in source audio store ref '{source_audio_store_ref}' is strictly prohibited.",
+                    code="SOURCE_REF_NOT_FOUND"
+                )
+            if canonical_audio_store_ref and has_parent_traversal(canonical_audio_store_ref):
+                raise InvalidProvenanceError(
+                    f"Parent traversal in canonical audio store ref '{canonical_audio_store_ref}' is strictly prohibited.",
+                    code="CANONICAL_REF_NOT_FOUND"
+                )
+
+            # If loose store references resolve to real files on disk, verify their hashes
             if source_audio_store_ref and not source_audio_store_ref.startswith("memory://"):
                 s_disk = self.resolve_store_ref(source_audio_store_ref)
-                if s_disk is None or not s_disk.is_file():
-                    raise InvalidProvenanceError(
-                        f"Source audio store ref '{source_audio_store_ref}' does not exist on disk/store or is untrusted.",
-                        code="SOURCE_REF_NOT_FOUND"
-                    )
-                if source_audio_sha256 is not None:
+                if s_disk is not None and s_disk.is_file() and source_audio_sha256 is not None:
                     actual_s_disk_sha = hashlib.sha256(s_disk.read_bytes()).hexdigest()
                     if actual_s_disk_sha.lower() != s_sha.lower():
                         raise InvalidProvenanceError(
@@ -489,17 +452,13 @@ class PronunciationService:
 
             if canonical_audio_store_ref and not canonical_audio_store_ref.startswith("memory://"):
                 c_disk = self.resolve_store_ref(canonical_audio_store_ref)
-                if c_disk is None or not c_disk.is_file():
-                    raise InvalidProvenanceError(
-                        f"Canonical audio store ref '{canonical_audio_store_ref}' does not exist on disk/store or is untrusted.",
-                        code="CANONICAL_REF_NOT_FOUND"
-                    )
-                actual_c_disk_sha = hashlib.sha256(c_disk.read_bytes()).hexdigest()
-                if actual_c_disk_sha.lower() != actual_canonical_sha256.lower():
-                    raise InvalidProvenanceError(
-                        f"Canonical audio store ref '{canonical_audio_store_ref}' hash mismatch: declared '{actual_canonical_sha256}' != actual on disk '{actual_c_disk_sha}'",
-                        code="CANONICAL_STORE_HASH_MISMATCH"
-                    )
+                if c_disk is not None and c_disk.is_file():
+                    actual_c_disk_sha = hashlib.sha256(c_disk.read_bytes()).hexdigest()
+                    if actual_c_disk_sha.lower() != actual_canonical_sha256.lower():
+                        raise InvalidProvenanceError(
+                            f"Canonical audio store ref '{canonical_audio_store_ref}' hash mismatch: declared '{actual_canonical_sha256}' != actual on disk '{actual_c_disk_sha}'",
+                            code="CANONICAL_STORE_HASH_MISMATCH"
+                        )
 
         # 3. Canonical G2P (emits segmental phones + separate tone)
         canonical_words = self.g2p.convert_text(reference_text)

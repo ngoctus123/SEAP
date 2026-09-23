@@ -40,6 +40,7 @@ from seap.audio.canonicalize import (
     validate_canonical_wav,
     is_canonical_seap_wav
 )
+from seap.audio.store_resolver import SafeStoreResolver
 
 # Authoritative repository and evidence root directories
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -259,48 +260,35 @@ class AudioVerifyStore:
         self.root_dir.mkdir(parents=True, exist_ok=True)
         self.evidence_store_dir = Path(evidence_store_dir) if evidence_store_dir else DEFAULT_EVIDENCE_STORE_DIR
         self.evidence_store_dir.mkdir(parents=True, exist_ok=True)
+        self._init_store_resolver()
+
+    def _init_store_resolver(self):
+        fixture_roots = [
+            REPO_ROOT / "demo_app" / "static" / "fixtures",
+            self.evidence_store_dir / "fixtures",
+        ]
+        store_roots = [
+            self.evidence_store_dir,
+            self.root_dir,
+            REPO_ROOT / "demo_app" / "evidence_store",
+            REPO_ROOT / "tests" / "evidence",
+            REPO_ROOT / "data",
+        ]
+        self._store_resolver = SafeStoreResolver(
+            repo_root=REPO_ROOT,
+            fixture_roots=fixture_roots,
+            store_roots=store_roots,
+            allow_absolute=True,
+        )
 
     def resolve_evidence_ref(self, ref: str) -> Path:
-        """Resolve a store reference string to an absolute path on disk."""
-        if not ref:
+        """Resolve a store reference string to an authoritative absolute path on disk strictly within trusted store namespaces."""
+        if not ref or not isinstance(ref, str) or not ref.strip():
             raise ValueError("Evidence reference cannot be empty")
-        r = ref.strip()
-        if r.startswith("fixture://"):
-            fn = r[len("fixture://"):].lstrip("/\\")
-            cand = REPO_ROOT / "demo_app" / "static" / "fixtures" / fn
-            if cand.exists():
-                return cand
-            cand2 = self.evidence_store_dir / fn
-            if cand2.exists():
-                return cand2
-            return cand
-
-        if r.startswith("store://"):
-            sub = r[len("store://"):].lstrip("/\\")
-            cand = self.evidence_store_dir / Path(sub).name
-            if cand.exists():
-                return cand
-            cand2 = REPO_ROOT / sub
-            if cand2.exists():
-                return cand2
-            return cand
-
-        ref_path = Path(r)
-        if ref_path.is_absolute():
-            return ref_path
-
-        # 1. Try relative to repo root (e.g. demo_app/evidence_store/<hash>.raw)
-        repo_cand = REPO_ROOT / ref_path
-        if repo_cand.exists():
-            return repo_cand
-
-        # 2. Try inside self.evidence_store_dir with basename
-        ev_cand = self.evidence_store_dir / ref_path.name
-        if ev_cand.exists():
-            return ev_cand
-
-        # 3. Default to repo root candidate
-        return repo_cand
+        resolved = self._store_resolver.resolve(ref)
+        if resolved is None:
+            raise FileNotFoundError(f"Evidence reference cannot be resolved or is outside trusted store: '{ref}'")
+        return resolved
 
     def get_case_dir(self, case_id: str) -> Path:
         norm_id = case_id.strip().upper()
