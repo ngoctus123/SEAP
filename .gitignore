@@ -41,6 +41,7 @@ demo_app/evidence_store/*
 # Benchmark results & runtime logs
 audio_testbed/benchmark_results.json
 *.log
+!tests/evidence/audio3_gate_r4/*.log
 temp/
 tmp/
 data/

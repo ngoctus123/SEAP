@@ -118,11 +118,16 @@ class SafeStoreResolver:
             for s_root in self.store_roots:
                 cand = s_root / payload
                 if is_path_contained(cand, s_root) and cand.is_file():
+                    # Invariant A3-R4-F01: store:// cannot resolve files in fixture roots
+                    if any(is_path_contained(cand, f_root) for f_root in self.fixture_roots):
+                        continue
                     return cand.resolve()
             # Also allow store payload that is relative to repo_root IF the candidate resides in store_roots
             cand_repo = self.repo_root / payload
             for s_root in self.store_roots:
                 if is_path_contained(cand_repo, s_root) and cand_repo.is_file():
+                    if any(is_path_contained(cand_repo, f_root) for f_root in self.fixture_roots):
+                        continue
                     return cand_repo.resolve()
             return None
 

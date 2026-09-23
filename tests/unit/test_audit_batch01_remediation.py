@@ -705,6 +705,115 @@ class TestAuditBatch01Remediation(unittest.TestCase):
             handler.handle_verify00_serve_audio(case_id, "nonexistent_phase")
             self.assertIn(404, response_codes)
 
+    # --- R4 Audio 3 Entry Gate Remediation: Nested-Root Namespace Isolation (A3-R4-F01 & F02) ---
+
+    def test_r4_f01_nested_fixture_root_rejected_for_store_scheme_pronunciation_service(self):
+        """A3-R4-F01 Case A: store:// cannot resolve files in fixture subtree nested inside evidence_base_dir."""
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        fixture_subdir = self.test_dir / "fixtures"
+        fixture_subdir.mkdir(parents=True, exist_ok=True)
+        cross_scheme_file = fixture_subdir / "cross_scheme.wav"
+        cross_scheme_file.write_bytes(b"nested fixture audio")
+
+        # 1. fixture:// must resolve successfully
+        resolved_fixture = service.resolve_store_ref("fixture://cross_scheme.wav")
+        self.assertIsNotNone(resolved_fixture)
+        self.assertEqual(resolved_fixture.resolve(), cross_scheme_file.resolve())
+
+        # 2. store:// must be strictly rejected even though file is inside evidence_base_dir
+        resolved_store = service.resolve_store_ref("store://fixtures/cross_scheme.wav")
+        self.assertIsNone(
+            resolved_store,
+            "store://fixtures/cross_scheme.wav must be rejected due to fixture namespace ownership"
+        )
+
+    def test_r4_f01_nested_fixture_root_rejected_for_store_scheme_audio_verify_store(self):
+        """A3-R4-F01 Case B: store:// cannot resolve files in fixture subtree nested inside evidence_store_dir."""
+        verify_store = AudioVerifyStore(
+            root_dir=self.test_dir / "verify00",
+            evidence_store_dir=self.test_dir
+        )
+        fixture_subdir = self.test_dir / "fixtures"
+        fixture_subdir.mkdir(parents=True, exist_ok=True)
+        cross_scheme_file = fixture_subdir / "cross_scheme.wav"
+        cross_scheme_file.write_bytes(b"nested fixture audio")
+
+        # 1. fixture:// must resolve successfully
+        resolved_fixture = verify_store.resolve_evidence_ref("fixture://cross_scheme.wav")
+        self.assertIsNotNone(resolved_fixture)
+        self.assertEqual(resolved_fixture.resolve(), cross_scheme_file.resolve())
+
+        # 2. store:// must fail closed by raising FileNotFoundError
+        with self.assertRaises(FileNotFoundError):
+            verify_store.resolve_evidence_ref("store://fixtures/cross_scheme.wav")
+
+    def test_r4_f01_store_normal_path_still_works(self):
+        """A3-R4-F01 Case C: Normal store artifacts resolve successfully in both services."""
+        normal_file = self.test_dir / "normal.raw"
+        normal_file.write_bytes(b"normal store payload")
+
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        verify_store = AudioVerifyStore(
+            root_dir=self.test_dir / "verify00",
+            evidence_store_dir=self.test_dir
+        )
+
+        res_service = service.resolve_store_ref("store://normal.raw")
+        self.assertIsNotNone(res_service)
+        self.assertEqual(res_service.resolve(), normal_file.resolve())
+
+        res_store = verify_store.resolve_evidence_ref("store://normal.raw")
+        self.assertIsNotNone(res_store)
+        self.assertEqual(res_store.resolve(), normal_file.resolve())
+
+    def test_r4_f01_symlink_into_fixture_subtree_rejected_for_store_scheme(self):
+        """A3-R4-F01 Case D: Symlinks in store root pointing into fixture subtree must be rejected for store://."""
+        fixture_subdir = self.test_dir / "fixtures"
+        fixture_subdir.mkdir(parents=True, exist_ok=True)
+        target_file = fixture_subdir / "sym_target.wav"
+        target_file.write_bytes(b"target fixture audio")
+
+        symlink_path = self.test_dir / "link_to_fixture.wav"
+        try:
+            symlink_path.symlink_to(target_file)
+        except (OSError, NotImplementedError) as e:
+            self.skipTest(f"Symlinks not supported in current Windows environment: {e}")
+
+        service = PronunciationService(
+            acoustic_adapter=FixtureAcousticAdapter(),
+            evidence_base_dir=self.test_dir
+        )
+        verify_store = AudioVerifyStore(
+            root_dir=self.test_dir / "verify00",
+            evidence_store_dir=self.test_dir
+        )
+
+        self.assertIsNone(
+            service.resolve_store_ref("store://link_to_fixture.wav"),
+            "Symlink into fixture subtree must be rejected for store:// based on real path ownership"
+        )
+        with self.assertRaises(FileNotFoundError):
+            verify_store.resolve_evidence_ref("store://link_to_fixture.wav")
+
+    def test_r4_f02_injected_repo_root_governs_default_evidence_dir(self):
+        """A3-R4-F02: Injected repo_root must govern default evidence_base_dir and evidence_store_dir."""
+        temp_repo = self.test_dir / "custom_injected_repo"
+        service = PronunciationService(repo_root=temp_repo)
+        self.assertEqual(
+            service.evidence_base_dir.resolve(),
+            (temp_repo / "data" / "pronunciation_evidence").resolve()
+        )
+        self.assertEqual(
+            service.evidence_store_dir.resolve(),
+            (temp_repo / "demo_app" / "evidence_store").resolve()
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

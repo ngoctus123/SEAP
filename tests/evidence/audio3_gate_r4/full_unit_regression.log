@@ -1,0 +1,111 @@
+.................[ERROR] BUDGET_EXHAUSTED: Zero remaining provider transport calls in authoritative budget. Fail closed.
+.[ERROR] UNAUTHORIZED: No authoritative provider budget supplied (--budget-file or SEAP_LIVE_ASR_BUDGET_FILE). Self-issued budget is disallowed. Fail closed.
+.[ERROR] UNAUTHORIZED: Live cloud ASR requires explicit user consent (--consent-live-cloud). Fail closed.
+.[ERROR] UNAUTHORIZED: Server policy disables live cloud ASR transport (SEAP_ENABLE_LIVE_ASR=false). Fail closed.
+......................127.0.0.1 - - [23/Sep/2026 08:36:47] "POST /api/verify00/cases HTTP/1.1" 201 -
+127.0.0.1 - - [23/Sep/2026 08:36:47] "GET /api/verify00/cases HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:47] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:48] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:48] "GET /api/verify00/cases/CASE-UI-001/phases/BEFORE/audio HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 409 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/human-verbatim HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 400 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/feedback HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:49] "POST /api/verify00/cases/CASE-UI-001/comparison HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:49] "GET /api/verify00/cases/CASE-UI-001 HTTP/1.1" 200 -
+..127.0.0.1 - - [23/Sep/2026 08:36:50] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R2 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:51] "POST /api/verify00/cases/CASE-UI-001/phases/AFTER-R2 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:51] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R3 HTTP/1.1" 403 -
+.127.0.0.1 - - [23/Sep/2026 08:36:51] "POST /api/transcribe HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:51] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R4 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:52] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R5 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:52] "GET /api/verify00/cases/CASE-UI-001/phases/before-r5/audio HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:52] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R6 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:53] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R7 HTTP/1.1" 200 -
+..127.0.0.1 - - [23/Sep/2026 08:36:53] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:53] "GET /api/verify00/cases/CASE-UI-REV-001 HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:54] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:54] "POST /api/verify00/cases HTTP/1.1" 409 -
+.127.0.0.1 - - [23/Sep/2026 08:36:54] "POST /api/verify00/cases/CASE-UI-REV-001/comparison HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:36:54] "POST /api/verify00/cases/CASE-UI-001/phases/BEFORE-R8 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:36:54] "GET /api/verify00/cases/CASE-UI-001/phases/BEFORE-R8/audio HTTP/1.1" 200 -
+.....................................................................................................................................................................................................................................................................................................................................................[*] Loaded 32044 bytes from test_valid.wav
+[*] Audio QA Status: REJECT (SNR: 0.0 dB, RMS: -50.3 dBFS)
+[WARN] Audio QA REJECT issues: ['NEAR_SILENCE: RMS -50.3 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Loaded 32044 bytes from test_valid.wav
+[*] Audio QA Status: REJECT (SNR: 0.0 dB, RMS: -50.3 dBFS)
+[WARN] Audio QA REJECT issues: ['NEAR_SILENCE: RMS -50.3 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Loaded 32044 bytes from test_valid.wav
+[*] Audio QA Status: REJECT (SNR: 0.0 dB, RMS: -50.3 dBFS)
+[WARN] Audio QA REJECT issues: ['NEAR_SILENCE: RMS -50.3 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Loaded 32044 bytes from test_valid.wav
+[*] Audio QA Status: REJECT (SNR: 0.0 dB, RMS: -50.3 dBFS)
+[WARN] Audio QA REJECT issues: ['NEAR_SILENCE: RMS -50.3 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Loaded 32044 bytes from test_valid.wav
+[*] Audio QA Status: REJECT (SNR: 0.0 dB, RMS: -50.3 dBFS)
+[WARN] Audio QA REJECT issues: ['NEAR_SILENCE: RMS -50.3 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Calling Groq Whisper Large-v3-Turbo...
+[OK] ASR Response (0 ms):
+     Transcript: "Live verified transcript"
+[OK] Run artifacts stored successfully:
+     Run ID: RUN-CASE-126-BEFORE-1790127404
+     Source Audio SHA-256: ec61e6b83abdde4542a5872f01575929da0a3e015c16a1bfb5e8f926a44f856d
+     Canonical Audio SHA-256: ec61e6b83abdde4542a5872f01575929da0a3e015c16a1bfb5e8f926a44f856d
+     Git HEAD: 8f6f06d5db10f27c085d16e9da9e476caf589a28 (dirty=True)
+     Word Probability Present: False
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[*] Executing Simulation Fixture ASR Pipeline
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Executing Simulation Fixture ASR Pipeline
+[!] Audio QA REJECTED: ['CLIPPING_DETECTED: Severe global clipping ratio 0.3333 >= 5.0%', 'DC_OFFSET_WARNING: Significant DC offset 0.3333 detected']
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[*] Calling GroqAdapter Whisper Large-v3-Turbo (budget_remaining=0)... (Audio: 32044 bytes)
+[!] Live ASR budget exhausted (0 remaining).
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[!] Audio QA REJECTED: ['CLIPPING_DETECTED: Severe global clipping ratio 0.3333 >= 5.0%', 'DC_OFFSET_WARNING: Significant DC offset 0.3333 detected']
+[*] Calling GroqAdapter Whisper Large-v3-Turbo (budget_remaining=1)... (Audio: 32044 bytes)
+[!] GroqASRError: Groq API HTTP error 500
+[*] Calling GroqAdapter Whisper Large-v3-Turbo (budget_remaining=9)... (Audio: 32044 bytes)
+[!] Live ASR budget exhausted (0 remaining).
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+[!] Live ASR rejected: server policy disables live cloud ASR transport.
+[!] Live ASR key missing: returning QA report without provider transport.
+[!] Live ASR rejected: server policy disables live cloud ASR transport.
+[!] Live ASR unauthorized: explicit cloud_asr_consent required.
+
+Loading weights:   0%|          | 0/424 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 424/424 [00:00<00:00, 15142.92it/s]
+................................127.0.0.1 - - [23/Sep/2026 08:37:26] "GET /student HTTP/1.1" 200 -
+127.0.0.1 - - [23/Sep/2026 08:37:26] "GET /student.html HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:37:26] "GET /student HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:37:26] "POST /api/student/analyze HTTP/1.1" 400 -
+127.0.0.1 - - [23/Sep/2026 08:37:26] "POST /api/student/analyze HTTP/1.1" 400 -
+.127.0.0.1 - - [23/Sep/2026 08:37:26] "POST /api/student/analyze HTTP/1.1" 422 -
+.127.0.0.1 - - [23/Sep/2026 08:37:26] "POST /api/student/analyze HTTP/1.1" 422 -
+.127.0.0.1 - - [23/Sep/2026 08:37:27] "POST /api/student/analyze HTTP/1.1" 200 -
+.127.0.0.1 - - [23/Sep/2026 08:37:28] "POST /api/student/analyze HTTP/1.1" 200 -
+.......127.0.0.1 - - [23/Sep/2026 08:37:28] "POST /api/student/analyze HTTP/1.1" 200 -
+..127.0.0.1 - - [23/Sep/2026 08:37:40] "POST /api/student/analyze HTTP/1.1" 200 -
+.
+----------------------------------------------------------------------
+Ran 450 tests in 57.719s
+
+OK
+[!] Checksum mismatch for claimed fixture: 485bab70a13e482016421d53d752001a85fce260deca06bf96d48176fbf1102a != 3466942c81917085b75711f1e537bbf41f93e4834987faaccaec4b0413887c94
+[!] Audio QA REJECTED: ['TOO_SHORT: Duration 0.09s is below minimum 0.5s', 'NEAR_SILENCE: RMS -100.0 dBFS <= -50.0 dBFS', 'LOW_SNR: Estimated SNR 0.0 dB < 10.0 dB']
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Executing Simulation Fixture ASR Pipeline
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)
+[*] Serving SEAP Intro Benchmark Fixture (SHA-256 checksum verified)

@@ -73,7 +73,7 @@ class PronunciationService:
             threshold_profile_status=THRESHOLD_PROFILE_STATUS,
         )
         self.repo_root = Path(repo_root) if repo_root else REPO_ROOT
-        self.evidence_base_dir = Path(evidence_base_dir) if evidence_base_dir else DEFAULT_RUNTIME_EVIDENCE_DIR
+        self.evidence_base_dir = Path(evidence_base_dir) if evidence_base_dir else (self.repo_root / "data" / "pronunciation_evidence")
         self.evidence_store_dir = Path(evidence_store_dir) if evidence_store_dir else self.repo_root / "demo_app" / "evidence_store"
         self._init_store_resolver()
 
