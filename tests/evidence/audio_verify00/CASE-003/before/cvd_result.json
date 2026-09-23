@@ -1,0 +1,11 @@
+{
+  "utterance_id": "RUN-CASE-003-BEFORE-1790129678",
+  "pipeline_status": "COMPLETED",
+  "is_shadow": true,
+  "baseline_transcript": "Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening.",
+  "resolved_transcript": "Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening.",
+  "spans_evaluated": 0,
+  "decisions": [],
+  "advisory_only": true,
+  "automatic_replacement_blocked": true
+}

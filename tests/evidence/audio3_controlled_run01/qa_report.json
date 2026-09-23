@@ -1,0 +1,19 @@
+{
+  "is_valid": true,
+  "duration_sec": 40.239,
+  "sample_rate_hz": 16000,
+  "channels": 1,
+  "peak_ratio": 0.2531,
+  "rms_dbfs": -30.09,
+  "issues": [],
+  "quality_status": "PASS",
+  "global_clipping_ratio": 0.0,
+  "max_local_clipping_ratio": 0.0,
+  "speech_ratio": 0.688,
+  "silence_ratio": 0.312,
+  "noise_floor_dbfs": -57.24,
+  "estimated_snr_db": 31.89,
+  "snr_method": "frame_energy_percentile_v1",
+  "snr_estimator_revision": "1.0",
+  "dc_offset": 0.0
+}

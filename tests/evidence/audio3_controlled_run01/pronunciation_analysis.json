@@ -1,0 +1,2096 @@
+{
+  "pronunciation_analysis_id": "PRON-AUDIO3-RUN01-1790129647",
+  "created_at_utc": "2026-09-23T02:14:37.658116+00:00",
+  "audio": {
+    "source_audio_sha256": "838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f",
+    "source_audio_store_ref": "demo_app/evidence_store/838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f.raw",
+    "canonical_audio_sha256": "473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555",
+    "canonical_audio_store_ref": "demo_app/evidence_store/473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555.raw",
+    "conversion_applied": true
+  },
+  "reference": {
+    "mode": "READ_ALOUD",
+    "text": " Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening.",
+    "source": "intended_script",
+    "pronunciation_profile_id": "vi_reference_v0",
+    "g2p_version": "seap-vi-g2p-v0b"
+  },
+  "acoustic_model": {
+    "model_id": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+    "model_revision": "2c733782da5604684829819a5eb744c193fe9398",
+    "model_source": "huggingface",
+    "sample_rate": 16000,
+    "frame_stride_ms": 20.0,
+    "num_frames": 2011,
+    "vocab_size": 393,
+    "duration_sec": 40.239
+  },
+  "alignment": {
+    "aligner_version": "seap-align-v0b"
+  },
+  "scoring": {
+    "score_version": "seap-pron-score-v0b",
+    "threshold_profile": "pron-threshold-v0b",
+    "threshold_profile_status": "UNCALIBRATED_RESEARCH_THRESHOLD",
+    "candidate_threshold": -0.75
+  },
+  "words": [
+    {
+      "word_index": 0,
+      "reference_word": "Hello",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 1,
+      "reference_word": "everyone,",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 2,
+      "reference_word": "my",
+      "segmental_phones": [
+        "m",
+        "i"
+      ],
+      "canonical_phones": [
+        "m",
+        "i"
+      ],
+      "start_sec": 0.92,
+      "end_sec": 1.26,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.1359,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "m",
+          "start_sec": 0.92,
+          "end_sec": 0.94,
+          "alignment_score": -0.0084,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        },
+        {
+          "phone": "i",
+          "start_sec": 1.24,
+          "end_sec": 1.26,
+          "alignment_score": -2.5074,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.2718,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 3,
+      "reference_word": "name",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 4,
+      "reference_word": "is",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 5,
+      "reference_word": "Phan",
+      "segmental_phones": [
+        "f",
+        "a",
+        "n"
+      ],
+      "canonical_phones": [
+        "f",
+        "a",
+        "n"
+      ],
+      "start_sec": 1.4,
+      "end_sec": 4.2,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.0042,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "f",
+          "start_sec": 1.4,
+          "end_sec": 1.42,
+          "alignment_score": -0.0312,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 23
+        },
+        {
+          "phone": "a",
+          "start_sec": 2.2,
+          "end_sec": 2.22,
+          "alignment_score": -1.1577,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.017,
+          "token_id": 9
+        },
+        {
+          "phone": "n",
+          "start_sec": 4.16,
+          "end_sec": 4.2,
+          "alignment_score": -0.3065,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 6,
+      "reference_word": "Ho",
+      "segmental_phones": [
+        "h",
+        "ɔ"
+      ],
+      "canonical_phones": [
+        "h",
+        "ɔ"
+      ],
+      "start_sec": 4.3,
+      "end_sec": 4.72,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -3.3639,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "h",
+          "start_sec": 4.3,
+          "end_sec": 4.32,
+          "alignment_score": -6.8482,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.7278,
+          "token_id": 39
+        },
+        {
+          "phone": "ɔ",
+          "start_sec": 4.7,
+          "end_sec": 4.72,
+          "alignment_score": -0.5865,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 40
+        }
+      ]
+    },
+    {
+      "word_index": 7,
+      "reference_word": "Thuận.",
+      "segmental_phones": [
+        "tʰ",
+        "w",
+        "ə",
+        "n"
+      ],
+      "canonical_phones": [
+        "tʰ",
+        "w",
+        "ə",
+        "n"
+      ],
+      "start_sec": 4.98,
+      "end_sec": 7.02,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -2.4629,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "nang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "tʰ",
+          "start_sec": 4.98,
+          "end_sec": 5.0,
+          "alignment_score": -8.8946,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -7.2078,
+          "token_id": 294
+        },
+        {
+          "phone": "w",
+          "start_sec": 6.74,
+          "end_sec": 6.76,
+          "alignment_score": -6.0737,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.1066,
+          "token_id": 32
+        },
+        {
+          "phone": "ə",
+          "start_sec": 6.9,
+          "end_sec": 6.92,
+          "alignment_score": -0.1481,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 7
+        },
+        {
+          "phone": "n",
+          "start_sec": 6.98,
+          "end_sec": 7.02,
+          "alignment_score": -0.2263,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 8,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 7.5,
+      "end_sec": 7.52,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -2.7971,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 7.5,
+          "end_sec": 7.52,
+          "alignment_score": -4.0997,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.7971,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 9,
+      "reference_word": "am",
+      "segmental_phones": [
+        "a",
+        "m"
+      ],
+      "canonical_phones": [
+        "a",
+        "m"
+      ],
+      "start_sec": 7.66,
+      "end_sec": 7.8,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.2075,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 7.66,
+          "end_sec": 7.68,
+          "alignment_score": -1.7824,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.415,
+          "token_id": 9
+        },
+        {
+          "phone": "m",
+          "start_sec": 7.78,
+          "end_sec": 7.8,
+          "alignment_score": -0.0538,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 10,
+      "reference_word": "80",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 11,
+      "reference_word": "years",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 12,
+      "reference_word": "old",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 13,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 14,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 8.28,
+      "end_sec": 8.3,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -9.3967,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 8.28,
+          "end_sec": 8.3,
+          "alignment_score": -9.4058,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -9.3967,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 15,
+      "reference_word": "come",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 16,
+      "reference_word": "from",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 17,
+      "reference_word": "Vietnam.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 18,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 8.58,
+      "end_sec": 8.6,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.2462,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 8.58,
+          "end_sec": 8.6,
+          "alignment_score": -0.9419,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.2462,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 19,
+      "reference_word": "am",
+      "segmental_phones": [
+        "a",
+        "m"
+      ],
+      "canonical_phones": [
+        "a",
+        "m"
+      ],
+      "start_sec": 8.76,
+      "end_sec": 10.6,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 8.76,
+          "end_sec": 8.78,
+          "alignment_score": -1.0993,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 9
+        },
+        {
+          "phone": "m",
+          "start_sec": 10.58,
+          "end_sec": 10.6,
+          "alignment_score": -0.0086,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 20,
+      "reference_word": "a",
+      "segmental_phones": [
+        "a"
+      ],
+      "canonical_phones": [
+        "a"
+      ],
+      "start_sec": 10.64,
+      "end_sec": 10.66,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 10.64,
+          "end_sec": 10.66,
+          "alignment_score": -0.2673,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 9
+        }
+      ]
+    },
+    {
+      "word_index": 21,
+      "reference_word": "student",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 22,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 23,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 11.7,
+      "end_sec": 11.72,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.9129,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 11.7,
+          "end_sec": 11.72,
+          "alignment_score": -2.162,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.9129,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 24,
+      "reference_word": "am",
+      "segmental_phones": [
+        "a",
+        "m"
+      ],
+      "canonical_phones": [
+        "a",
+        "m"
+      ],
+      "start_sec": 11.86,
+      "end_sec": 12.0,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.7083,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 11.86,
+          "end_sec": 11.88,
+          "alignment_score": -5.9032,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -5.125,
+          "token_id": 9
+        },
+        {
+          "phone": "m",
+          "start_sec": 11.96,
+          "end_sec": 12.0,
+          "alignment_score": -0.0725,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 25,
+      "reference_word": "studying",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 26,
+      "reference_word": "at",
+      "segmental_phones": [
+        "a",
+        "t"
+      ],
+      "canonical_phones": [
+        "a",
+        "t"
+      ],
+      "start_sec": 12.0,
+      "end_sec": 12.1,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.9192,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 12.0,
+          "end_sec": 12.02,
+          "alignment_score": -4.7395,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -3.8384,
+          "token_id": 9
+        },
+        {
+          "phone": "t",
+          "start_sec": 12.08,
+          "end_sec": 12.1,
+          "alignment_score": -0.0527,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 6
+        }
+      ]
+    },
+    {
+      "word_index": 27,
+      "reference_word": "school",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 28,
+      "reference_word": "now.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 29,
+      "reference_word": "At",
+      "segmental_phones": [
+        "a",
+        "t"
+      ],
+      "canonical_phones": [
+        "a",
+        "t"
+      ],
+      "start_sec": 12.12,
+      "end_sec": 12.84,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.9697,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 12.12,
+          "end_sec": 12.14,
+          "alignment_score": -5.0342,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -3.9394,
+          "token_id": 9
+        },
+        {
+          "phone": "t",
+          "start_sec": 12.82,
+          "end_sec": 12.84,
+          "alignment_score": -0.1818,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 6
+        }
+      ]
+    },
+    {
+      "word_index": 30,
+      "reference_word": "school,",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 31,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 13.22,
+      "end_sec": 13.24,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.836,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 13.22,
+          "end_sec": 13.24,
+          "alignment_score": -2.0689,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.836,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 32,
+      "reference_word": "like",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 33,
+      "reference_word": "math",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 34,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 35,
+      "reference_word": "information",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 36,
+      "reference_word": "technology",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 37,
+      "reference_word": "because",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 38,
+      "reference_word": "they",
+      "segmental_phones": [
+        "tʰ",
+        "ɛ",
+        "j"
+      ],
+      "canonical_phones": [
+        "tʰ",
+        "ɛ",
+        "j"
+      ],
+      "start_sec": 13.4,
+      "end_sec": 15.52,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -6.3223,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "tʰ",
+          "start_sec": 13.4,
+          "end_sec": 13.42,
+          "alignment_score": -10.9484,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -10.9161,
+          "token_id": 294
+        },
+        {
+          "phone": "ɛ",
+          "start_sec": 15.18,
+          "end_sec": 15.2,
+          "alignment_score": -3.0803,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.3924,
+          "token_id": 14
+        },
+        {
+          "phone": "j",
+          "start_sec": 15.5,
+          "end_sec": 15.52,
+          "alignment_score": -7.3927,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.6583,
+          "token_id": 24
+        }
+      ]
+    },
+    {
+      "word_index": 39,
+      "reference_word": "are",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 40,
+      "reference_word": "interesting",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 41,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 42,
+      "reference_word": "useful.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 43,
+      "reference_word": "In",
+      "segmental_phones": [
+        "i",
+        "n"
+      ],
+      "canonical_phones": [
+        "i",
+        "n"
+      ],
+      "start_sec": 17.82,
+      "end_sec": 17.92,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.9374,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 17.82,
+          "end_sec": 17.84,
+          "alignment_score": -2.947,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.8123,
+          "token_id": 10
+        },
+        {
+          "phone": "n",
+          "start_sec": 17.88,
+          "end_sec": 17.92,
+          "alignment_score": -0.2205,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 4
+        }
+      ]
+    },
+    {
+      "word_index": 44,
+      "reference_word": "my",
+      "segmental_phones": [
+        "m",
+        "i"
+      ],
+      "canonical_phones": [
+        "m",
+        "i"
+      ],
+      "start_sec": 17.98,
+      "end_sec": 18.24,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.1148,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "m",
+          "start_sec": 17.98,
+          "end_sec": 18.0,
+          "alignment_score": -0.0066,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        },
+        {
+          "phone": "i",
+          "start_sec": 18.22,
+          "end_sec": 18.24,
+          "alignment_score": -0.928,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.2297,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 45,
+      "reference_word": "free",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 46,
+      "reference_word": "time,",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 47,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 19.14,
+      "end_sec": 19.16,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.2228,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 19.14,
+          "end_sec": 19.16,
+          "alignment_score": -1.6185,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.2228,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 48,
+      "reference_word": "like",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 49,
+      "reference_word": "listening",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 50,
+      "reference_word": "to",
+      "segmental_phones": [
+        "t",
+        "ɔ"
+      ],
+      "canonical_phones": [
+        "t",
+        "ɔ"
+      ],
+      "start_sec": 19.62,
+      "end_sec": 19.7,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -2.163,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "t",
+          "start_sec": 19.62,
+          "end_sec": 19.66,
+          "alignment_score": -0.2421,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 6
+        },
+        {
+          "phone": "ɔ",
+          "start_sec": 19.68,
+          "end_sec": 19.7,
+          "alignment_score": -6.8108,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -6.489,
+          "token_id": 40
+        }
+      ]
+    },
+    {
+      "word_index": 51,
+      "reference_word": "music,",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 52,
+      "reference_word": "watching",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 53,
+      "reference_word": "videos",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 54,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 55,
+      "reference_word": "playing",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 56,
+      "reference_word": "sports.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 57,
+      "reference_word": "This",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 58,
+      "reference_word": "activity",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 59,
+      "reference_word": "has",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 60,
+      "reference_word": "my",
+      "segmental_phones": [
+        "m",
+        "i"
+      ],
+      "canonical_phones": [
+        "m",
+        "i"
+      ],
+      "start_sec": 19.8,
+      "end_sec": 20.02,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "m",
+          "start_sec": 19.8,
+          "end_sec": 19.82,
+          "alignment_score": -0.0186,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        },
+        {
+          "phone": "i",
+          "start_sec": 20.0,
+          "end_sec": 20.02,
+          "alignment_score": -0.491,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 61,
+      "reference_word": "relax",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 62,
+      "reference_word": "after",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 63,
+      "reference_word": "studying.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 64,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 20.76,
+      "end_sec": 20.78,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 20.76,
+          "end_sec": 20.78,
+          "alignment_score": -0.6017,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 65,
+      "reference_word": "am",
+      "segmental_phones": [
+        "a",
+        "m"
+      ],
+      "canonical_phones": [
+        "a",
+        "m"
+      ],
+      "start_sec": 23.62,
+      "end_sec": 24.52,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 23.62,
+          "end_sec": 23.64,
+          "alignment_score": -0.1934,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 9
+        },
+        {
+          "phone": "m",
+          "start_sec": 24.5,
+          "end_sec": 24.52,
+          "alignment_score": -0.0059,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 66,
+      "reference_word": "family",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 67,
+      "reference_word": "homeless",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 68,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 69,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 25.24,
+      "end_sec": 25.26,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.5056,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 25.24,
+          "end_sec": 25.26,
+          "alignment_score": -1.1343,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.5056,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 70,
+      "reference_word": "hard",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 71,
+      "reference_word": "working.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 72,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 27.82,
+      "end_sec": 27.84,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 27.82,
+          "end_sec": 27.84,
+          "alignment_score": -0.5284,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 73,
+      "reference_word": "am",
+      "segmental_phones": [
+        "a",
+        "m"
+      ],
+      "canonical_phones": [
+        "a",
+        "m"
+      ],
+      "start_sec": 28.82,
+      "end_sec": 28.92,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.2478,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "a",
+          "start_sec": 28.82,
+          "end_sec": 28.84,
+          "alignment_score": -1.5516,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.4956,
+          "token_id": 9
+        },
+        {
+          "phone": "m",
+          "start_sec": 28.9,
+          "end_sec": 28.92,
+          "alignment_score": -0.0114,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        }
+      ]
+    },
+    {
+      "word_index": 74,
+      "reference_word": "the",
+      "segmental_phones": [
+        "tʰ",
+        "ɛ"
+      ],
+      "canonical_phones": [
+        "tʰ",
+        "ɛ"
+      ],
+      "start_sec": 29.7,
+      "end_sec": 30.74,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -5.6348,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "tʰ",
+          "start_sec": 29.7,
+          "end_sec": 29.72,
+          "alignment_score": -9.8663,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -9.2482,
+          "token_id": 294
+        },
+        {
+          "phone": "ɛ",
+          "start_sec": 30.72,
+          "end_sec": 30.74,
+          "alignment_score": -2.4921,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -2.0213,
+          "token_id": 14
+        }
+      ]
+    },
+    {
+      "word_index": 75,
+      "reference_word": "footer.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 76,
+      "reference_word": "I",
+      "segmental_phones": [
+        "i"
+      ],
+      "canonical_phones": [
+        "i"
+      ],
+      "start_sec": 31.08,
+      "end_sec": 31.1,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -1.0613,
+      "decision": "PRONUNCIATION_CANDIDATE",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "i",
+          "start_sec": 31.08,
+          "end_sec": 31.1,
+          "alignment_score": -1.746,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -1.0613,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 77,
+      "reference_word": "want",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 78,
+      "reference_word": "to",
+      "segmental_phones": [
+        "t",
+        "ɔ"
+      ],
+      "canonical_phones": [
+        "t",
+        "ɔ"
+      ],
+      "start_sec": 32.88,
+      "end_sec": 32.96,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": -0.3856,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "t",
+          "start_sec": 32.88,
+          "end_sec": 32.9,
+          "alignment_score": -0.0275,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 6
+        },
+        {
+          "phone": "ɔ",
+          "start_sec": 32.94,
+          "end_sec": 32.96,
+          "alignment_score": -1.643,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": -0.7711,
+          "token_id": 40
+        }
+      ]
+    },
+    {
+      "word_index": 79,
+      "reference_word": "support",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 80,
+      "reference_word": "my",
+      "segmental_phones": [
+        "m",
+        "i"
+      ],
+      "canonical_phones": [
+        "m",
+        "i"
+      ],
+      "start_sec": 34.48,
+      "end_sec": 35.74,
+      "alignment_status": "ALIGNED",
+      "word_score_raw": 0.0,
+      "decision": "NO_FLAG",
+      "verification_status": "UNVERIFIED",
+      "tone": "ngang",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": [
+        {
+          "phone": "m",
+          "start_sec": 34.48,
+          "end_sec": 34.5,
+          "alignment_score": -0.0061,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 13
+        },
+        {
+          "phone": "i",
+          "start_sec": 35.72,
+          "end_sec": 35.74,
+          "alignment_score": -0.7929,
+          "alignment_granularity": "PHONE",
+          "phone_score_raw": 0.0,
+          "token_id": 10
+        }
+      ]
+    },
+    {
+      "word_index": 81,
+      "reference_word": "English",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 82,
+      "reference_word": "and",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 83,
+      "reference_word": "learning",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 84,
+      "reference_word": "more",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 85,
+      "reference_word": "new",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 86,
+      "reference_word": "skills.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 87,
+      "reference_word": "Thank",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 88,
+      "reference_word": "you",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 89,
+      "reference_word": "for",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    },
+    {
+      "word_index": 90,
+      "reference_word": "listening.",
+      "segmental_phones": [],
+      "canonical_phones": [],
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "UNRESOLVED",
+      "word_score_raw": null,
+      "decision": "UNCERTAIN",
+      "verification_status": "UNVERIFIED",
+      "tone": "",
+      "tone_status": "PRESERVED_NOT_SCORED",
+      "phones": []
+    }
+  ],
+  "summary": {
+    "total_words": 91,
+    "aligned_words": 30,
+    "candidates_count": 16,
+    "uncertain_count": 61,
+    "no_flag_count": 14,
+    "candidate_ratio": 0.1758
+  },
+  "provenance_status": "VERIFIED",
+  "execution_mode": "REAL_ACOUSTIC",
+  "is_simulated": false,
+  "conversion_applied": true,
+  "source_audio_store_ref": "demo_app/evidence_store/838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f.raw",
+  "canonical_audio_store_ref": "demo_app/evidence_store/473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555.raw",
+  "source_audio_sha256": "838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f",
+  "canonical_audio_sha256": "473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555",
+  "audio_sha256": "473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555",
+  "canonicalization_run_id": "CANON-AUDIO3-RUN01-1790129642",
+  "pronunciation_status": "COMPLETED"
+}

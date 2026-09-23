@@ -1,0 +1,748 @@
+{
+  "run_id": "RUN-CASE-003-BEFORE-1790129678",
+  "case_id": "CASE-003",
+  "phase": "BEFORE",
+  "text": "Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening.",
+  "duration_sec": 40.238751744,
+  "word_count": 91,
+  "segments": [
+    {
+      "id": 0,
+      "start_sec": 0.0,
+      "end_sec": 5.2799997,
+      "text": "Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam.",
+      "seek": 0,
+      "avg_logprob": -0.3089355,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.4641148,
+      "temperature": 0.0
+    },
+    {
+      "id": 1,
+      "start_sec": 5.2799997,
+      "end_sec": 17.279999,
+      "text": "I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful.",
+      "seek": 0,
+      "avg_logprob": -0.3089355,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.4641148,
+      "temperature": 0.0
+    },
+    {
+      "id": 2,
+      "start_sec": 17.279999,
+      "end_sec": 22.56,
+      "text": "In my free time, I like listening to music, watching videos and playing sports.",
+      "seek": 0,
+      "avg_logprob": -0.3089355,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.4641148,
+      "temperature": 0.0
+    },
+    {
+      "id": 3,
+      "start_sec": 22.56,
+      "end_sec": 27.56,
+      "text": "This activity has my relax after studying.",
+      "seek": 2256,
+      "avg_logprob": -0.39791492,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.3703704,
+      "temperature": 0.0
+    },
+    {
+      "id": 4,
+      "start_sec": 27.56,
+      "end_sec": 31.56,
+      "text": "I am family homeless and I hard working.",
+      "seek": 2256,
+      "avg_logprob": -0.39791492,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.3703704,
+      "temperature": 0.0
+    },
+    {
+      "id": 5,
+      "start_sec": 31.56,
+      "end_sec": 37.559998,
+      "text": "I am the footer. I want to support my English and learning more new skills.",
+      "seek": 2256,
+      "avg_logprob": -0.39791492,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.3703704,
+      "temperature": 0.0
+    },
+    {
+      "id": 6,
+      "start_sec": 37.559998,
+      "end_sec": 39.559998,
+      "text": "Thank you for listening.",
+      "seek": 2256,
+      "avg_logprob": -0.39791492,
+      "no_speech_prob": 0.0,
+      "compression_ratio": 1.3703704,
+      "temperature": 0.0
+    }
+  ],
+  "words": [
+    {
+      "word": "Hello",
+      "start_sec": 0.02,
+      "end_sec": 0.2,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "everyone,",
+      "start_sec": 0.2,
+      "end_sec": 0.94,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "my",
+      "start_sec": 0.94,
+      "end_sec": 1.02,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "name",
+      "start_sec": 1.02,
+      "end_sec": 1.12,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "is",
+      "start_sec": 1.12,
+      "end_sec": 1.38,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "Phan",
+      "start_sec": 1.38,
+      "end_sec": 1.54,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "Ho",
+      "start_sec": 1.54,
+      "end_sec": 1.62,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "Thuận.",
+      "start_sec": 1.62,
+      "end_sec": 2.0,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 2.0,
+      "end_sec": 2.14,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "am",
+      "start_sec": 2.14,
+      "end_sec": 2.32,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "80",
+      "start_sec": 2.32,
+      "end_sec": 3.32,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "years",
+      "start_sec": 3.32,
+      "end_sec": 3.6,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "old",
+      "start_sec": 3.6,
+      "end_sec": 3.86,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 3.86,
+      "end_sec": 4.2,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 4.2,
+      "end_sec": 4.4,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "come",
+      "start_sec": 4.4,
+      "end_sec": 4.56,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "from",
+      "start_sec": 4.56,
+      "end_sec": 4.78,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "Vietnam.",
+      "start_sec": 4.78,
+      "end_sec": 5.32,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 4.78,
+      "end_sec": 5.44,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "am",
+      "start_sec": 5.44,
+      "end_sec": 6.54,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "a",
+      "start_sec": 6.54,
+      "end_sec": 6.68,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "student",
+      "start_sec": 6.68,
+      "end_sec": 6.92,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 6.92,
+      "end_sec": 7.58,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 7.58,
+      "end_sec": 7.74,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "am",
+      "start_sec": 7.74,
+      "end_sec": 7.86,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "studying",
+      "start_sec": 7.86,
+      "end_sec": 8.66,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "at",
+      "start_sec": 8.66,
+      "end_sec": 8.88,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "school",
+      "start_sec": 8.88,
+      "end_sec": 9.12,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "now.",
+      "start_sec": 9.12,
+      "end_sec": 9.66,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "At",
+      "start_sec": 9.66,
+      "end_sec": 9.82,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "school,",
+      "start_sec": 9.82,
+      "end_sec": 10.38,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 10.38,
+      "end_sec": 10.4,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "like",
+      "start_sec": 10.4,
+      "end_sec": 10.58,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "math",
+      "start_sec": 10.58,
+      "end_sec": 10.8,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 10.8,
+      "end_sec": 11.22,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "information",
+      "start_sec": 11.22,
+      "end_sec": 12.2,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "technology",
+      "start_sec": 12.2,
+      "end_sec": 13.2,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "because",
+      "start_sec": 13.2,
+      "end_sec": 13.62,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "they",
+      "start_sec": 13.62,
+      "end_sec": 13.96,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "are",
+      "start_sec": 13.96,
+      "end_sec": 14.22,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "interesting",
+      "start_sec": 14.22,
+      "end_sec": 15.54,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 15.54,
+      "end_sec": 16.06,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "useful.",
+      "start_sec": 16.06,
+      "end_sec": 17.08,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "In",
+      "start_sec": 17.74,
+      "end_sec": 17.92,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "my",
+      "start_sec": 17.92,
+      "end_sec": 18.1,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "free",
+      "start_sec": 18.1,
+      "end_sec": 18.32,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "time,",
+      "start_sec": 18.32,
+      "end_sec": 18.66,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 18.66,
+      "end_sec": 18.78,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "like",
+      "start_sec": 18.78,
+      "end_sec": 19.0,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "listening",
+      "start_sec": 19.0,
+      "end_sec": 19.38,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "to",
+      "start_sec": 19.38,
+      "end_sec": 19.72,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "music,",
+      "start_sec": 19.72,
+      "end_sec": 20.28,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "watching",
+      "start_sec": 20.28,
+      "end_sec": 20.64,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "videos",
+      "start_sec": 20.64,
+      "end_sec": 21.04,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 21.04,
+      "end_sec": 21.44,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "playing",
+      "start_sec": 21.44,
+      "end_sec": 21.74,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "sports.",
+      "start_sec": 21.74,
+      "end_sec": 22.34,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "This",
+      "start_sec": 23.12,
+      "end_sec": 23.34,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "activity",
+      "start_sec": 23.34,
+      "end_sec": 24.04,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "has",
+      "start_sec": 24.04,
+      "end_sec": 24.42,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "my",
+      "start_sec": 24.42,
+      "end_sec": 24.76,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "relax",
+      "start_sec": 24.76,
+      "end_sec": 25.5,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "after",
+      "start_sec": 25.5,
+      "end_sec": 26.66,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "studying.",
+      "start_sec": 26.66,
+      "end_sec": 28.04,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 28.36,
+      "end_sec": 28.56,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "am",
+      "start_sec": 28.56,
+      "end_sec": 28.7,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "family",
+      "start_sec": 28.7,
+      "end_sec": 29.06,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "homeless",
+      "start_sec": 29.06,
+      "end_sec": 29.92,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 29.92,
+      "end_sec": 30.3,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 30.3,
+      "end_sec": 30.44,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "hard",
+      "start_sec": 30.44,
+      "end_sec": 30.86,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "working.",
+      "start_sec": 30.86,
+      "end_sec": 31.36,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 31.4,
+      "end_sec": 31.8,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "am",
+      "start_sec": 31.8,
+      "end_sec": 31.92,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "the",
+      "start_sec": 31.92,
+      "end_sec": 32.14,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "footer.",
+      "start_sec": 32.14,
+      "end_sec": 33.18,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "I",
+      "start_sec": 33.18,
+      "end_sec": 33.28,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "want",
+      "start_sec": 33.28,
+      "end_sec": 33.46,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "to",
+      "start_sec": 33.46,
+      "end_sec": 33.68,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "support",
+      "start_sec": 33.68,
+      "end_sec": 34.34,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "my",
+      "start_sec": 34.34,
+      "end_sec": 34.62,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "English",
+      "start_sec": 34.62,
+      "end_sec": 34.94,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "and",
+      "start_sec": 34.94,
+      "end_sec": 35.58,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "learning",
+      "start_sec": 35.58,
+      "end_sec": 35.9,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "more",
+      "start_sec": 35.9,
+      "end_sec": 36.22,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "new",
+      "start_sec": 36.22,
+      "end_sec": 36.56,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "skills.",
+      "start_sec": 36.56,
+      "end_sec": 37.18,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "Thank",
+      "start_sec": 37.74,
+      "end_sec": 37.98,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "you",
+      "start_sec": 37.98,
+      "end_sec": 38.12,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "for",
+      "start_sec": 38.12,
+      "end_sec": 38.36,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    },
+    {
+      "word": "listening.",
+      "start_sec": 38.36,
+      "end_sec": 38.96,
+      "confidence": null,
+      "coordinate": "UTTERANCE_GLOBAL"
+    }
+  ],
+  "provenance": {
+    "source_sha256": "838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f",
+    "canonical_sha256": "473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555",
+    "source_format": "audio/unknown",
+    "canonical_format": "audio/wav;rate=16000;channels=1;bits=16",
+    "source_sample_rate": 0,
+    "canonical_sample_rate": 16000,
+    "source_channels": 0,
+    "canonical_channels": 1,
+    "processor_revision": "1.0.0",
+    "processing_steps": [
+      {
+        "name": "ffmpeg_decode_resample",
+        "engine": "ffmpeg",
+        "declared_filename": "1971020441-PHAN NGOC THUAN 19-01.mp3",
+        "declared_extension": "mp3",
+        "detected_source_format": "audio/unknown",
+        "target_sample_rate": 16000,
+        "target_channels": 1
+      }
+    ]
+  }
+}

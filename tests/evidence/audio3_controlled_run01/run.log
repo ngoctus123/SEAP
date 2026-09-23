@@ -1,0 +1,73 @@
+[2026-09-23T02:14:02.426995+00:00] === STARTING AUDIO 3 CONTROLLED RUN 01 ===
+[2026-09-23T02:14:02.426995+00:00] --- STEP 0: Preflight Freeze ---
+[2026-09-23T02:14:02.426995+00:00] Git HEAD: 34a596218eec5b4449cb6ba506e9ce84d1c70ae0
+[2026-09-23T02:14:02.426995+00:00] Python Version: 3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]
+[2026-09-23T02:14:02.426995+00:00] Execution Mode: CONTROLLED_EVIDENCE_RUN
+[2026-09-23T02:14:02.426995+00:00] ASR Provider / Model: Groq Cloud LPU (Whisper Large-v3-Turbo) / openai/whisper-large-v3-turbo
+[2026-09-23T02:14:02.426995+00:00] Pronunciation Model: facebook/wav2vec2-xlsr-53-espeak-cv-ft
+[2026-09-23T02:14:02.426995+00:00] Initial SEAP_ENABLE_LIVE_ASR: true
+[2026-09-23T02:14:02.426995+00:00] GROQ_API_KEY resolved successfully (length: 56, masked: gsk_...785W)
+[2026-09-23T02:14:02.426995+00:00] --- STEP 1: Preserve Original Audio 3 ---
+[2026-09-23T02:14:02.429993+00:00] Source Filename: 1971020441-PHAN NGOC THUAN 19-01.mp3
+[2026-09-23T02:14:02.429993+00:00] Source File Size: 897977 bytes
+[2026-09-23T02:14:02.429993+00:00] Source SHA-256: 838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f
+[2026-09-23T02:14:02.430994+00:00] Immutable source bytes already present at: G:\NCKH_SEAP\demo_app\evidence_store\838439e60d202eeafe6e072a0978ff89f66ffab97b7569d2c41f869d7cf5e66f.raw
+[2026-09-23T02:14:02.518289+00:00] STAGE 1 (SOURCE PRESERVATION) VERDICT: PASS
+[2026-09-23T02:14:02.518289+00:00] --- STEP 2: Canonicalization + Audio QA ---
+[2026-09-23T02:14:02.518289+00:00] Initiating canonicalization with run_id: CANON-AUDIO3-RUN01-1790129642
+[2026-09-23T02:14:02.706876+00:00] Canonical Audio SHA-256: 473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555
+[2026-09-23T02:14:02.706876+00:00] Canonical Duration: 40.239 s
+[2026-09-23T02:14:02.706876+00:00] Canonical WAV header validation: OK (16kHz mono 16-bit PCM)
+[2026-09-23T02:14:02.706876+00:00] Canonical bytes already present at: G:\NCKH_SEAP\demo_app\evidence_store\473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555.raw
+[2026-09-23T02:14:02.756372+00:00] Authoritative canonicalization run record saved to: G:\NCKH_SEAP\demo_app\evidence_store\canonical_runs\CANON-AUDIO3-RUN01-1790129642.json
+[2026-09-23T02:14:03.233610+00:00] Audio QA Status: PASS
+[2026-09-23T02:14:03.233610+00:00] Audio QA Duration: 40.24 s
+[2026-09-23T02:14:03.233610+00:00] Audio QA SNR: 31.9 dB
+[2026-09-23T02:14:03.233610+00:00] Audio QA RMS: -30.1 dBFS
+[2026-09-23T02:14:03.234610+00:00] Audio QA Peak Ratio: 0.2531
+[2026-09-23T02:14:03.234610+00:00] Audio QA Clipping Ratio: 0.0000
+[2026-09-23T02:14:03.234610+00:00] Audio QA Issues: []
+[2026-09-23T02:14:03.326770+00:00] STAGE 2 (CANONICALIZATION) VERDICT: PASS
+[2026-09-23T02:14:03.326770+00:00] STAGE 2 (AUDIO QA) VERDICT: PASS
+[2026-09-23T02:14:03.326770+00:00] --- STEP 3: Cloud ASR Execution ---
+[2026-09-23T02:14:03.340779+00:00] Created authoritative budget file with total_calls=1 at: G:\NCKH_SEAP\tests\evidence\audio3_controlled_run01\provider_budget.json
+[2026-09-23T02:14:03.340779+00:00] Initial budget remaining: 1
+[2026-09-23T02:14:03.340779+00:00] Server policy configured: SEAP_ENABLE_LIVE_ASR=true
+[2026-09-23T02:14:03.340779+00:00] Explicit operator consent granted for Audio 3 controlled execution: True
+[2026-09-23T02:14:03.362495+00:00] Atomically reserved 1 provider call attempt. Remaining budget quota: 0
+[2026-09-23T02:14:03.362495+00:00] Calling Groq Whisper Large-v3-Turbo adapter...
+[2026-09-23T02:14:06.977085+00:00] Groq API call succeeded in 3614 ms!
+[2026-09-23T02:14:06.977085+00:00] Detected Language: English
+[2026-09-23T02:14:06.977085+00:00] Raw Transcript: " Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening."
+[2026-09-23T02:14:06.977085+00:00] Segments Count: 7
+[2026-09-23T02:14:06.977085+00:00] Word Probability Present: False
+[2026-09-23T02:14:07.036085+00:00] STAGE 3 (ASR) VERDICT: PASS
+[2026-09-23T02:14:07.036085+00:00] --- STEP 4: Student Correction Layer ---
+[2026-09-23T02:14:07.042082+00:00] Raw Transcript: " Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening."
+[2026-09-23T02:14:07.042082+00:00] Corrected Transcript: "Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening."
+[2026-09-23T02:14:07.042082+00:00] Corrections Count: 0
+[2026-09-23T02:14:07.045096+00:00] --- STEP 5: Pronunciation Analysis ---
+[2026-09-23T02:14:07.045096+00:00] Testing PronunciationService with strict CanonicalizationProvenance contract...
+[2026-09-23T02:14:07.047084+00:00] Running PronunciationService.analyze in READ_ALOUD mode with transcript as reference...
+[2026-09-23T02:14:37.926249+00:00] Pronunciation Analysis completed: ID=PRON-AUDIO3-RUN01-1790129647
+[2026-09-23T02:14:37.926249+00:00] Pronunciation Provenance Status: VERIFIED
+[2026-09-23T02:14:37.926249+00:00] Pronunciation Summary: {'total_words': 91, 'aligned_words': 30, 'candidates_count': 16, 'uncertain_count': 61, 'no_flag_count': 14, 'candidate_ratio': 0.1758}
+[2026-09-23T02:14:37.926249+00:00] Words evaluated count: 91
+[2026-09-23T02:14:37.934245+00:00] STAGE 5 (PRONUNCIATION) VERDICT: COMPLETED
+[2026-09-23T02:14:37.934245+00:00] PROVENANCE VERDICT: VERIFIED
+[2026-09-23T02:14:37.934245+00:00] --- STEP 6: Playback / Evidence Truth Check ---
+[2026-09-23T02:14:37.938250+00:00] Initializing verify store case: CASE-003...
+[2026-09-23T02:14:37.938250+00:00] Case CASE-003 already initialized, reusing existing case directory.
+[2026-09-23T02:14:38.281847+00:00] Case phase run stored: Run ID RUN-CASE-003-BEFORE-1790129678
+[2026-09-23T02:14:38.281847+00:00] Starting test HTTP server on 127.0.0.1:8899 to test live playback endpoint...
+[2026-09-23T02:14:38.787240+00:00] Sending GET request to playback endpoint: http://127.0.0.1:8899/api/verify00/cases/CASE-003/phases/before/audio
+[2026-09-23T02:14:38.798631+00:00] Playback HTTP Status: 200
+[2026-09-23T02:14:38.798631+00:00] Playback Content-Type: audio/wav
+[2026-09-23T02:14:38.798631+00:00] Streamed Bytes: 1287718 bytes
+[2026-09-23T02:14:38.798631+00:00] Streamed SHA-256: 473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555
+[2026-09-23T02:14:38.798631+00:00] Expected Canonical SHA-256: 473a6a5d6e43810b8242f4792398a0ef798836c8585f8332c2b6120413ee9555
+[2026-09-23T02:14:38.798631+00:00] [OK] Playback audio matches canonical SHA-256 with 100% byte fidelity!
+[2026-09-23T02:14:39.301312+00:00] Test HTTP server closed cleanly.
+[2026-09-23T02:14:39.301312+00:00] STAGE 6 (PLAYBACK) VERDICT: PASS
+[2026-09-23T02:14:39.301312+00:00] --- STEP 7: Compile Run Manifest & Summary ---
+[2026-09-23T02:14:39.313314+00:00] Run manifest saved to: G:\NCKH_SEAP\tests\evidence\audio3_controlled_run01\run_manifest.json

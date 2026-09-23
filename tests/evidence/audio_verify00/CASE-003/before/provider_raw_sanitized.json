@@ -1,0 +1,552 @@
+{
+  "task": "transcribe",
+  "language": "English",
+  "duration": 40.238751744,
+  "text": " Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam. I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful. In my free time, I like listening to music, watching videos and playing sports. This activity has my relax after studying. I am family homeless and I hard working. I am the footer. I want to support my English and learning more new skills. Thank you for listening.",
+  "words": [
+    {
+      "word": "Hello",
+      "start": 0.02,
+      "end": 0.2
+    },
+    {
+      "word": "everyone,",
+      "start": 0.2,
+      "end": 0.94
+    },
+    {
+      "word": "my",
+      "start": 0.94,
+      "end": 1.02
+    },
+    {
+      "word": "name",
+      "start": 1.02,
+      "end": 1.12
+    },
+    {
+      "word": "is",
+      "start": 1.12,
+      "end": 1.38
+    },
+    {
+      "word": "Phan",
+      "start": 1.38,
+      "end": 1.54
+    },
+    {
+      "word": "Ho",
+      "start": 1.54,
+      "end": 1.62
+    },
+    {
+      "word": "Thuận.",
+      "start": 1.62,
+      "end": 2
+    },
+    {
+      "word": "I",
+      "start": 2,
+      "end": 2.14
+    },
+    {
+      "word": "am",
+      "start": 2.14,
+      "end": 2.32
+    },
+    {
+      "word": "80",
+      "start": 2.32,
+      "end": 3.32
+    },
+    {
+      "word": "years",
+      "start": 3.32,
+      "end": 3.6
+    },
+    {
+      "word": "old",
+      "start": 3.6,
+      "end": 3.86
+    },
+    {
+      "word": "and",
+      "start": 3.86,
+      "end": 4.2
+    },
+    {
+      "word": "I",
+      "start": 4.2,
+      "end": 4.4
+    },
+    {
+      "word": "come",
+      "start": 4.4,
+      "end": 4.56
+    },
+    {
+      "word": "from",
+      "start": 4.56,
+      "end": 4.78
+    },
+    {
+      "word": "Vietnam.",
+      "start": 4.78,
+      "end": 5.32
+    },
+    {
+      "word": "I",
+      "start": 4.78,
+      "end": 5.44
+    },
+    {
+      "word": "am",
+      "start": 5.44,
+      "end": 6.54
+    },
+    {
+      "word": "a",
+      "start": 6.54,
+      "end": 6.68
+    },
+    {
+      "word": "student",
+      "start": 6.68,
+      "end": 6.92
+    },
+    {
+      "word": "and",
+      "start": 6.92,
+      "end": 7.58
+    },
+    {
+      "word": "I",
+      "start": 7.58,
+      "end": 7.74
+    },
+    {
+      "word": "am",
+      "start": 7.74,
+      "end": 7.86
+    },
+    {
+      "word": "studying",
+      "start": 7.86,
+      "end": 8.66
+    },
+    {
+      "word": "at",
+      "start": 8.66,
+      "end": 8.88
+    },
+    {
+      "word": "school",
+      "start": 8.88,
+      "end": 9.12
+    },
+    {
+      "word": "now.",
+      "start": 9.12,
+      "end": 9.66
+    },
+    {
+      "word": "At",
+      "start": 9.66,
+      "end": 9.82
+    },
+    {
+      "word": "school,",
+      "start": 9.82,
+      "end": 10.38
+    },
+    {
+      "word": "I",
+      "start": 10.38,
+      "end": 10.4
+    },
+    {
+      "word": "like",
+      "start": 10.4,
+      "end": 10.58
+    },
+    {
+      "word": "math",
+      "start": 10.58,
+      "end": 10.8
+    },
+    {
+      "word": "and",
+      "start": 10.8,
+      "end": 11.22
+    },
+    {
+      "word": "information",
+      "start": 11.22,
+      "end": 12.2
+    },
+    {
+      "word": "technology",
+      "start": 12.2,
+      "end": 13.2
+    },
+    {
+      "word": "because",
+      "start": 13.2,
+      "end": 13.62
+    },
+    {
+      "word": "they",
+      "start": 13.62,
+      "end": 13.96
+    },
+    {
+      "word": "are",
+      "start": 13.96,
+      "end": 14.22
+    },
+    {
+      "word": "interesting",
+      "start": 14.22,
+      "end": 15.54
+    },
+    {
+      "word": "and",
+      "start": 15.54,
+      "end": 16.06
+    },
+    {
+      "word": "useful.",
+      "start": 16.06,
+      "end": 17.08
+    },
+    {
+      "word": "In",
+      "start": 17.74,
+      "end": 17.92
+    },
+    {
+      "word": "my",
+      "start": 17.92,
+      "end": 18.1
+    },
+    {
+      "word": "free",
+      "start": 18.1,
+      "end": 18.32
+    },
+    {
+      "word": "time,",
+      "start": 18.32,
+      "end": 18.66
+    },
+    {
+      "word": "I",
+      "start": 18.66,
+      "end": 18.78
+    },
+    {
+      "word": "like",
+      "start": 18.78,
+      "end": 19
+    },
+    {
+      "word": "listening",
+      "start": 19,
+      "end": 19.38
+    },
+    {
+      "word": "to",
+      "start": 19.38,
+      "end": 19.72
+    },
+    {
+      "word": "music,",
+      "start": 19.72,
+      "end": 20.28
+    },
+    {
+      "word": "watching",
+      "start": 20.28,
+      "end": 20.64
+    },
+    {
+      "word": "videos",
+      "start": 20.64,
+      "end": 21.04
+    },
+    {
+      "word": "and",
+      "start": 21.04,
+      "end": 21.44
+    },
+    {
+      "word": "playing",
+      "start": 21.44,
+      "end": 21.74
+    },
+    {
+      "word": "sports.",
+      "start": 21.74,
+      "end": 22.34
+    },
+    {
+      "word": "This",
+      "start": 23.12,
+      "end": 23.34
+    },
+    {
+      "word": "activity",
+      "start": 23.34,
+      "end": 24.04
+    },
+    {
+      "word": "has",
+      "start": 24.04,
+      "end": 24.42
+    },
+    {
+      "word": "my",
+      "start": 24.42,
+      "end": 24.76
+    },
+    {
+      "word": "relax",
+      "start": 24.76,
+      "end": 25.5
+    },
+    {
+      "word": "after",
+      "start": 25.5,
+      "end": 26.66
+    },
+    {
+      "word": "studying.",
+      "start": 26.66,
+      "end": 28.04
+    },
+    {
+      "word": "I",
+      "start": 28.36,
+      "end": 28.56
+    },
+    {
+      "word": "am",
+      "start": 28.56,
+      "end": 28.7
+    },
+    {
+      "word": "family",
+      "start": 28.7,
+      "end": 29.06
+    },
+    {
+      "word": "homeless",
+      "start": 29.06,
+      "end": 29.92
+    },
+    {
+      "word": "and",
+      "start": 29.92,
+      "end": 30.3
+    },
+    {
+      "word": "I",
+      "start": 30.3,
+      "end": 30.44
+    },
+    {
+      "word": "hard",
+      "start": 30.44,
+      "end": 30.86
+    },
+    {
+      "word": "working.",
+      "start": 30.86,
+      "end": 31.36
+    },
+    {
+      "word": "I",
+      "start": 31.4,
+      "end": 31.8
+    },
+    {
+      "word": "am",
+      "start": 31.8,
+      "end": 31.92
+    },
+    {
+      "word": "the",
+      "start": 31.92,
+      "end": 32.14
+    },
+    {
+      "word": "footer.",
+      "start": 32.14,
+      "end": 33.18
+    },
+    {
+      "word": "I",
+      "start": 33.18,
+      "end": 33.28
+    },
+    {
+      "word": "want",
+      "start": 33.28,
+      "end": 33.46
+    },
+    {
+      "word": "to",
+      "start": 33.46,
+      "end": 33.68
+    },
+    {
+      "word": "support",
+      "start": 33.68,
+      "end": 34.34
+    },
+    {
+      "word": "my",
+      "start": 34.34,
+      "end": 34.62
+    },
+    {
+      "word": "English",
+      "start": 34.62,
+      "end": 34.94
+    },
+    {
+      "word": "and",
+      "start": 34.94,
+      "end": 35.58
+    },
+    {
+      "word": "learning",
+      "start": 35.58,
+      "end": 35.9
+    },
+    {
+      "word": "more",
+      "start": 35.9,
+      "end": 36.22
+    },
+    {
+      "word": "new",
+      "start": 36.22,
+      "end": 36.56
+    },
+    {
+      "word": "skills.",
+      "start": 36.56,
+      "end": 37.18
+    },
+    {
+      "word": "Thank",
+      "start": 37.74,
+      "end": 37.98
+    },
+    {
+      "word": "you",
+      "start": 37.98,
+      "end": 38.12
+    },
+    {
+      "word": "for",
+      "start": 38.12,
+      "end": 38.36
+    },
+    {
+      "word": "listening.",
+      "start": 38.36,
+      "end": 38.96
+    }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0,
+      "end": 5.2799997,
+      "text": " Hello everyone, my name is Phan Ho Thuận. I am 80 years old and I come from Vietnam.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.3089355,
+      "compression_ratio": 1.4641148,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 5.2799997,
+      "end": 17.279999,
+      "text": " I am a student and I am studying at school now. At school, I like math and information technology because they are interesting and useful.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.3089355,
+      "compression_ratio": 1.4641148,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 2,
+      "seek": 0,
+      "start": 17.279999,
+      "end": 22.56,
+      "text": " In my free time, I like listening to music, watching videos and playing sports.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.3089355,
+      "compression_ratio": 1.4641148,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 3,
+      "seek": 2256,
+      "start": 22.56,
+      "end": 27.56,
+      "text": " This activity has my relax after studying.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.39791492,
+      "compression_ratio": 1.3703704,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 4,
+      "seek": 2256,
+      "start": 27.56,
+      "end": 31.56,
+      "text": " I am family homeless and I hard working.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.39791492,
+      "compression_ratio": 1.3703704,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 5,
+      "seek": 2256,
+      "start": 31.56,
+      "end": 37.559998,
+      "text": " I am the footer. I want to support my English and learning more new skills.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.39791492,
+      "compression_ratio": 1.3703704,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 6,
+      "seek": 2256,
+      "start": 37.559998,
+      "end": 39.559998,
+      "text": " Thank you for listening.",
+      "tokens": "[REDACTED_SECRET]",
+      "temperature": 0,
+      "avg_logprob": -0.39791492,
+      "compression_ratio": 1.3703704,
+      "no_speech_prob": 0
+    }
+  ],
+  "x_groq": {
+    "id": "req_01m360n9tvewfakfbe654cwa4v"
+  }
+}
