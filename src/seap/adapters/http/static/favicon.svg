@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="SEAP">
+  <path d="M5 3.5A2.5 2.5 0 0 1 7.5 1h17A2.5 2.5 0 0 1 27 3.5V29a1 1 0 0 1-1.58.81L16 23.1l-9.42 6.71A1 1 0 0 1 5 29Z" fill="#1C4B29"/>
+  <rect x="9" y="10" width="2" height="6" rx="1" fill="#FBFAF6"/>
+  <rect x="12" y="7" width="2" height="12" rx="1" fill="#FBFAF6"/>
+  <rect x="15" y="5" width="2" height="16" rx="1" fill="#FBFAF6"/>
+  <rect x="18" y="8" width="2" height="10" rx="1" fill="#FBFAF6"/>
+  <rect x="21" y="10" width="2" height="6" rx="1" fill="#FBFAF6"/>
+</svg>

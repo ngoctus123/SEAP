@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SEAP · Báo cáo Đánh giá Thuyết trình</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap&subset=vietnamese,latin">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/seap_ui.css">
+</head>
+<body>
+  <a class="skip-link" href="#reportSheet">Bỏ qua tới nội dung báo cáo</a>
+
+  <main class="report-page">
+    <nav class="toolbar no-print" aria-label="Thanh công cụ báo cáo">
+      <div class="toolbar-group">
+        <a id="backWorkspaceLink" class="btn btn-sm" href="/student">← Quay lại không gian làm việc</a>
+        <label for="submissionPicker" class="hint">Bài nộp</label>
+        <select id="submissionPicker" class="select select-compact" aria-label="Chọn bài nộp"></select>
+        <div id="versionSwitcher" class="version-switcher" role="group" aria-label="Các phiên bản báo cáo"></div>
+      </div>
+      <div class="toolbar-group">
+        <span id="latestStatusBadge" class="pill b-abstained">ARCHIVED (Not Latest)</span>
+        <span id="hashVerifiedBadge" class="pill b-abstained">Chưa xác minh</span>
+        <button id="downloadHtmlBtn" class="btn btn-sm" type="button" disabled>Tải HTML</button>
+        <button id="printReportBtn" class="btn btn-sm btn-primary" type="button">In báo cáo</button>
+      </div>
+    </nav>
+
+    <div id="archiveNoticeBanner" class="amber-warning no-print" hidden role="status">
+      <div class="toolbar">
+        <span id="archiveNoticeText"></span>
+        <button id="jumpLatestBtn" class="btn btn-sm" type="button" hidden>Chuyển tới bản mới nhất</button>
+      </div>
+    </div>
+
+    <p id="reportError" class="error-message" role="alert" hidden></p>
+
+    <article id="reportSheet" class="sheet report-sheet" aria-live="polite">
+      <h1>Báo cáo Đánh giá Thuyết trình</h1>
+      <p class="muted">Đang tải bản chụp báo cáo đánh giá bất biến…</p>
+    </article>
+
+    <section class="panel provenance-panel" aria-labelledby="provenanceHeading">
+      <h2 id="provenanceHeading" class="section-title">Nguồn gốc bản chụp &amp; Tính toàn vẹn</h2>
+      <dl id="provenanceDetails"></dl>
+      <div class="actions-row no-print">
+        <button id="copyShaBtn" class="btn btn-sm" type="button" disabled>Sao chép SHA-256</button>
+        <span id="copyShaStatus" class="hint" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/report.js"></script>
+</body>
+</html>

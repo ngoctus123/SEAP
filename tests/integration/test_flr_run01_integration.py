@@ -184,9 +184,10 @@ class TestFLRRun01Integration(unittest.TestCase):
                         "004_flr_run02_feedback_ledger",
                         "005_flr_run02b_integrity_fixes",
                         "006_flr_run02c_provenance_hardening",
+                        "007_rubric_levels_rules_and_reports",
                     ):
                         raise RuntimeError(
-                            f"Alembic migration failed: expected '003_flr_run01_hitl_foundation', '004_flr_run02_feedback_ledger', '005_flr_run02b_integrity_fixes', or '006_flr_run02c_provenance_hardening', got '{row}'"
+                            f"Alembic migration failed: expected '003_flr_run01_hitl_foundation', '004_flr_run02_feedback_ledger', '005_flr_run02b_integrity_fixes', '006_flr_run02c_provenance_hardening', or '007_rubric_levels_rules_and_reports', got '{row}'"
                         )
                     setup_phase = "grant_app_role_usage"
                     cur.execute(f'GRANT USAGE ON SCHEMA "{cls.test_schema}" TO seap_app_role;')

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Bài nộp của tôi · SEAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap&subset=vietnamese,latin">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/seap_ui.css">
+  <script type="module" src="/static/student.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Bỏ qua tới nội dung chính</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">
+        <img class="brand-mark" src="/static/favicon.svg" alt="" width="24" height="24">
+        <span>SEAP</span>
+      </span>
+      <span class="brand-sub">· Không gian học viên</span>
+    </div>
+    <nav class="top-actions" aria-label="Điều hướng học viên">
+      <span id="studentSubject" class="topbar-meta">Tài khoản</span>
+      <button id="logoutBtn" class="btn btn-sm" type="button">Đăng xuất</button>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="student-page">
+    <section class="page-intro">
+      <h1 class="page-title">Bài nộp của tôi</h1>
+      <p class="hint">Gửi bản ghi âm thuyết trình, theo dõi quá trình nhận dạng và xem báo cáo khi được công bố.</p>
+    </section>
+
+    <div class="student-layout">
+      <section class="panel" aria-labelledby="uploadHeading">
+        <h2 id="uploadHeading" class="panel-title">Tạo bài nộp mới</h2>
+
+        <label id="uploadDropzone" class="upload-dropzone" for="audioFileInput">
+          <strong>Chọn tệp hoặc kéo-thả bản ghi âm vào đây</strong>
+          <span class="hint">Định dạng hỗ trợ: WAV, MP3, M4A, OGG hoặc WEBM (tối đa 100 MB)</span>
+          <input id="audioFileInput" type="file" accept=".wav,.mp3,.m4a,.ogg,.webm,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/webm">
+        </label>
+
+        <div class="band-disclosure">
+          <p id="fileMeta" class="hint" aria-live="polite">Chưa chọn tệp. Tệp nguồn gốc bất biến sẽ được giữ riêng với Bản chuẩn hóa 16kHz Mono PCM WAV.</p>
+
+          <div class="actions-row">
+            <button id="recordToggleBtn" class="btn" type="button" aria-pressed="false">Bắt đầu ghi âm</button>
+            <span id="recordingTimer" class="pill b-stale mono" hidden>00:00</span>
+            <button id="clearAudioBtn" class="btn" type="button" disabled>Bỏ tệp đã chọn</button>
+          </div>
+
+          <div id="previewAudioWrap" class="band-well" hidden>
+            <p class="subsection-title">Nghe thử trước khi gửi</p>
+            <audio id="previewAudio" controls preload="metadata" hidden></audio>
+            <p class="hint">Kiểm tra âm thanh rõ ràng trước khi xác nhận đồng ý và gửi bài.</p>
+          </div>
+        </div>
+
+        <label class="consent-box" for="consentCheckbox">
+          <input id="consentCheckbox" type="checkbox">
+          <span>Tôi đồng ý cho hệ thống gửi bản ghi âm đến dịch vụ nhận dạng giọng nói trên đám mây để xử lý bài nộp này. Tôi hiểu rằng việc xử lý chỉ bắt đầu sau khi tôi đồng ý.</span>
+        </label>
+
+        <div class="actions-row">
+          <button id="submitAudioBtn" class="btn btn-primary" type="button" disabled>Gửi bài nộp</button>
+          <button id="declineConsentBtn" class="btn btn-danger" type="button">Không đồng ý</button>
+          <span id="submitActionHint" class="hint">Cần chọn hoặc ghi âm tệp và tích ô đồng ý ở trên.</span>
+        </div>
+
+        <p id="submissionMessage" class="notice" role="status" aria-live="polite">Vui lòng chọn tệp hoặc ghi âm, sau đó đọc kỹ nội dung đồng ý trước khi gửi.</p>
+
+        <div id="stageProgressWrap" class="band-disclosure" hidden>
+          <p class="subsection-title">Tiến trình xử lý bài nói</p>
+          <div id="stageProgress" class="stage-progress" role="list" aria-label="Tiến trình 5 bước xử lý"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="listHeading">
+        <div class="panel-heading">
+          <h2 id="listHeading" class="panel-title">Lịch sử bài nộp</h2>
+          <button id="refreshSubmissionsBtn" class="btn btn-sm" type="button">Làm mới</button>
+        </div>
+        <div id="studentSubmissionsList" class="submission-list" aria-live="polite">
+          <p class="hint">Đang tải danh sách…</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="submissionDetail" class="panel provenance-panel" hidden aria-labelledby="detailHeading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="detailHeading" class="panel-title">Chi tiết bài nộp</h2>
+          <p id="detailMeta" class="hint"></p>
+        </div>
+        <div class="toolbar-group">
+          <span id="detailStatus" class="pill b-uncertain">Chưa có dữ liệu</span>
+          <span id="timingModeBadge" class="pill b-abstained">Đang cập nhật</span>
+        </div>
+      </div>
+
+      <p id="timingModeHint" class="hint"></p>
+      <div id="detailAudioAlert" class="notice error" role="alert" hidden></div>
+
+      <div class="audio-dock audio-dock--inline" role="region" aria-label="Trình phát bản ghi âm bài nộp">
+        <audio id="studentAudio" preload="none" hidden></audio>
+        <div class="audio-dock-row">
+          <div class="audio-dock-transport">
+            <button id="studentPlayPauseBtn" class="btn btn-primary btn-sm" type="button">Phát</button>
+            <button id="studentSkipBackBtn" class="btn btn-sm" type="button" aria-label="Lùi 5 giây">-5s</button>
+            <button id="studentSkipForwardBtn" class="btn btn-sm" type="button" aria-label="Tiến 5 giây">+5s</button>
+            <span id="studentPlayhead" class="timecode">00:00.000 / --:--.---</span>
+          </div>
+          <div class="audio-dock-speeds" role="group" aria-label="Tốc độ phát">
+            <button class="btn btn-sm" type="button" data-student-audio-speed data-speed="0.75">0.75×</button>
+            <button class="btn btn-sm" type="button" data-student-audio-speed data-speed="1" aria-pressed="true">1×</button>
+            <button class="btn btn-sm" type="button" data-student-audio-speed data-speed="1.25">1.25×</button>
+            <button id="studentVolumeBtn" class="btn btn-sm" type="button">Âm thanh</button>
+          </div>
+        </div>
+        <div class="audio-scrubber-wrap">
+          <input id="studentScrubRange" class="audio-scrubber" type="range" min="0" max="0" value="0" aria-label="Vị trí phát âm thanh">
+          <p id="studentDurationFallback" class="hint" hidden>Thời lượng chưa xác định</p>
+        </div>
+      </div>
+
+      <div class="student-transcripts">
+        <article class="student-transcript-col" aria-labelledby="rawTranscriptHeading">
+          <h3 id="rawTranscriptHeading">Nội dung nhận dạng ban đầu</h3>
+          <div id="rawTranscriptText">Chưa có nội dung.</div>
+        </article>
+        <article class="student-transcript-col" aria-labelledby="correctedTranscriptHeading">
+          <h3 id="correctedTranscriptHeading">Nội dung đã chỉnh sửa</h3>
+          <div id="correctedTranscriptText">Chưa có nội dung.</div>
+        </article>
+      </div>
+
+      <div class="band-disclosure">
+        <p class="subsection-title">Báo cáo đã phát hành</p>
+        <div id="studentReportLinks" class="report-links"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

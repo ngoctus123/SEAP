@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SEAP · Không gian Đánh giá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap&subset=vietnamese,latin">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/seap_ui.css">
+</head>
+<body class="reviewer-page">
+  <a class="skip-link" href="#mainTranscriptPane">Bỏ qua tới nội dung trình bày</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="/reviewer">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <path d="M5 3.5A2.5 2.5 0 0 1 7.5 1h17A2.5 2.5 0 0 1 27 3.5V29a1 1 0 0 1-1.58.81L16 23.1l-9.42 6.71A1 1 0 0 1 5 29Z" fill="#1C4B29"/>
+          <rect x="9" y="10" width="2" height="6" rx="1" fill="#FBFAF6"/>
+          <rect x="12" y="7" width="2" height="12" rx="1" fill="#FBFAF6"/>
+          <rect x="15" y="5" width="2" height="16" rx="1" fill="#FBFAF6"/>
+          <rect x="18" y="8" width="2" height="10" rx="1" fill="#FBFAF6"/>
+          <rect x="21" y="10" width="2" height="6" rx="1" fill="#FBFAF6"/>
+        </svg>
+        <span>SEAP</span>
+        <span class="brand-sub">Đánh giá</span>
+      </a>
+      <button id="mobileQueueToggleBtn" class="btn btn-sm" type="button" aria-expanded="false" aria-controls="queueRail" hidden>Hàng đợi</button>
+    </div>
+
+    <div class="top-meta">
+      <strong id="activeStudentCode">Chưa chọn bài nộp</strong>
+      <span id="qaStatusBadge" class="badge b-abstained">Chưa chọn</span>
+      <span id="inputRevisionLabel" class="topbar-meta mono">Rev —</span>
+      <span id="pronSimulationBadge" class="pill b-abstained">Pronunciation V0B: UNVERIFIED (Không tính điểm)</span>
+      <span id="asrModeBadge" class="pill b-demo-asr" hidden>DEMO / SIMULATED ASR</span>
+    </div>
+
+    <div class="top-actions">
+      <span id="reviewerIdentity" class="topbar-meta"></span>
+      <a id="adminStudentLink" class="btn btn-sm btn-ghost" href="/student" hidden>Không gian học viên</a>
+      <a id="openReportLink" class="btn btn-sm" href="/report" hidden>Mở báo cáo</a>
+      <button id="logoutBtn" class="btn btn-sm" type="button">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="reviewer-shell">
+    <div id="conflictBanner" class="conflict-banner" hidden role="alert">
+      <div>
+        <strong>Dữ liệu trên máy chủ đã thay đổi (409).</strong>
+        <span> Bản nháp chưa lưu của bạn vẫn được giữ nguyên để đối chiếu.</span>
+      </div>
+      <div class="actions-row">
+        <button id="reloadLatestBtn" class="btn btn-sm" type="button">Tải bản mới để đối chiếu</button>
+        <button id="dismissConflictBtn" class="btn btn-sm btn-ghost" type="button">Ẩn thông báo</button>
+      </div>
+    </div>
+
+    <div id="workspaceGrid" class="workspace-grid" data-rail-collapsed="false" data-drawer-open="false">
+      <div id="drawerScrim" class="drawer-scrim" hidden aria-hidden="true"></div>
+
+      <aside id="queueRail" class="queue-rail" aria-label="Hàng đợi chấm">
+        <header class="queue-rail-header">
+          <h2 class="panel-title rail-expanded-only">Hàng đợi chấm</h2>
+          <div class="queue-rail-actions">
+            <button id="refreshQueueBtn" class="btn btn-sm btn-icon rail-expanded-only" type="button" title="Làm mới hàng đợi" aria-label="Làm mới hàng đợi">↻</button>
+            <button id="toggleQueueRailBtn" class="btn btn-sm btn-icon" type="button" aria-expanded="true" aria-controls="queueRail" title="Thu gọn hoặc mở rộng hàng đợi ([ hoặc Ctrl+B)" aria-label="Thu gọn thanh hàng đợi">«</button>
+            <button id="closeQueueDrawerBtn" class="btn btn-icon rail-drawer-close" type="button" aria-label="Đóng hàng đợi" title="Đóng hàng đợi">×</button>
+          </div>
+        </header>
+
+        <div class="rail-expanded-only">
+          <div class="field">
+            <label for="queueSearchInput">Tìm mã sinh viên</label>
+            <input class="input" id="queueSearchInput" type="search" placeholder="Nhập mã SV (VD: S01)…">
+          </div>
+          <div class="field">
+            <label for="queueStatusFilter">Trạng thái</label>
+            <select class="select" id="queueStatusFilter">
+              <option value="">Tất cả trạng thái</option>
+              <option value="READY_FOR_REVIEW">Chờ chấm (READY_FOR_REVIEW)</option>
+              <option value="IN_REVIEW">Đang chấm (IN_REVIEW)</option>
+              <option value="NEEDS_MANUAL_ALIGNMENT">Cần căn chỉnh thủ công</option>
+              <option value="FINALIZED">Đã công bố (FINALIZED)</option>
+              <option value="PROCESSING">Đang xử lý (PROCESSING)</option>
+              <option value="FAILED">Xử lý lỗi (FAILED)</option>
+            </select>
+          </div>
+          <div id="queueSummaryStrip" class="queue-summary-strip" aria-live="polite">Đang tải hàng đợi…</div>
+          <div id="queueList" class="queue-list" role="list" aria-live="polite"></div>
+        </div>
+
+        <div class="rail-compact-only">
+          <span id="compactQueueCount" class="pill b-abstained mono" title="Số bài nộp trong hàng đợi">0</span>
+          <div id="queueCompactList" class="queue-list" aria-label="Danh sách bài nộp rút gọn"></div>
+        </div>
+      </aside>
+
+      <section id="mainTranscriptPane" class="transcript-pane" tabindex="-1" aria-label="Âm thanh và nội dung trình bày">
+        <section class="audio-dock" aria-label="Trình phát âm thanh bài nộp">
+          <audio id="reviewerAudio" preload="none"></audio>
+          <div class="audio-dock-row">
+            <div class="audio-dock-transport">
+              <button id="audioPlayBtn" class="btn btn-sm btn-primary" type="button" aria-pressed="false" title="Phát hoặc tạm dừng (Space / K)">Phát</button>
+              <button id="audioSkipBackBtn" class="btn btn-sm" type="button" title="Tua lùi 5 giây (J)">-5s</button>
+              <button id="audioSkipForwardBtn" class="btn btn-sm" type="button" title="Tua tới 5 giây (L)">+5s</button>
+              <span id="playheadText" class="timecode">00:00.000 / --:--.---</span>
+            </div>
+            <div class="audio-dock-speeds" role="group" aria-label="Tốc độ phát">
+              <button class="btn btn-sm" type="button" data-speed="0.75" aria-pressed="false">0.75×</button>
+              <button class="btn btn-sm" type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button class="btn btn-sm" type="button" data-speed="1.25" aria-pressed="false">1.25×</button>
+              <button id="audioMuteBtn" class="btn btn-sm" type="button" aria-pressed="false">Âm thanh</button>
+            </div>
+          </div>
+          <div class="audio-scrubber-wrap">
+            <input id="audioScrubRange" class="audio-scrubber" type="range" min="0" max="0" value="0" disabled aria-label="Thanh tua thời lượng âm thanh">
+            <div id="waveformMarkers" class="waveform-markers" aria-label="Mốc minh chứng trên timeline"></div>
+            <p id="audioDurationFallback" class="hint" hidden>Thời lượng chưa xác định</p>
+          </div>
+          <div class="audio-dock-legend">
+            <span>Gạch đỏ: minh chứng trích đoạn · Chấm hổ phách: đoạn nhận dạng chưa rõ</span>
+            <span>BR-06: Marker hỗ trợ rà soát, không tự quyết định điểm rubric.</span>
+          </div>
+        </section>
+
+        <div class="transcript-body-shell">
+          <header class="transcript-header-bar">
+            <h1 class="document-title">Nội dung trình bày</h1>
+            <div class="top-meta">
+              <span id="timingModeBadge" class="badge b-abstained">Chưa xác định</span>
+              <span id="transcriptRevisionText" class="hint mono">Rev —</span>
+            </div>
+          </header>
+
+          <div class="transcript-toolbar-row">
+            <div class="tabs" role="tablist" aria-label="Phiên bản văn bản">
+              <button id="tabRawTranscript" class="tab-btn" type="button" role="tab" aria-selected="true" aria-pressed="true">Bản gốc</button>
+              <button id="tabCorrectedTranscript" class="tab-btn" type="button" role="tab" aria-selected="false" aria-pressed="false">Bản hiệu chỉnh</button>
+            </div>
+            <div class="top-actions">
+              <button id="toggleEvidenceOnlyBtn" class="btn btn-sm" type="button" aria-pressed="false">Chỉ đoạn có minh chứng</button>
+              <button id="toggleEditTranscriptBtn" class="btn btn-sm" type="button" aria-expanded="false" aria-controls="transcriptEditPanel">Hiệu chỉnh transcript</button>
+              <button id="toggleEvidenceFormBtn" class="btn btn-sm btn-primary" type="button" aria-expanded="false" aria-controls="evidenceForm">+ Tạo minh chứng</button>
+            </div>
+          </div>
+
+          <p id="timingModeNotice" class="notice" hidden></p>
+
+          <div id="staleWarning" class="amber-warning" hidden role="status">
+            <strong>BR-11: Dữ liệu đề xuất đang STALE.</strong> Transcript đã đổi sang revision mới; cần chạy lại pipeline để cập nhật đề xuất trước khi chốt điểm.
+          </div>
+          <div id="staleActionsRow" class="actions-row" hidden>
+            <button id="reprocessRunBtn" class="btn btn-primary btn-sm" type="button" hidden>Chạy lại pipeline</button>
+          </div>
+          <div id="reprocessProgressPanel" class="band-well" hidden aria-live="polite">
+            <p class="subsection-title">Tiến trình chạy lại pipeline</p>
+            <div id="reprocessStagesList" class="stage-progress"></div>
+          </div>
+
+          <section id="transcriptEditPanel" class="band-disclosure" hidden aria-label="Hiệu chỉnh văn bản">
+            <div class="panel-heading">
+              <h3 class="subsection-title">Hiệu chỉnh văn bản</h3>
+              <button id="cancelEditTranscriptBtn" class="btn btn-sm btn-ghost" type="button">Đóng</button>
+            </div>
+            <p class="amber-warning">BR-11: Lưu hiệu chỉnh transcript làm thay đổi input_revision, chuyển các đề xuất cũ sang STALE và khóa chốt điểm cho tới khi chạy lại đánh giá.</p>
+            <details id="rawCompareDetails" class="disclosure">
+              <summary>Xem bản gốc đối chiếu</summary>
+              <p id="rawReferenceText" class="transcript-prose hint"></p>
+            </details>
+            <div class="field">
+              <label for="correctedTextInput">Văn bản hiệu chỉnh</label>
+              <textarea class="textarea" id="correctedTextInput" rows="6"></textarea>
+            </div>
+            <div class="actions-row">
+              <button id="saveTranscriptCorrectionBtn" class="btn btn-primary" type="button" disabled>Lưu hiệu chỉnh</button>
+            </div>
+          </section>
+
+          <div id="selectionToolbar" class="selection-toolbar" hidden role="region" aria-label="Thao tác đoạn văn bản đang chọn">
+            <span id="selectionSummaryText"></span>
+            <div class="top-actions">
+              <button id="attachSelectionEvidenceBtn" class="btn btn-sm btn-primary" type="button">+ Gắn minh chứng (SPAN_DIRECT)</button>
+              <button id="clearSelectionBtn" class="btn btn-sm btn-ghost" type="button">Bỏ chọn</button>
+            </div>
+          </div>
+
+          <div id="transcriptContainer" class="transcript-container" tabindex="0" aria-label="Văn bản trình bày"></div>
+
+          <form id="evidenceForm" class="band-disclosure" hidden novalidate aria-label="Tạo minh chứng mới">
+            <div class="panel-heading">
+              <h3 class="subsection-title">Tạo minh chứng</h3>
+              <button id="cancelEvidenceBtn" class="btn btn-sm btn-ghost" type="button">Đóng</button>
+            </div>
+
+            <div id="evidenceSelectionPreview" class="band-well" hidden aria-label="Đoạn trích đang chọn"></div>
+            <p id="evidenceDurationWarning" class="amber-warning" hidden></p>
+
+            <div class="field-pair">
+              <div class="field">
+                <label for="evidenceTypeSelect">Loại minh chứng</label>
+                <select class="select" id="evidenceTypeSelect">
+                  <option value="SPAN_DIRECT">Trích đoạn trực tiếp (SPAN_DIRECT)</option>
+                  <option value="ABSENCE_OBSERVED">Ghi nhận vắng mặt (ABSENCE_OBSERVED)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="evidenceCriterionSelect">Tiêu chí rubric (*)</label>
+                <select class="select" id="evidenceCriterionSelect" required></select>
+              </div>
+            </div>
+
+            <div id="evidenceSpanFields" class="field-pair">
+              <div class="field">
+                <label for="evidenceStartMs">Bắt đầu (ms)</label>
+                <input class="input mono" id="evidenceStartMs" type="number" min="0" step="1" placeholder="0">
+              </div>
+              <div class="field">
+                <label for="evidenceEndMs">Kết thúc (ms)</label>
+                <input class="input mono" id="evidenceEndMs" type="number" min="1" step="1" placeholder="1000">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="evidenceCoverageScope">Phạm vi quan sát</label>
+              <input class="input" id="evidenceCoverageScope" type="text" placeholder="Ví dụ: opening_0_to_25pct hoặc FULL_RECORDING">
+              <div id="evidenceScopePresets" class="actions-row" hidden>
+                <button class="btn btn-sm" type="button" data-scope-preset="opening_0_to_25pct">opening_0_to_25pct</button>
+                <button class="btn btn-sm" type="button" data-scope-preset="closing_70_to_100pct">closing_70_to_100pct</button>
+                <button class="btn btn-sm" type="button" data-scope-preset="FULL_RECORDING">FULL_RECORDING</button>
+              </div>
+            </div>
+
+            <p id="evidenceValidationHint" class="hint"></p>
+            <div class="actions-row">
+              <button id="saveEvidenceBtn" class="btn btn-primary" type="submit" disabled>Lưu minh chứng</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="rubric-pane" aria-label="Bảng đánh giá rubric và hậu kiểm">
+        <div class="tabs" role="tablist" aria-label="Chế độ cột đánh giá">
+          <button id="tabRubricPanel" class="tab-btn" type="button" role="tab" aria-selected="true" aria-pressed="true" aria-controls="rubricTabPanel">Đánh giá Rubric</button>
+          <button id="tabQaPanel" class="tab-btn" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="qaTabPanel">Hậu kiểm QA</button>
+        </div>
+
+        <section id="rubricTabPanel" role="tabpanel" aria-labelledby="tabRubricPanel">
+          <p id="rubricProgressSummary" class="hint"></p>
+          <div id="rubricCardsContainer" class="rubric-list"></div>
+
+          <form id="decisionForm" class="band-disclosure" aria-label="Quyết định cho tiêu chí đang chọn">
+            <h3 class="subsection-title">Quyết định giảng viên</h3>
+            <p id="selectedProposalHint" class="decision-summary">Chọn một tiêu chí để xem hoặc ghi nhận quyết định.</p>
+            <p id="decisionConflictComparison" class="amber-warning" hidden></p>
+
+            <div class="field">
+              <label for="decisionAction">Hành động</label>
+              <select class="select" id="decisionAction">
+                <option value="ACCEPT">Chấp nhận đề xuất (ACCEPT)</option>
+                <option value="OVERRIDE">Ghi đè điểm (OVERRIDE)</option>
+                <option value="REJECT">Từ chối đề xuất (REJECT)</option>
+              </select>
+            </div>
+
+            <div id="overrideField" class="field" hidden>
+              <label id="finalValueLabel" for="finalValueInput">Điểm cuối (0–10)</label>
+              <input class="input mono" id="finalValueInput" type="number" min="0" max="10" step="0.01">
+            </div>
+
+            <div class="field">
+              <label for="decisionReason">Lý do (bắt buộc với OVERRIDE / REJECT)</label>
+              <textarea class="textarea" id="decisionReason" rows="3"></textarea>
+            </div>
+
+            <p id="decisionLockHint" class="hint"></p>
+            <div class="actions-row">
+              <button id="saveDecisionBtn" class="btn btn-primary" type="submit" disabled>Lưu quyết định</button>
+            </div>
+          </form>
+
+          <section class="decision-footer-sticky" aria-label="Kiểm tra công bố kết quả">
+            <div id="publishReadinessPanel" class="band-well">
+              <h3 class="subsection-title">Điều kiện công bố</h3>
+              <ul id="publishChecklist" class="hint"></ul>
+            </div>
+
+            <div class="publish-actions">
+              <button id="reopenSubmissionBtn" class="btn" type="button" hidden>Mở lại bài nộp</button>
+              <button id="finalizeBtn" class="btn btn-primary" type="button" disabled>Công bố kết quả</button>
+            </div>
+
+            <section id="reopenConfirmPanel" class="band-disclosure" hidden aria-label="Xác nhận mở lại bài nộp">
+              <h3 class="subsection-title">Xác nhận mở lại bài nộp</h3>
+              <p id="reopenConfirmSummary" class="hint">Mở lại bài nộp (FINALIZED → IN_REVIEW) cho phép hiệu chỉnh quyết định hoặc transcript và phát hành phiên bản mới mà không ghi đè bản cũ.</p>
+              <div class="actions-row">
+                <button id="confirmReopenBtn" class="btn btn-primary" type="button">Xác nhận mở lại</button>
+                <button id="cancelReopenBtn" class="btn" type="button">Huỷ</button>
+              </div>
+            </section>
+
+            <section id="finalizeConfirmPanel" class="band-disclosure" hidden aria-label="Xác nhận công bố báo cáo">
+              <h3 class="subsection-title">Xác nhận công bố</h3>
+              <p class="hint">Thao tác này tạo bản chụp HTML bất biến mới kèm mã kiểm tra SHA-256.</p>
+              <p id="finalizeConfirmSummary" class="decision-summary"></p>
+              <div class="actions-row">
+                <button id="confirmPublishBtn" class="btn btn-primary" type="button">Xác nhận công bố</button>
+                <button id="cancelPublishBtn" class="btn" type="button">Huỷ</button>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <section id="qaTabPanel" role="tabpanel" aria-labelledby="tabQaPanel" hidden>
+          <section id="feedbackSection" aria-label="Hậu kiểm chất lượng đề xuất">
+            <h3 class="subsection-title">Nhật ký hậu kiểm QA</h3>
+            <div id="feedbackList"></div>
+
+            <form id="feedbackForm" class="band-disclosure">
+              <h4 class="subsection-title">Ghi nhận hậu kiểm mới</h4>
+              <div class="field">
+                <label for="feedbackEventSelect">Sự kiện phản hồi</label>
+                <select class="select" id="feedbackEventSelect"></select>
+              </div>
+              <div class="field">
+                <label for="feedbackStatus">Trạng thái xác minh</label>
+                <select class="select" id="feedbackStatus">
+                  <option value="REVIEWED">Đã rà soát (REVIEWED)</option>
+                  <option value="ADJUDICATED">Đã thẩm định (ADJUDICATED)</option>
+                  <option value="EXCLUDED">Đã loại trừ (EXCLUDED)</option>
+                </select>
+                <p id="feedbackRoleHint" class="hint" hidden>Chỉ Quản trị viên (ADMIN) mới có quyền xác nhận ADJUDICATED hoặc EXCLUDED.</p>
+              </div>
+              <div class="field-pair">
+                <div class="field">
+                  <label for="feedbackStage">Giai đoạn</label>
+                  <select class="select" id="feedbackStage"></select>
+                </div>
+                <div class="field">
+                  <label for="feedbackErrorType">Loại sai lệch</label>
+                  <select class="select" id="feedbackErrorType"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="feedbackReasonCode">Mã nguyên nhân (tuỳ chọn)</label>
+                <input class="input mono" id="feedbackReasonCode" type="text" placeholder="VD: ASR_TERM_MISS">
+              </div>
+              <div class="field">
+                <label id="feedbackCommentLabel" for="feedbackComment">Nhận xét hậu kiểm</label>
+                <textarea class="textarea" id="feedbackComment" rows="2"></textarea>
+              </div>
+              <p id="feedbackValidationHint" class="hint"></p>
+              <div class="actions-row">
+                <button id="saveFeedbackBtn" class="btn btn-primary" type="submit">Lưu hậu kiểm</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </aside>
+    </div>
+
+    <p id="workspaceMessage" class="workspace-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <script type="module" src="/static/reviewer.js"></script>
+</body>
+</html>

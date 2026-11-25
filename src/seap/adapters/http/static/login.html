@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Đăng nhập · SEAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap&subset=vietnamese,latin">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/seap_ui.css">
+  <script type="module" src="/static/login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Bỏ qua tới nội dung chính</a>
+  <main id="mainContent" class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-brand-row">
+        <span class="brand">
+          <img class="brand-mark" src="/static/favicon.svg" alt="" width="24" height="24">
+          <span>SEAP</span>
+          <span class="brand-sub">· Cổng Truy cập</span>
+        </span>
+        <span class="pill b-proposed">DEV ACCESS</span>
+      </div>
+
+      <h1 class="login-title" id="loginTitle">Đăng nhập hệ thống</h1>
+      <p class="login-subtitle">Chọn vai trò phát triển để mở không gian SEAP tương ứng.</p>
+
+      <div id="loginReasonNotice" class="amber-warning" role="status" aria-live="polite" hidden></div>
+
+      <form id="loginForm" novalidate>
+        <p id="quickFillLabel" class="hint">Chọn nhanh tài khoản mẫu</p>
+        <div class="quick-fill" role="group" aria-labelledby="quickFillLabel">
+          <button class="btn btn-sm" type="button" id="fillStudentBtn" aria-pressed="true"><span>Sinh viên mẫu · <br><span class="mono">S01</span></span></button>
+          <button class="btn btn-sm" type="button" id="fillInstructorBtn" aria-pressed="false"><span>Giảng viên mẫu · <br><span class="mono">instructor-demo</span></span></button>
+          <button class="btn btn-sm" type="button" id="fillAdminBtn" aria-pressed="false"><span>Quản trị viên · <br><span class="mono">admin-demo</span></span></button>
+        </div>
+
+        <div class="field">
+          <label for="roleSelect">Vai trò truy cập</label>
+          <select class="select" id="roleSelect" name="role">
+            <option value="STUDENT">Sinh viên (STUDENT)</option>
+            <option value="INSTRUCTOR">Giảng viên (INSTRUCTOR)</option>
+            <option value="ADMIN">Quản trị viên (ADMIN)</option>
+          </select>
+        </div>
+
+        <details id="advancedAuthDetails" class="disclosure">
+          <summary>Cấu hình định danh nâng cao (Tenant ID, Subject, Email, User ID)</summary>
+          <div class="field">
+            <label for="tenantInput">Tenant ID</label>
+            <input class="input mono" id="tenantInput" name="tenant_id" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="subjectInput">Subject</label>
+            <input class="input" id="subjectInput" name="subject" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <input class="input" id="emailInput" name="email" type="email" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="userIdInput">User ID</label>
+            <input class="input mono" id="userIdInput" name="user_id" autocomplete="off">
+          </div>
+        </details>
+
+        <div id="loginError" class="error-message" role="alert" aria-live="polite" hidden></div>
+
+        <button class="btn btn-primary login-submit" id="loginSubmitBtn" type="submit">Đăng nhập hệ thống</button>
+      </form>
+
+      <p class="hint login-footnote">Chỉ sử dụng trong môi trường phát triển được cấu hình cho phép dev authentication.</p>
+    </section>
+  </main>
+</body>
+</html>
